@@ -74,7 +74,10 @@ jobs:
 
       - name: Install Rust Stable
         if: github.event.inputs[matrix.input] == 'true'
-        uses: dtolnay/rust-toolchain@1.100.1
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.100.1'
+          targets: ${{ matrix.target }}
 
       - name: Rust Cache
         if: github.event.inputs[matrix.input] == 'true'
