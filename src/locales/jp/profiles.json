@@ -122,7 +122,7 @@
         "httpTimeout": "HTTP Request Timeout",
         "updateInterval": "更新間隔",
         "useSystemProxy": "システムプロキシを使用して更新",
-        "useFluxProxy": "クラッシュプロキシを使用して更新",
+        "useFluxProxy": "Flux プロキシを使用して更新",
         "acceptInvalidCerts": "Allows Invalid Certificates (Danger)",
         "allowAutoUpdate": "Allow Auto Update"
       },

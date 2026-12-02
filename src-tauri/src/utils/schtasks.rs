@@ -71,17 +71,12 @@ fn get_startup_dir() -> Result<PathBuf> {
 
 async fn cleanup_legacy_shortcuts() -> Result<()> {
     let startup_dir = get_startup_dir()?;
-    let old_shortcut = startup_dir.join("Flux.lnk");
-    let new_shortcut = startup_dir.join("Flux.lnk");
+    let shortcut = startup_dir.join("Flux.lnk");
 
-    old_shortcut
+    shortcut
         .remove_if_exists()
         .await
-        .with_context(|| format!("failed to remove startup shortcut {}", old_shortcut.display()))?;
-    new_shortcut
-        .remove_if_exists()
-        .await
-        .with_context(|| format!("failed to remove startup shortcut {}", new_shortcut.display()))?;
+        .with_context(|| format!("failed to remove startup shortcut {}", shortcut.display()))?;
     Ok(())
 }
 

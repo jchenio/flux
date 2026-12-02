@@ -125,9 +125,12 @@ const handlers: Record<string, () => unknown> = {
   }),
   get_sidecar_failure: () => null,
   get_pending_failures: () => [],
-  'plugin:flux_core|get_configs': () => ({ mode: 'rule', 'mixed-port': 7897 }),
-  'plugin:flux_core|get_rule_providers': () => ({ providers: {} }),
-  'plugin:flux_core|get_rules': () => ({ rules: [] }),
+  'plugin:flux-core|get_base_config': () => ({
+    mode: 'rule',
+    'mixed-port': 7897,
+  }),
+  'plugin:flux-core|get_rule_providers': () => ({ providers: {} }),
+  'plugin:flux-core|get_rules': () => ({ rules: [] }),
 }
 
 /** Returns the mocked response, or undefined to pass through to the backend. */

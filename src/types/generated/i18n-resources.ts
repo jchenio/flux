@@ -75,31 +75,6 @@ export interface TranslationResources {
     }
     home: {
       components: {
-        fluxInfo: {
-          fields: {
-            coreVersion: string
-            mixedPort: string
-            rulesCount: string
-            systemProxyAddress: string
-            uptime: string
-          }
-          title: string
-        }
-        fluxMode: {
-          descriptions: {
-            direct: string
-            global: string
-            rule: string
-          }
-          errors: {
-            communication: string
-          }
-          labels: {
-            direct: string
-            global: string
-            rule: string
-          }
-        }
         currentProxy: {
           actions: {
             refreshDelay: string
@@ -127,6 +102,31 @@ export interface TranslationResources {
             untested: string
           }
           title: string
+        }
+        fluxInfo: {
+          fields: {
+            coreVersion: string
+            mixedPort: string
+            rulesCount: string
+            systemProxyAddress: string
+            uptime: string
+          }
+          title: string
+        }
+        fluxMode: {
+          descriptions: {
+            direct: string
+            global: string
+            rule: string
+          }
+          errors: {
+            communication: string
+          }
+          labels: {
+            direct: string
+            global: string
+            rule: string
+          }
         }
         ipInfo: {
           errors: {
@@ -172,10 +172,10 @@ export interface TranslationResources {
           }
           fields: {
             autoLaunch: string
+            fluxVersion: string
             lastCheckUpdate: string
             osInfo: string
             runningMode: string
-            fluxVersion: string
           }
           title: string
         }
@@ -212,8 +212,8 @@ export interface TranslationResources {
         }
         settings: {
           cards: {
-            fluxInfo: string
             currentProxy: string
+            fluxInfo: string
             ip: string
             network: string
             profile: string
@@ -741,13 +741,13 @@ export interface TranslationResources {
               checkUpdates: string
               exit: string
               exportDiagnostics: string
+              fluxVersion: string
               liteModeSettings: string
               openConfDir: string
               openCoreDir: string
               openDevTools: string
               openLogsDir: string
               runtimeConfig: string
-              fluxVersion: string
             }
             notifications: {
               latestVersion: string
@@ -983,37 +983,6 @@ export interface TranslationResources {
             title: string
           }
         }
-        fluxCore: {
-          variants: {
-            alpha: string
-            release: string
-          }
-        }
-        fluxPort: {
-          actions: {
-            random: string
-          }
-          fields: {
-            http: string
-            mixed: string
-            redir: string
-            socks: string
-            tproxy: string
-          }
-          messages: {
-            automaticFallback: string
-            automaticFallbackFailed: string
-            duplicatePort: string
-            invalidPort: string
-            portInUse: string
-            portTooHigh: string
-            portTooLow: string
-            runningPort: string
-            saved: string
-            saveFailed: string
-          }
-          title: string
-        }
         dns: {
           dialog: {
             profileScope: string
@@ -1117,6 +1086,37 @@ export interface TranslationResources {
             general: string
             hosts: string
           }
+        }
+        fluxCore: {
+          variants: {
+            alpha: string
+            release: string
+          }
+        }
+        fluxPort: {
+          actions: {
+            random: string
+          }
+          fields: {
+            http: string
+            mixed: string
+            redir: string
+            socks: string
+            tproxy: string
+          }
+          messages: {
+            automaticFallback: string
+            automaticFallbackFailed: string
+            duplicatePort: string
+            invalidPort: string
+            portInUse: string
+            portTooHigh: string
+            portTooLow: string
+            runningPort: string
+            saved: string
+            saveFailed: string
+          }
+          title: string
         }
         hotkey: {
           functions: {
@@ -1286,7 +1286,6 @@ export interface TranslationResources {
         actions: {
           github: string
           manual: string
-          telegram: string
         }
         actionsGroupLabel: string
         title: string
@@ -1304,13 +1303,54 @@ export interface TranslationResources {
           light: string
           system: string
         }
+        externalController: {
+          fields: {
+            address: string
+            enable: string
+            secret: string
+          }
+          messages: {
+            addressRequired: string
+            controllerCopied: string
+            copyFailed: string
+            secretCopied: string
+            secretRequired: string
+          }
+          placeholders: {
+            address: string
+            secret: string
+          }
+          title: string
+          tooltips: {
+            copy: string
+          }
+        }
+        externalCors: {
+          actions: {
+            add: string
+          }
+          fields: {
+            allowedOrigins: string
+            allowPrivateNetwork: string
+          }
+          messages: {
+            alwaysIncluded: string
+          }
+          placeholders: {
+            origin: string
+          }
+          title: string
+          tooltips: {
+            open: string
+          }
+        }
         flux: {
           form: {
             fields: {
               allowLan: string
-              fluxCore: string
               dnsOverwrite: string
               external: string
+              fluxCore: string
               ipv6: string
               logLevel: string
               openUwpTool: string
@@ -1360,47 +1400,6 @@ export interface TranslationResources {
             }
           }
           title: string
-        }
-        externalController: {
-          fields: {
-            address: string
-            enable: string
-            secret: string
-          }
-          messages: {
-            addressRequired: string
-            controllerCopied: string
-            copyFailed: string
-            secretCopied: string
-            secretRequired: string
-          }
-          placeholders: {
-            address: string
-            secret: string
-          }
-          title: string
-          tooltips: {
-            copy: string
-          }
-        }
-        externalCors: {
-          actions: {
-            add: string
-          }
-          fields: {
-            allowedOrigins: string
-            allowPrivateNetwork: string
-          }
-          messages: {
-            alwaysIncluded: string
-          }
-          placeholders: {
-            origin: string
-          }
-          title: string
-          tooltips: {
-            open: string
-          }
         }
         proxyControl: {
           actions: {

@@ -295,7 +295,7 @@ pub async fn create_backup() -> Result<(String, PathBuf), Error> {
         }
     }
     zip.start_file(dirs::FLUX_CORE_CONFIG, options)?;
-    zip.write_all(fs::read(dirs::flux_path()?).await?.as_slice())?;
+    zip.write_all(fs::read(dirs::flux_core_path()?).await?.as_slice())?;
 
     let flux_text = fs::read_to_string(dirs::flux_path()?).await?;
     let mut flux_config: serde_json::Value = serde_yaml_ng::from_str(&flux_text)?;

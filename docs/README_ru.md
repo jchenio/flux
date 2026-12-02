@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  Continuation of the <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> project (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-Clash Meta GUI базируется на <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
+Графический клиент прокси на базе <a href="https://github.com/tauri-apps/tauri">Tauri</a> (форк <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
 </h3>
 
 <p align="center">
@@ -40,9 +40,7 @@ Clash Meta GUI базируется на <a href="https://github.com/tauri-apps/
 | Alpha(неиспользуемый) | Тестирование процесса публикации.                                                                       | [Alpha](https://github.com/jchenio/flux/releases/tag/alpha)         |
 | AutoBuild             | Версия с постоянным обновлением, подходящая для тестирования и обратной связи. Может содержать дефекты. | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
-#### Инструкции по установке и ответы на часто задаваемые вопросы можно найти на [странице документации](https://flux.github.io/)
-
-### TG канал: [@flux](https://t.me/flux_re)
+#### Инструкции по установке и ответы на часто задаваемые вопросы можно найти на [странице документации](https://github.com/jchenio/flux#faq)
 
 ---
 
@@ -83,11 +81,7 @@ Clash Meta GUI базируется на <a href="https://github.com/tauri-apps/
 
 ### FAQ
 
-Смотрите [Страница часто задаваемых вопросов](https://flux.github.io/faq/windows.html)
-
-### Донат
-
-[Поддержите развитие Flux](https://github.com/sponsors/flux)
+Смотрите [Страница часто задаваемых вопросов](https://github.com/jchenio/flux#faq)
 
 ## Разработка
 
@@ -107,13 +101,13 @@ pnpm dev
 
 ## Благодарность
 
-Flux rev был основан на этих проектах или вдохновлен ими, и так далее:
+Flux был основан на этих проектах или вдохновлен ими, и так далее:
 
 - [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Графический интерфейс Flux на основе tauri. Поддерживает Windows, macOS и Linux.
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Создавайте более компактные, быстрые и безопасные настольные приложения с веб-интерфейсом.
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): Правило-ориентированный туннель на Go.
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): Правило-ориентированный туннель на Go.
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): Правило-ориентированный туннель на Go.
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): Графический интерфейс пользователя для Windows/macOS на основе Flux.
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): Графический интерфейс пользователя для Windows/macOS на основе Clash.
 - [vitejs/vite](https://github.com/vitejs/vite): Инструменты нового поколения для фронтенда. Они быстрые!
 
 ## Лицензия

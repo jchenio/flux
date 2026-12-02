@@ -73,7 +73,7 @@ Apply [backend architecture rules](src-tauri/AGENTS.md). Where affected, check:
   when changes or new evidence affect another boundary. Keep finding identities
   stable and do not repost resolved findings without new evidence.
 - Stop when actionable findings are resolved and relevant checks pass; do not
-  require a fixed number of passes. After three rounds without confluxnce,
+  require a fixed number of passes. After three rounds without convergence,
   summarize the remaining evidence or disagreement and reconsider the cause,
   scope, or approach before continuing. An unresolved finding is not a pass.
 

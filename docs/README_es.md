@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  Continuación del proyecto <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-Una interfaz gráfica para Clash Meta construida con <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
+Una interfaz gráfica de proxy basada en <a href="https://github.com/tauri-apps/tauri">Tauri</a> (bifurcación de <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
 </h3>
 
 <p align="center">
@@ -42,11 +42,8 @@ Ofrecemos paquetes para Windows (x64/x86), Linux (x64/arm64) y macOS 10.15+ (Int
 
 #### Guías de instalación y preguntas frecuentes
 
-Consulta la [documentación del proyecto](https://flux.github.io/) para encontrar los pasos de instalación, solución de problemas y preguntas frecuentes.
+Consulta la [documentación del proyecto](https://github.com/jchenio/flux#faq) para encontrar los pasos de instalación, solución de problemas y preguntas frecuentes.
 
-### Canal de Telegram
-
-Únete a [@flux](https://t.me/flux_re) para enterarte de las novedades.
 
 ---
 
@@ -87,11 +84,7 @@ Consulta la [documentación del proyecto](https://flux.github.io/) para encontra
 
 ### Preguntas frecuentes
 
-Visita la [página de FAQ](https://flux.github.io/faq/windows.html) para obtener instrucciones específicas por plataforma.
-
-### Donaciones
-
-[Apoya el desarrollo de Flux](https://github.com/sponsors/flux)
+Visita la [página de FAQ](https://github.com/jchenio/flux#faq) para obtener instrucciones específicas por plataforma.
 
 ## Desarrollo
 
@@ -115,9 +108,9 @@ Flux se basa en, o se inspira en, los siguientes proyectos:
 
 - [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Interfaz gráfica para Flux basada en Tauri. Compatible con Windows, macOS y Linux.
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Construye aplicaciones de escritorio más pequeñas, rápidas y seguras con un frontend web.
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): Túnel basado en reglas escrito en Go.
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): Túnel basado en reglas escrito en Go.
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): Túnel basado en reglas escrito en Go.
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): Interfaz de Flux para Windows y macOS.
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): Interfaz de Clash para Windows y macOS.
 - [vitejs/vite](https://github.com/vitejs/vite): Herramientas de frontend de nueva generación con una experiencia rapidísima.
 
 ## Licencia

@@ -137,7 +137,7 @@ pub struct IFlux {
 
     pub auto_backup_on_change: Option<bool>,
 
-    /// flux 的各种 port 用于覆盖 flux 的各种 port
+    /// App listener port settings that override core mapping ports
     #[cfg(not(target_os = "windows"))]
     pub flux_redir_port: Option<u16>,
 
@@ -245,7 +245,13 @@ impl IFlux {
 
         if let Some(ref core) = config.flux_core {
             let core_str = core.trim();
-            if core_str.is_empty() || !Self::VALID_FLUX_CORES.contains(&core_str) {
+            if core_str == "verge-mihomo" {
+                config.flux_core = Some("flux-core".into());
+                needs_fix = true;
+            } else if core_str == "verge-mihomo-alpha" {
+                config.flux_core = Some("flux-core-alpha".into());
+                needs_fix = true;
+            } else if core_str.is_empty() || !Self::VALID_FLUX_CORES.contains(&core_str) {
                 logging!(
                     warn,
                     Type::Config,

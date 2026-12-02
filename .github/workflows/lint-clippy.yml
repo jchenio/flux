@@ -73,5 +73,5 @@ jobs:
         working-directory: ./src-tauri
         shell: bash
         run: |
-          cargo install --git https://github.com/clash-verge-rev/clash-verge-logging-check.git
-          clash-verge-logging-check
+          cargo install --git https://github.com/jchenio/flux-logging-check.git
+          flux-logging-check

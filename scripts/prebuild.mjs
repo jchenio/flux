@@ -1,7 +1,8 @@
 import { execFileSync, execSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import fs from 'node:fs'
 import fsp from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 import zlib from 'node:zlib'
 
@@ -425,7 +426,7 @@ async function resolveSidecar(binInfo) {
     await fsp.rm(sidecarPath, { recursive: true, force: true })
     throw err
   } finally {
-    await fsp.rm(tempDir, { recursive: true, force: true })
+    await fsp.rm(tempDir, { recursive: true, force: true }).catch(() => {})
   }
 }
 
@@ -503,7 +504,7 @@ const resolvePlugin = async () => {
       }
     }
   } finally {
-    await fsp.rm(tempDir, { recursive: true, force: true })
+    await fsp.rm(tempDir, { recursive: true, force: true }).catch(() => {})
   }
 }
 
@@ -632,7 +633,187 @@ async function resolveServiceBundle() {
   await fsp.mkdir(SERVICE_DIR, { recursive: true })
 
   try {
-    await downloadFile(downloadURL, tempArchive)
+    try {
+      await downloadFile(downloadURL, tempArchive)
+    } catch (downloadErr) {
+      const isNotFound =
+        downloadErr instanceof Error &&
+        downloadErr.message.includes('status 404')
+      const gitUrl = serviceDependency?.match(/\bgit\s*=\s*"([^"]+)"/)?.[1]
+      const gitRev = serviceDependency?.match(/\brev\s*=\s*"([^"]+)"/)?.[1]
+      if (!isNotFound || !gitUrl || !gitRev) {
+        throw downloadErr
+      }
+
+      log_info(
+        `Prebuilt service archive not found (404); building flux-service-ipc from pinned git rev ${gitRev}...`,
+      )
+      // Checkout outside the repository root so Cargo does not associate this
+      // standalone crate with Flux's root [workspace].
+      const checkoutRoot = await fsp.mkdtemp(
+        path.join(os.tmpdir(), 'flux-service-ipc-'),
+      )
+      const checkoutDir = path.join(checkoutRoot, 'src')
+      try {
+        execFileSync('git', ['init', checkoutDir], { stdio: 'inherit' })
+        execFileSync(
+          'git',
+          ['-C', checkoutDir, 'remote', 'add', 'origin', gitUrl],
+          { stdio: 'inherit' },
+        )
+        execFileSync(
+          'git',
+          ['-C', checkoutDir, 'fetch', '--depth', '1', 'origin', gitRev],
+          { stdio: 'inherit' },
+        )
+        execFileSync(
+          'git',
+          ['-C', checkoutDir, 'checkout', '--detach', 'FETCH_HEAD'],
+          { stdio: 'inherit' },
+        )
+        const targetDirectory = path.join(cwd, 'target', 'bundled-service')
+        execFileSync(
+          'cargo',
+          [
+            'build',
+            '--locked',
+            '--manifest-path',
+            path.join(checkoutDir, 'Cargo.toml'),
+            '--target-dir',
+            targetDirectory,
+            '--target',
+            SIDECAR_HOST,
+            '--release',
+            '--features',
+            'standalone,client',
+            '--bin',
+            'flux-service',
+            '--bin',
+            'flux-service-install',
+            '--bin',
+            'flux-service-uninstall',
+          ],
+          { stdio: 'inherit' },
+        )
+        const macosIdentity = process.env.APPLE_SIGNING_IDENTITY?.trim()
+        const macosCertBase64 = process.env.APPLE_CERTIFICATE?.trim()
+        let tempKeychain = null
+        try {
+          if (platform === 'darwin' && macosIdentity && macosCertBase64) {
+            const keychainPassword = randomBytes(24).toString('hex')
+            tempKeychain = path.join(checkoutRoot, 'flux-signing.keychain-db')
+            const certPath = path.join(checkoutRoot, 'flux-signing.p12')
+            await fsp.writeFile(
+              certPath,
+              Buffer.from(macosCertBase64, 'base64'),
+            )
+            execFileSync(
+              'security',
+              ['create-keychain', '-p', keychainPassword, tempKeychain],
+              { stdio: 'inherit' },
+            )
+            execFileSync(
+              'security',
+              ['set-keychain-settings', '-lut', '21600', tempKeychain],
+              { stdio: 'inherit' },
+            )
+            execFileSync(
+              'security',
+              ['unlock-keychain', '-p', keychainPassword, tempKeychain],
+              { stdio: 'inherit' },
+            )
+            execFileSync(
+              'security',
+              [
+                'import',
+                certPath,
+                '-P',
+                process.env.APPLE_CERTIFICATE_PASSWORD ?? '',
+                '-A',
+                '-t',
+                'cert',
+                '-f',
+                'pkcs12',
+                '-k',
+                tempKeychain,
+              ],
+              { stdio: 'inherit' },
+            )
+            execFileSync(
+              'security',
+              [
+                'set-key-partition-list',
+                '-S',
+                'apple-tool:,apple:,codesign:',
+                '-s',
+                '-k',
+                keychainPassword,
+                tempKeychain,
+              ],
+              { stdio: 'inherit' },
+            )
+            const existingKeychains = execFileSync(
+              'security',
+              ['list-keychains', '-d', 'user'],
+              { encoding: 'utf8' },
+            )
+              .split(/\r?\n/)
+              .map((line) => line.trim().replace(/^"|"$/g, ''))
+              .filter(Boolean)
+            execFileSync(
+              'security',
+              [
+                'list-keychains',
+                '-d',
+                'user',
+                '-s',
+                ...existingKeychains,
+                tempKeychain,
+              ],
+              { stdio: 'inherit' },
+            )
+          }
+
+          for (const { sourceFile, targetFile, targetPath } of files) {
+            await fsp.copyFile(
+              path.join(targetDirectory, SIDECAR_HOST, 'release', sourceFile),
+              targetPath,
+            )
+            if (platform !== 'win32') await fsp.chmod(targetPath, 0o755)
+            if (platform === 'darwin' && macosIdentity) {
+              const signArgs = ['--force', '--sign', macosIdentity]
+              if (tempKeychain) {
+                signArgs.push('--keychain', tempKeychain)
+              }
+              signArgs.push(
+                '--options',
+                'runtime',
+                '--timestamp',
+                '--identifier',
+                'io.github.jchenio.flux-service-ipc',
+                targetPath,
+              )
+              execFileSync('codesign', signArgs, { stdio: 'inherit' })
+            }
+            await updateHashCache(targetPath)
+            log_success(`Built service file from source: ${targetFile}`)
+          }
+          return
+        } finally {
+          if (tempKeychain) {
+            try {
+              execFileSync('security', ['delete-keychain', tempKeychain], {
+                stdio: 'ignore',
+              })
+            } catch {}
+          }
+        }
+      } finally {
+        await fsp
+          .rm(checkoutRoot, { recursive: true, force: true })
+          .catch(() => {})
+      }
+    }
 
     if (platform === 'win32') {
       const zip = new AdmZip(tempArchive)
@@ -661,7 +842,7 @@ async function resolveServiceBundle() {
 
     log_success(`service bundle finished: ${archiveFile}`)
   } finally {
-    await fsp.rm(tempDir, { recursive: true, force: true })
+    await fsp.rm(tempDir, { recursive: true, force: true }).catch(() => {})
   }
 }
 
@@ -737,7 +918,8 @@ const tasks = [
   },
   {
     name: 'flux-core',
-    func: () => getLatestReleaseVersion().then(() => resolveSidecar(flux_core())),
+    func: () =>
+      getLatestReleaseVersion().then(() => resolveSidecar(flux_core())),
     retry: 5,
   },
   // After both sidecar tasks: it hashes what they downloaded.

@@ -1,4 +1,4 @@
-name: Sync Mihomo Changelog
+name: Sync FluxCore Changelog
 
 on:
   workflow_dispatch:
@@ -17,7 +17,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: sync-mihomo-changelog
+  group: sync-flux_core-changelog
   cancel-in-progress: false
 
 jobs:
@@ -33,30 +33,30 @@ jobs:
         with:
           node-version: '26.14.0'
 
-      - name: Sync Mihomo version
+      - name: Sync FluxCore version
         id: sync
         env:
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           args=()
           if [[ "$DRY_RUN" == 'true' ]]; then args+=(--dry-run); fi
-          node scripts/sync-mihomo-version.mjs "${args[@]}"
+          node scripts/sync-flux_core-version.mjs "${args[@]}"
 
       - name: Create labeled PR and enqueue
         if: steps.sync.outputs.changed == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.dry_run)
         uses: actions/github-script@v9
         env:
-          MIHOMO_VERSION: ${{ steps.sync.outputs.version }}
+          FLUX_CORE_VERSION: ${{ steps.sync.outputs.version }}
         with:
           script: |
             const { readFileSync } = await import('node:fs');
             const { execFileSync } = await import('node:child_process');
             const { owner, repo } = context.repo;
             const base = context.payload.repository.default_branch;
-            const version = process.env.MIHOMO_VERSION;
+            const version = process.env.FLUX_CORE_VERSION;
             const appVersion = JSON.parse(readFileSync('package.json', 'utf8')).version;
-            const branch = `chore/sync-mihomo-${appVersion}-${version}`;
-            const title = `chore: sync Mihomo changelog to ${version}`;
+            const branch = `chore/sync-flux_core-${appVersion}-${version}`;
+            const title = `chore: sync FluxCore changelog to ${version}`;
             const pulls = await github.rest.pulls.list({
               owner, repo, base, head: `${owner}:${branch}`, state: 'all',
             });
@@ -82,9 +82,9 @@ jobs:
               });
               ({ data: pr } = await github.rest.pulls.create({
                 owner, repo, base, head: branch, title,
-                body: `## Problem\n\nChangelog.md needs to record the latest stable Mihomo version.\n\n` +
+                body: `## Problem\n\nChangelog.md needs to record the latest stable FluxCore version.\n\n` +
                   `## Approach\n\nRead the same upstream version.txt used by the core download script.\n\n` +
-                  `## Scope\n\nOnly the Mihomo version line in Changelog.md changes to ${version}.`,
+                  `## Scope\n\nOnly the FluxCore version line in Changelog.md changes to ${version}.`,
               }));
             }
             for (let attempt = 0; attempt < 10; attempt++) {
@@ -110,4 +110,4 @@ jobs:
                 enqueuePullRequest(input: $input) { mergeQueueEntry { id } }
               }`, { input: { pullRequestId: pr.node_id, expectedHeadOid: pr.head.sha } });
             }
-            await core.summary.addRaw(`Queued Mihomo sync PR: ${pr.html_url}\n`).write();
+            await core.summary.addRaw(`Queued FluxCore sync PR: ${pr.html_url}\n`).write();

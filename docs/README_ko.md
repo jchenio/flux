@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> 프로젝트의 후속 (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-<a href="https://github.com/tauri-apps/tauri">Tauri</a>로 제작된 Clash Meta GUI.
+<a href="https://github.com/tauri-apps/tauri">Tauri</a> 기반 데스크톱 프록시 GUI (<a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> 포크, GPL-3.0).
 </h3>
 
 <p align="center">
@@ -42,11 +42,8 @@ Windows (x64/x86), Linux (x64/arm64), macOS 10.15+ (Intel/Apple)을 지원합니
 
 #### 설치 가이드 및 FAQ
 
-설치 방법, 트러블슈팅, 자주 묻는 질문은 [프로젝트 문서](https://flux.github.io/)를 참고하세요.
+설치 방법, 트러블슈팅, 자주 묻는 질문은 [프로젝트 문서](https://github.com/jchenio/flux#faq)를 참고하세요.
 
-### 텔레그램 채널
-
-업데이트 공지는 [@flux](https://t.me/flux_re)에서 확인하세요.
 
 ---
 
@@ -87,11 +84,7 @@ Windows (x64/x86), Linux (x64/arm64), macOS 10.15+ (Intel/Apple)을 지원합니
 
 ### FAQ
 
-플랫폼별 가이드는 [FAQ 페이지](https://flux.github.io/faq/windows.html)에서 확인하세요.
-
-### 후원
-
-[Flux 개발 후원](https://github.com/sponsors/flux)
+플랫폼별 가이드는 [FAQ 페이지](https://github.com/jchenio/flux#faq)에서 확인하세요.
 
 ## 개발
 
@@ -113,11 +106,11 @@ Issue와 Pull Request를 환영합니다!
 
 Flux는 다음 프로젝트에 기반하거나 영향을 받았습니다:
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Windows / macOS / Linux용 Tauri 기반 Flux GUI
+- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Windows / macOS / Linux용 Tauri 기반 Clash Verge GUI
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): 웹 프론트엔드로 더 작고 빠르고 안전한 데스크톱 앱을 빌드
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): Go로 작성된 규칙 기반 터널
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): Go로 작성된 규칙 기반 터널
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): Go로 작성된 규칙 기반 터널
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): Windows / macOS용 Flux GUI
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): Windows / macOS용 Clash GUI
 - [vitejs/vite](https://github.com/vitejs/vite): 차세대 프론트엔드 툴링, 매우 빠른 DX
 
 ## 라이선스

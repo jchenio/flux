@@ -18,10 +18,7 @@ import { useLockFn } from 'ahooks'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  useFluxConfigData,
-  useProxiesData,
-} from '@/providers/app-data-context'
+import { useFluxConfigData, useProxiesData } from '@/providers/app-data-context'
 import { getProfiles, readProfileFile, saveProfileFile } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'

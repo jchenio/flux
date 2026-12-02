@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  Continuation of the <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> project (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-  یک رابط کاربری گرافیکی Clash Meta که با <a href="https://github.com/tauri-apps/tauri">Tauri</a> ساخته شده است.
+یک رابط کاربری گرافیکی پروکسی مبتنی بر <a href="https://github.com/tauri-apps/tauri">Tauri</a> (انشعاب از <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>، مجوز GPL-3.0).
 </h3>
 
 <p align="center">
@@ -41,11 +41,8 @@
 
 #### راهنماهای نصب و سوالات متداول
 
-برای مراحل نصب، عیب‌یابی و سوالات متداول، [مستندات پروژه](https://flux.github.io/) را مطالعه کنید.
+برای مراحل نصب، عیب‌یابی و سوالات متداول، [مستندات پروژه](https://github.com/jchenio/flux#faq) را مطالعه کنید.
 
-### کانال تلگرام
-
-برای اطلاع از آخرین اخبار به [@flux](https://t.me/flux_re) بپیوندید.
 
 ---
 
@@ -86,11 +83,7 @@
 
 ### سوالات متداول
 
-برای راهنمایی‌های مربوط به هر پلتفرم، به [صفحه سوالات متداول](https://flux.github.io/faq/windows.html) مراجعه کنید.
-
-### اهدا
-
-[پشتیبانی از توسعه Flux](https://github.com/sponsors/flux)
+برای راهنمایی‌های مربوط به هر پلتفرم، به [صفحه سوالات متداول](https://github.com/jchenio/flux#faq) مراجعه کنید.
 
 ## توسعه
 
@@ -114,9 +107,9 @@ Flux بر اساس این پروژه‌ها ساخته شده یا از آنها
 
 - [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): یک رابط کاربری گرافیکی Flux مبتنی بر Tauri برای ویندوز، macOS و لینوکس..
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): ساخت برنامه‌های دسکتاپ کوچک‌تر، سریع‌تر و امن‌تر با رابط کاربری وب.
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): یک تونل مبتنی بر قانون که با زبان Go نوشته شده است.
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): یک تونل مبتنی بر قانون که با زبان Go نوشته شده است.
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): یک تونل مبتنی بر قانون که با زبان Go نوشته شده است.
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): رابط کاربری گرافیکی Flux برای ویندوز و macOS.
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): رابط کاربری گرافیکی Clash برای ویندوز و macOS.
 - [vitejs/vite](https://github.com/vitejs/vite): ابزارهای فرانت‌اند نسل بعدی با DX فوق‌العاده سریع.
 
 ## مجوز

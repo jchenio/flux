@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="./src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  Continuation of the <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> project (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-A Clash Meta GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
+A desktop proxy GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri</a> (forked from <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
 </h3>
 
 <p align="center">
@@ -42,9 +42,7 @@ Supports Windows (x64/x86), Linux (x64/arm64) and macOS 11+ (intel/apple).
 | Alpha(废弃) | 测试发布流程。                           | [Alpha](https://github.com/jchenio/flux/releases/tag/alpha)         |
 | AutoBuild   | 滚动更新版，适合测试反馈，可能存在缺陷。 | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
-#### 安装说明和常见问题，请到 [文档页](https://flux.github.io/) 查看
-
-### TG 频道: [@flux](https://t.me/flux_re)
+#### 安装说明与常见问题请见下方 [FAQ](#faq)
 
 ---
 
@@ -90,11 +88,10 @@ Supports Windows (x64/x86), Linux (x64/arm64) and macOS 11+ (intel/apple).
 
 ### FAQ
 
-Refer to [Doc FAQ Page](https://flux.github.io/faq/windows.html)
-
-### Donation
-
-[捐助Flux的开发](https://github.com/sponsors/flux)
+- **配置与日志目录在哪里？** 在应用内打开「设置 → 应用目录 / 日志目录」（默认位于系统应用数据目录下的 `io.github.jchenio.flux`）。
+- **Windows 服务模式权限或核心校验回退怎么办？** 请以管理员权限重新安装 Flux（或通过「设置 → 服务模式」重新安装服务），并确保安装目录与核心文件仅对管理员可写、未被第三方安全软件拦截。
+- **如何从旧版备份迁移？** 在「设置 → 备份」中选择本地或 WebDAV 备份恢复即可，Flux 会自动迁移旧版 `verge.yaml` 中的端口与内核配置。
+- **遇到其他问题？** 请先查看 [GitHub Issues](https://github.com/jchenio/flux/issues)。
 
 ## Development
 
@@ -119,13 +116,13 @@ Issue and PR welcome!
 
 ## Acknowledgement
 
-Flux rev was based on or inspired by these projects and so on:
+Flux was based on or inspired by these projects and so on:
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Flux GUI based on tauri. Supports Windows, macOS and Linux.
+- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Clash Verge GUI based on tauri. Supports Windows, macOS and Linux.
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, and more secure desktop applications with a web frontend.
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): A rule-based tunnel in Go.
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel in Go.
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel in Go.
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): A Windows/macOS GUI based on Flux.
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Windows/macOS GUI based on Clash.
 - [vitejs/vite](https://github.com/vitejs/vite): Next generation frontend tooling. It's fast!
 
 ## Privacy

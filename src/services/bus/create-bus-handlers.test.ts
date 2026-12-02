@@ -198,3 +198,18 @@ it('explains a startup core rejection instead of the generic fallback notice', a
     0,
   )
 })
+
+it('revalidates core config query key without touching app config key on refresh-core-config', async () => {
+  const bus = await mountBus()
+  bus.handlers['flux://refresh-core-config'](null)
+  expect(revalidateQueries).toHaveBeenCalledWith([
+    ['getProxyView'],
+    ['getVersion'],
+    ['getFluxInfo'],
+    ['getFluxMode'],
+    ['getRuntimeConfig'],
+    ['getFluxCoreConfig'],
+    ['getRules'],
+    ['getRuleProviders'],
+  ])
+})

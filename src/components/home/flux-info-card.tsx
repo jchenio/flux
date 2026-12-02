@@ -40,9 +40,7 @@ export const FluxInfoCard = () => {
     try {
       await mutate(() => restartCore(), {
         id: 'restart-core',
-        successNotice: t(
-          'settings.feedback.notifications.flux.restartSuccess',
-        ),
+        successNotice: t('settings.feedback.notifications.flux.restartSuccess'),
       })
     } catch {
       // the funnel already notified

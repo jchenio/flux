@@ -294,10 +294,10 @@ impl Config {
     /// Commits drafts during exit/restart/shutdown so user changes are not lost.
     pub async fn apply_all_and_save_file() {
         logging!(debug, Type::Config, "save all draft data");
-        let save_flux_task = AsyncHandler::spawn(|| async {
-            let flux = Self::flux().await;
-            flux.apply();
-            logging_error!(Type::Config, flux.data_arc().save_config().await);
+        let save_flux_core_task = AsyncHandler::spawn(|| async {
+            let flux_core = Self::flux_core().await;
+            flux_core.apply();
+            logging_error!(Type::Config, flux_core.data_arc().save_config().await);
         });
 
         let save_flux_task = AsyncHandler::spawn(|| async {
@@ -313,7 +313,7 @@ impl Config {
             logging_error!(Type::Config, profiles.data_arc().save_file().await);
         });
 
-        let _ = tokio::join!(save_flux_task, save_flux_task, save_profiles_task);
+        let _ = tokio::join!(save_flux_core_task, save_flux_task, save_profiles_task);
         logging!(info, Type::Config, "save all draft data finished");
     }
 }

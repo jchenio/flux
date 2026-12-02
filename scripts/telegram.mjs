@@ -4,8 +4,8 @@ import axios from 'axios'
 
 import { log_error, log_info, log_success } from './utils.mjs'
 
-const CHAT_ID_RELEASE = '@flux_re' // 正式发布频道
-const CHAT_ID_TEST = '@fluxtest' // 测试频道
+const CHAT_ID_RELEASE = process.env.TELEGRAM_RELEASE_CHAT_ID || '' // 正式发布频道（通过环境变量配置）
+const CHAT_ID_TEST = process.env.TELEGRAM_TEST_CHAT_ID || '@fluxtest' // 测试频道
 
 async function sendTelegramNotification() {
   if (!process.env.TELEGRAM_BOT_TOKEN) {
@@ -26,6 +26,12 @@ async function sendTelegramNotification() {
   const isAutobuild =
     process.env.BUILD_TYPE === 'autobuild' || version.includes('autobuild')
   const chatId = isAutobuild ? CHAT_ID_TEST : CHAT_ID_RELEASE
+  if (!chatId) {
+    log_info(
+      'Telegram target channel is not configured; skipping notification.',
+    )
+    return
+  }
   const buildType = isAutobuild ? '滚动更新版' : '正式版'
 
   log_info(`Preparing Telegram notification for ${buildType} ${version}`)

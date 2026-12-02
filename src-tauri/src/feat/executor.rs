@@ -111,12 +111,12 @@ async fn ensure_effect(
 pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, effects: EffectPlan) -> Result<()> {
     let manager = CoreManager::global();
     let update = manager.claim_config_update(config_write)?;
-    let flux = Config::flux_core().await;
+    let flux_core = Config::flux_core().await;
     let flux = Config::flux().await;
     let runtime = Config::runtime().await;
     let transaction = match patch {
         Patch::App { .. } => DraftTransaction::begin(vec![&flux, &runtime])?,
-        Patch::Core(_) => DraftTransaction::begin(vec![&flux, &runtime])?,
+        Patch::Core(_) => DraftTransaction::begin(vec![&flux_core, &runtime])?,
     };
     let original_runtime = runtime.data_arc();
     let mut snapshots = capture_config_files().await?;
@@ -127,7 +127,7 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
     };
     match &patch {
         Patch::App { patch, .. } => flux.edit_draft(|draft| draft.patch_config(patch)),
-        Patch::Core(patch) => flux.edit_draft(|draft| draft.patch_config(patch)),
+        Patch::Core(patch) => flux_core.edit_draft(|draft| draft.patch_config(patch)),
     }
     let result: Result<()> = async {
         for effect in effects.before_commit.iter().copied() {
@@ -142,7 +142,7 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
         match patch {
             Patch::App { persist: true, .. } => flux.latest_arc().save_file().await?,
             Patch::App { persist: false, .. } => {}
-            Patch::Core(_) => flux.latest_arc().save_config().await?,
+            Patch::Core(_) => flux_core.latest_arc().save_config().await?,
         }
         Ok(())
     }

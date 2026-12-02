@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 讨论交流 / Communication
-    url: https://t.me/flux
-    about: 在 Telegram 群组中与其他用户讨论交流 / Communicate with other users in the Telegram group
+  - name: 讨论交流 / Discussions
+    url: https://github.com/jchenio/flux/issues
+    about: 在 GitHub Issues 中查看已有讨论或反馈问题 / View existing discussions and issues on GitHub

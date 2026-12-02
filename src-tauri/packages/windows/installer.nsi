@@ -642,38 +642,6 @@ FunctionEnd
       nsis_tauri_utils::KillProcess "flux-core.exe"
     !endif
   ${EndIf}
-
-  ; Check if clash-meta-alpha.exe is running
-  !if "${INSTALLMODE}" == "currentUser"
-    nsis_tauri_utils::FindProcessCurrentUser "clash-meta-alpha.exe"
-  !else
-    nsis_tauri_utils::FindProcess "clash-meta-alpha.exe"
-  !endif
-  Pop $R0
-  ${If} $R0 = 0
-    DetailPrint "Kill clash-meta-alpha.exe..."
-    !if "${INSTALLMODE}" == "currentUser"
-      nsis_tauri_utils::KillProcessCurrentUser "clash-meta-alpha.exe"
-    !else
-      nsis_tauri_utils::KillProcess "clash-meta-alpha.exe"
-    !endif
-  ${EndIf}
-
-  ; Check if clash-meta.exe is running
-  !if "${INSTALLMODE}" == "currentUser"
-    nsis_tauri_utils::FindProcessCurrentUser "clash-meta.exe"
-  !else
-    nsis_tauri_utils::FindProcess "clash-meta.exe"
-  !endif
-  Pop $R0
-  ${If} $R0 = 0
-    DetailPrint "Kill clash-meta.exe..."
-    !if "${INSTALLMODE}" == "currentUser"
-      nsis_tauri_utils::KillProcessCurrentUser "clash-meta.exe"
-    !else
-      nsis_tauri_utils::KillProcess "clash-meta.exe"
-    !endif
-  ${EndIf}
 !macroend
 
 !macro StartFluxService
@@ -988,35 +956,10 @@ Section Install
   CreateDirectory "$0"
   DetailPrint "Ensured user startup folder exists: $0"
 
-  ; Remove stale window-state files
-  DetailPrint "Removing window-state.json / .window-state.json"
-  Delete "$APPDATA\io.github.jchenio.flux\window-state.json"
-  Delete "$APPDATA\io.github.jchenio.flux\.window-state.json"
-
-  ; Clean legacy auto-launch registry entries
-  StrCpy $R1 "Software\Microsoft\Windows\CurrentVersion\Run"
-
-  SetRegView 64
-  ReadRegStr $R2 HKCU "$R1" "Flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "Flux"
-  ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "Flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "Flux"
-  ${EndIf}
-  ReadRegStr $R2 HKCU "$R1" "flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "flux"
-  ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "flux"
-  ${EndIf}
-
-  ; Remove legacy executables
-  IfFileExists "$INSTDIR\Flux.exe" 0 +2
-    Delete "$INSTDIR\Flux.exe"
+  ; Remove stale window_state files
+  DetailPrint "Removing window_state.json / .window_state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\window_state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\.window_state.json"
 
   !insertmacro SetContext
 
@@ -1189,35 +1132,10 @@ Section Uninstall
   !insertmacro RemoveFluxService
 
   ; Remove cached window state files
-  DetailPrint "Removing window-state.json / .window-state.json"
+  DetailPrint "Removing window_state.json / .window_state.json"
   SetShellVarContext current
-  Delete "$APPDATA\io.github.jchenio.flux\window-state.json"
-  Delete "$APPDATA\io.github.jchenio.flux\.window-state.json"
-
-  ; Clean legacy auto-launch registry entries
-  StrCpy $R1 "Software\Microsoft\Windows\CurrentVersion\Run"
-
-  SetRegView 64
-  ReadRegStr $R2 HKCU "$R1" "Flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "Flux"
-  ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "Flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "Flux"
-  ${EndIf}
-  ReadRegStr $R2 HKCU "$R1" "flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "flux"
-  ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "flux"
-  ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "flux"
-  ${EndIf}
-
-  ; Remove legacy executables
-  IfFileExists "$INSTDIR\Flux.exe" 0 +2
-    Delete "$INSTDIR\Flux.exe"
+  Delete "$APPDATA\io.github.jchenio.flux\window_state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\.window_state.json"
 
   !insertmacro SetContext
 
@@ -1290,66 +1208,6 @@ Section Uninstall
       !insertmacro UnpinShortcut "$DESKTOP\${PRODUCTNAME}.lnk"
       Delete "$DESKTOP\${PRODUCTNAME}.lnk"
     ${EndIf}
-
-    ; Remove legacy public desktop shortcuts
-    Delete "C:\Users\Public\Desktop\Flux.lnk"
-    Delete "C:\Users\Public\Desktop\flux.lnk"
-
-    ; Remove legacy shortcuts from all user desktops
-    DetailPrint "Removing ${PRODUCTNAME} shortcuts from all user desktops..."
-    SetRegView 64
-    StrCpy $R1 0
-    LegacyUserLoop:
-      EnumRegKey $R2 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList" $R1
-      ${If} $R2 == ""
-        Goto LegacyUserDone
-      ${EndIf}
-      ReadRegStr $R3 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$R2" "ProfileImagePath"
-      ${If} $R3 != ""
-        StrCpy $R4 "$R3\Desktop"
-        Delete "$R4\Flux.lnk"
-        Delete "$R4\flux.lnk"
-      ${EndIf}
-      IntOp $R1 $R1 + 1
-      Goto LegacyUserLoop
-    LegacyUserDone:
-    !insertmacro SetContext
-
-    ; Remove legacy start menu folders
-    SetShellVarContext current
-    RMDir /r /REBOOTOK "$SMPROGRAMS\Flux"
-    RMDir /r /REBOOTOK "$SMPROGRAMS\flux"
-    !insertmacro SetContext
-    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Flux"
-    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\flux"
-
-    ; Clean legacy registry keys
-    SetRegView 64
-    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Flux.exe"
-    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\flux.exe"
-    DeleteRegKey HKLM "Software\Flux"
-    DeleteRegKey HKLM "Software\Flux"
-    DeleteRegKey HKCU "Software\Flux"
-    DeleteRegKey HKCU "Software\Flux"
-    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Flux"
-    DeleteRegKey HKCU "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Flux"
-
-    StrCpy $R1 0
-    LegacyUninstallLoop:
-      EnumRegKey $R2 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall" $R1
-      ${If} $R2 == ""
-        Goto LegacyUninstallDone
-      ${EndIf}
-      ReadRegStr $R3 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$R2" "DisplayName"
-      ${If} $R3 != ""
-        StrCmp $R3 "Flux" 0 +3
-        StrCmp $R3 "flux" 0 +2
-        DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$R2"
-      ${EndIf}
-      IntOp $R1 $R1 + 1
-      Goto LegacyUninstallLoop
-    LegacyUninstallDone:
-    !insertmacro SetContext
   ${EndIf}
 
   ; Remove registry information for add/remove programs

@@ -149,9 +149,7 @@ const SettingFluxBasic = ({ onError }: Props) => {
           >
             <Select size="small" sx={{ width: 140, '> div': { py: '7.5px' } }}>
               <MenuItem value="main_window">
-                {t(
-                  'settings.components.flux.basic.trayOptions.showMainWindow',
-                )}
+                {t('settings.components.flux.basic.trayOptions.showMainWindow')}
               </MenuItem>
               <MenuItem value="tray_menu">
                 {t('settings.components.flux.basic.trayOptions.showTrayMenu')}

@@ -7,9 +7,6 @@
       "deb": {
         "depends": ["openssl", "libayatana-appindicator3-1"],
         "desktopTemplate": "./packages/linux/flux.desktop",
-        "provides": ["flux"],
-        "conflicts": ["flux"],
-        "replaces": ["flux"],
         "postInstallScript": "./packages/linux/post-install.sh",
         "preRemoveScript": "./packages/linux/pre-remove.sh"
       },
@@ -17,9 +14,6 @@
         "depends": ["openssl", "libayatana-appindicator-gtk3"],
         "recommends": ["policycoreutils", "policycoreutils-python-utils"],
         "desktopTemplate": "./packages/linux/flux.desktop",
-        "provides": ["flux"],
-        "conflicts": ["flux"],
-        "obsoletes": ["flux"],
         "postInstallScript": "./packages/linux/post-install-rpm.sh",
         "preRemoveScript": "./packages/linux/pre-remove.sh"
       }

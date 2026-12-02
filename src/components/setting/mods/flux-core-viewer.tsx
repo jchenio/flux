@@ -96,9 +96,7 @@ export function FluxCoreViewer({ ref }: { ref?: Ref<DialogRef> }) {
       setRestarting(true)
       await mutate(() => restartCore(), {
         id: 'restart-core',
-        successNotice: t(
-          'settings.feedback.notifications.flux.restartSuccess',
-        ),
+        successNotice: t('settings.feedback.notifications.flux.restartSuccess'),
       })
       setRestarting(false)
     } catch {

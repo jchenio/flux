@@ -244,7 +244,7 @@ const HomePage = () => {
 
   // 文档链接函数
   const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://flux.github.io/index.html').catch(
+    openExternalUrl('https://github.com/jchenio/flux#faq').catch(
       showNotice.error,
     ),
   )

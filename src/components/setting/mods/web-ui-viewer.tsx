@@ -17,7 +17,6 @@ import { WebUIItem } from './web-ui-item'
 const DEFAULT_WEB_UI_LIST = [
   'https://metacubex.github.io/metacubexd/#/setup?http=true&hostname=%host&port=%port&secret=%secret',
   'https://yacd.metacubex.one/?hostname=%host&port=%port&secret=%secret',
-  'https://board.zash.run.place/#/setup?http=true&hostname=%host&port=%port&secret=%secret',
 ]
 
 export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
@@ -77,9 +76,7 @@ export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
 
       if (url.includes('%port') || url.includes('%secret')) {
         if (!fluxInfo) {
-          throw new Error(
-            t('settings.modals.webUI.errors.fluxInfoUnavailable'),
-          )
+          throw new Error(t('settings.modals.webUI.errors.fluxInfoUnavailable'))
         }
         if (!fluxInfo.server?.includes(':')) {
           throw new Error(

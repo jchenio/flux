@@ -98,7 +98,7 @@ pub fn local_backup_dir() -> Result<PathBuf> {
     Ok(dir)
 }
 
-pub fn flux_path() -> Result<PathBuf> {
+pub fn flux_core_path() -> Result<PathBuf> {
     Ok(app_home_dir()?.join(FLUX_CORE_CONFIG))
 }
 

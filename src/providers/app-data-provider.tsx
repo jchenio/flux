@@ -72,7 +72,7 @@ export const AppDataProvider = ({
     isPending: isFluxConfigPending,
     refetch: _refetchFluxConfig,
   } = useQuery({
-    queryKey: ['getFluxConfig'],
+    queryKey: ['getFluxCoreConfig'],
     queryFn: getBaseConfig,
     ...TQ_FLUX_CORE,
   })

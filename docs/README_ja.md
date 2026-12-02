@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> プロジェクトの継続版 (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-<a href="https://github.com/tauri-apps/tauri">Tauri</a> で構築された Clash Meta GUI。
+<a href="https://github.com/tauri-apps/tauri">Tauri</a> ベースのデスクトッププロキシ GUI（<a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> のフォーク、GPL-3.0）。
 </h3>
 
 <p align="center">
@@ -42,11 +42,8 @@ Windows (x64/x86)、Linux (x64/arm64)、macOS 10.15+ (Intel/Apple) をサポー�
 
 #### インストール手順と FAQ
 
-詳しい導入手順やトラブルシュートは [ドキュメントサイト](https://flux.github.io/) を参照してください。
+詳しい導入手順やトラブルシュートは [ドキュメントサイト](https://github.com/jchenio/flux#faq) を参照してください。
 
-### Telegram チャンネル
-
-更新情報は [@flux](https://t.me/flux_re) をフォローしてください。
 
 ---
 
@@ -87,11 +84,7 @@ Windows (x64/x86)、Linux (x64/arm64)、macOS 10.15+ (Intel/Apple) をサポー�
 
 ### FAQ
 
-プラットフォーム別の案内は [FAQ ページ](https://flux.github.io/faq/windows.html) を参照してください。
-
-### 寄付
-
-[Flux の開発を支援する](https://github.com/sponsors/flux)
+プラットフォーム別の案内は [FAQ ページ](https://github.com/jchenio/flux#faq) を参照してください。
 
 ## 開発
 
@@ -113,11 +106,11 @@ Issue や Pull Request を歓迎します。
 
 Flux は、以下のプロジェクトに影響を受けています。
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Tauri ベースの Flux GUI。Windows / macOS / Linux に対応。
+- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Tauri ベースの Clash Verge GUI。Windows / macOS / Linux に対応。
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Web フロントエンドで小型・高速・安全なデスクトップアプリを構築するためのフレームワーク。
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): Go 製のルールベーストンネル。
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): Go 製のルールベーストンネル。
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): Go 製のルールベーストンネル。
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): Windows / macOS 向けの Flux GUI。
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): Windows / macOS 向けの Clash GUI。
 - [vitejs/vite](https://github.com/vitejs/vite): 次世代のフロントエンドツール群。高速な開発体験を提供。
 
 ## ライセンス

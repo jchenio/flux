@@ -546,15 +546,6 @@ checksum = "0d8c1fef690941d3e7788d328517591fecc684c084084702d6ff1641e993699a"
 
 [[package]]
 name = "block-buffer"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4152116fd6e9dadb291ae18fc1ec3575ed6d84c29642d97890f4b4a3417297e4"
-dependencies = [
- "generic-array",
-]
-
-[[package]]
-name = "block-buffer"
 version = "0.10.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71"
@@ -570,6 +561,15 @@ checksum = "d2f6c7dbe95a6ed67ad9f18e57daf93a2f034c524b99fd2b76d18fdfeb6660aa"
 dependencies = [
  "hybrid-array",
  "zeroize",
+]
+
+[[package]]
+name = "block-buffer"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4152116fd6e9dadb291ae18fc1ec3575ed6d84c29642d97890f4b4a3417297e4"
+dependencies = [
+ "generic-array",
 ]
 
 [[package]]
@@ -1080,182 +1080,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c8d4a3bb8b1e0c1050499d1815f5ab16d04f0959b233085fb31653fbfc9d98f9"
 
 [[package]]
-name = "flux"
-version = "2.6.0"
-dependencies = [
- "aes-gcm",
- "anyhow",
- "arc-swap",
- "async-trait",
- "backon",
- "base64 0.23.1",
- "boa_engine",
- "bytes",
- "chrono",
- "flux-draft",
- "flux-i18n",
- "flux-limiter",
- "flux-logging",
- "flux-media-unlock",
- "flux-signal",
- "flux-task",
- "flux_service_ipc",
- "dark-light",
- "deelevate",
- "dirs 7.0.0",
- "dunce",
- "flate2",
- "futures",
- "gethostname",
- "getrandom 0.4.3",
- "http-body-util",
- "libc",
- "log",
- "nanoid",
- "network-interface",
- "objc2",
- "objc2-app-kit",
- "objc2-foundation",
- "open",
- "parking_lot 0.13.0",
- "percent-encoding",
- "quick-xml 0.42.0",
- "reqwest 0.13.5",
- "reqwest_dav",
- "rfd 0.18.0",
- "runas",
- "rustls",
- "serde",
- "serde_json",
- "serde_yaml_ng",
- "sha2 0.11.2",
- "socket2",
- "specta",
- "specta-typescript",
- "sysproxy",
- "tauri",
- "tauri-build",
- "tauri-plugin-autostart",
- "tauri-plugin-flux-sysinfo",
- "tauri-plugin-clipboard-manager",
- "tauri-plugin-deep-link",
- "tauri-plugin-devtools",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-http",
- "tauri-plugin-flux-core",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-shell",
- "tauri-plugin-updater",
- "tauri-plugin-wdio-webdriver",
- "tauri-plugin-window-state",
- "tauri-specta",
- "tokio",
- "tokio-rustls",
- "tokio-util",
- "tracing",
- "tristr",
- "warp",
- "webpki-roots",
- "windows 0.62.2",
- "windows-service",
- "windows-sys 0.61.2",
- "winreg 0.56.0",
- "zip",
-]
-
-[[package]]
-name = "flux-draft"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "criterion",
- "parking_lot 0.13.0",
- "tokio",
-]
-
-[[package]]
-name = "flux-i18n"
-version = "0.1.0"
-dependencies = [
- "rust-i18n",
- "sys-locale",
-]
-
-[[package]]
-name = "flux-limiter"
-version = "0.1.0"
-
-[[package]]
-name = "flux-logging"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "flexi_logger",
- "log",
- "parking_lot 0.13.0",
- "tracing-estuary",
-]
-
-[[package]]
-name = "flux-media-unlock"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "flux-logging",
- "log",
- "reqwest 0.13.5",
- "rust_iso3166",
- "serde",
- "serde_json",
- "specta",
- "tokio",
-]
-
-[[package]]
-name = "flux-signal"
-version = "0.1.0"
-dependencies = [
- "flux-logging",
- "log",
- "tokio",
-]
-
-[[package]]
-name = "flux-task"
-version = "0.1.0"
-dependencies = [
- "futures",
- "parking_lot 0.13.0",
- "tokio",
-]
-
-[[package]]
-name = "flux_service_ipc"
-version = "2.8.2"
-source = "git+https://github.com/jchenio/flux-service-ipc.git?rev=c586ece72752507e874a27b4411911016de58ec7#c586ece72752507e874a27b4411911016de58ec7"
-dependencies = [
- "anyhow",
- "kode-bridge",
- "libc",
- "log",
- "once_cell",
- "serde",
- "serde_json",
- "sha2 0.11.2",
- "strum",
- "strum_macros",
- "sysproxy",
- "tokio",
- "url",
- "windows-service",
- "windows-sys 0.61.2",
-]
-
-[[package]]
-name = "fluxcore"
+name = "clashcore"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "facfbc410a385e0b0cbca8179dd9e363ed70e8455960bf7545137e90ca753b66"
@@ -1272,7 +1097,7 @@ version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e195164ef44aa7de78676cce561134365dec78761db2959e55d22bb8d4ffce16"
 dependencies = [
- "fluxcore",
+ "clashcore",
  "crossbeam-utils",
  "hashbrown 0.15.5",
  "polonius-the-crab",
@@ -1497,9 +1322,9 @@ dependencies = [
 
 [[package]]
 name = "core-foundation"
-version = "0.9.4"
+version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
+checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
 dependencies = [
  "core-foundation-sys",
  "libc",
@@ -1507,9 +1332,9 @@ dependencies = [
 
 [[package]]
 name = "core-foundation"
-version = "0.10.1"
+version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b2a6cd9ae233e7f62ba4e9353e81a88df7fc8a5987b8d445b4d90c879bd156f6"
+checksum = "91e195e091a93c46f7102ec7818a2aa394e1e1771c3ab4825963fa03e45afb8f"
 dependencies = [
  "core-foundation-sys",
  "libc",
@@ -1964,15 +1789,6 @@ dependencies = [
 
 [[package]]
 name = "digest"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d3dd60d1080a57a05ab032377049e0591415d2b31afd7028356dbf3cc6dcb066"
-dependencies = [
- "generic-array",
-]
-
-[[package]]
-name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292"
@@ -1992,6 +1808,15 @@ dependencies = [
  "crypto-common 0.2.2",
  "ctutils",
  "zeroize",
+]
+
+[[package]]
+name = "digest"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d3dd60d1080a57a05ab032377049e0591415d2b31afd7028356dbf3cc6dcb066"
+dependencies = [
+ "generic-array",
 ]
 
 [[package]]
@@ -2444,6 +2269,181 @@ checksum = "7bffafbd079d520191c7c2779ae9cf757601266cf4167d3f659ff09617ff8483"
 dependencies = [
  "cfg-if",
  "rustc_version 0.2.3",
+]
+
+[[package]]
+name = "flux"
+version = "2.6.0"
+dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "arc-swap",
+ "async-trait",
+ "backon",
+ "base64 0.23.1",
+ "boa_engine",
+ "bytes",
+ "chrono",
+ "dark-light",
+ "deelevate",
+ "dirs 7.0.0",
+ "dunce",
+ "flate2",
+ "flux-draft",
+ "flux-i18n",
+ "flux-limiter",
+ "flux-logging",
+ "flux-media-unlock",
+ "flux-signal",
+ "flux-task",
+ "flux_service_ipc",
+ "futures",
+ "gethostname",
+ "getrandom 0.4.3",
+ "http-body-util",
+ "libc",
+ "log",
+ "nanoid",
+ "network-interface",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
+ "open",
+ "parking_lot 0.13.0",
+ "percent-encoding",
+ "quick-xml 0.42.0",
+ "reqwest 0.13.5",
+ "reqwest_dav",
+ "rfd 0.18.0",
+ "runas",
+ "rustls",
+ "serde",
+ "serde_json",
+ "serde_yaml_ng",
+ "sha2 0.11.2",
+ "socket2",
+ "specta",
+ "specta-typescript",
+ "sysproxy",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-autostart",
+ "tauri-plugin-clipboard-manager",
+ "tauri-plugin-deep-link",
+ "tauri-plugin-devtools",
+ "tauri-plugin-dialog",
+ "tauri-plugin-flux-core",
+ "tauri-plugin-flux-sysinfo",
+ "tauri-plugin-fs",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-http",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-shell",
+ "tauri-plugin-updater",
+ "tauri-plugin-wdio-webdriver",
+ "tauri-plugin-window-state",
+ "tauri-specta",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+ "tracing",
+ "tristr",
+ "warp",
+ "webpki-roots",
+ "windows 0.62.2",
+ "windows-service",
+ "windows-sys 0.61.2",
+ "winreg 0.56.0",
+ "zip",
+]
+
+[[package]]
+name = "flux-draft"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "criterion",
+ "parking_lot 0.13.0",
+ "tokio",
+]
+
+[[package]]
+name = "flux-i18n"
+version = "0.1.0"
+dependencies = [
+ "rust-i18n",
+ "sys-locale",
+]
+
+[[package]]
+name = "flux-limiter"
+version = "0.1.0"
+
+[[package]]
+name = "flux-logging"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "flexi_logger",
+ "log",
+ "parking_lot 0.13.0",
+ "tracing-estuary",
+]
+
+[[package]]
+name = "flux-media-unlock"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "flux-logging",
+ "log",
+ "reqwest 0.13.5",
+ "rust_iso3166",
+ "serde",
+ "serde_json",
+ "specta",
+ "tokio",
+]
+
+[[package]]
+name = "flux-signal"
+version = "0.1.0"
+dependencies = [
+ "flux-logging",
+ "log",
+ "tokio",
+]
+
+[[package]]
+name = "flux-task"
+version = "0.1.0"
+dependencies = [
+ "futures",
+ "parking_lot 0.13.0",
+ "tokio",
+]
+
+[[package]]
+name = "flux_service_ipc"
+version = "2.8.2"
+source = "git+https://github.com/jchenio/flux-service-ipc.git?rev=7dc879feb6526d6c6eac71b9ca280367978a6ceb#7dc879feb6526d6c6eac71b9ca280367978a6ceb"
+dependencies = [
+ "anyhow",
+ "kode-bridge",
+ "libc",
+ "log",
+ "once_cell",
+ "serde",
+ "serde_json",
+ "sha2 0.11.2",
+ "strum",
+ "strum_macros",
+ "sysproxy",
+ "tokio",
+ "url",
+ "windows-service",
+ "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -4066,15 +4066,15 @@ dependencies = [
 
 [[package]]
 name = "linux-raw-sys"
-version = "0.4.15"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
-
-[[package]]
-name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32a66949e030da00e8c7d4434b251670a91556f4144941d37452769c25d58a53"
+
+[[package]]
+name = "linux-raw-sys"
+version = "0.4.15"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab"
 
 [[package]]
 name = "litemap"
@@ -5051,6 +5051,18 @@ dependencies = [
 
 [[package]]
 name = "parking_lot_core"
+version = "0.10.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
+dependencies = [
+ "libc",
+ "redox_syscall 0.9.4",
+ "smallvec",
+ "windows-link 0.2.1",
+]
+
+[[package]]
+name = "parking_lot_core"
 version = "0.9.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
@@ -5058,18 +5070,6 @@ dependencies = [
  "cfg-if",
  "libc",
  "redox_syscall 0.5.18",
- "smallvec",
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "parking_lot_core"
-version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
-dependencies = [
- "libc",
- "redox_syscall 0.9.4",
  "smallvec",
  "windows-link 0.2.1",
 ]
@@ -5686,6 +5686,17 @@ checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
 name = "rand"
+version = "0.10.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
+dependencies = [
+ "chacha20",
+ "getrandom 0.4.3",
+ "rand_core 0.10.1",
+]
+
+[[package]]
+name = "rand"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "22f6172bdec972074665ed81ed53b71da00bfc44b65a753cfde883ec4c702a1a"
@@ -5703,17 +5714,6 @@ checksum = "b9ef1d0d795eb7d84685bca4f72f3649f064e6641543d3a8c415898726a57b41"
 dependencies = [
  "rand_chacha 0.9.0",
  "rand_core 0.9.5",
-]
-
-[[package]]
-name = "rand"
-version = "0.10.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c7f5fa3a058cd35567ef9bfa5e75732bee0f9e4c55fa90477bef2dfcdbc4be80"
-dependencies = [
- "chacha20",
- "getrandom 0.4.3",
- "rand_core 0.10.1",
 ]
 
 [[package]]
@@ -5738,6 +5738,12 @@ dependencies = [
 
 [[package]]
 name = "rand_core"
+version = "0.10.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
+
+[[package]]
+name = "rand_core"
 version = "0.6.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
@@ -5753,12 +5759,6 @@ checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
 dependencies = [
  "getrandom 0.3.4",
 ]
-
-[[package]]
-name = "rand_core"
-version = "0.10.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
 
 [[package]]
 name = "rand_pcg"
@@ -6437,20 +6437,20 @@ dependencies = [
 
 [[package]]
 name = "semver"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1d7eb9ef2c18661902cc47e535f9bc51b78acd254da71d375c2f6720d9a40403"
-dependencies = [
- "semver-parser 0.7.0",
-]
-
-[[package]]
-name = "semver"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f301af10236f6df4160f7c3f04eec6dbc70ace82d23326abad5edee88801c6b6"
 dependencies = [
  "semver-parser 0.10.3",
+]
+
+[[package]]
+name = "semver"
+version = "0.9.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1d7eb9ef2c18661902cc47e535f9bc51b78acd254da71d375c2f6720d9a40403"
+dependencies = [
+ "semver-parser 0.7.0",
 ]
 
 [[package]]
@@ -6465,18 +6465,18 @@ dependencies = [
 
 [[package]]
 name = "semver-parser"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "388a1df253eca08550bef6c72392cfe7c30914bf41df5269b68cbd6ff8f570a3"
-
-[[package]]
-name = "semver-parser"
 version = "0.10.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9900206b54a3527fdc7b8a938bffd94a568bac4f4aa8113b209df75a09c0dec2"
 dependencies = [
  "pest",
 ]
+
+[[package]]
+name = "semver-parser"
+version = "0.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "388a1df253eca08550bef6c72392cfe7c30914bf41df5269b68cbd6ff8f570a3"
 
 [[package]]
 name = "serde"
@@ -6725,19 +6725,6 @@ dependencies = [
 
 [[package]]
 name = "sha2"
-version = "0.9.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800"
-dependencies = [
- "block-buffer 0.9.0",
- "cfg-if",
- "cpufeatures 0.2.17",
- "digest 0.9.0",
- "opaque-debug",
-]
-
-[[package]]
-name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283"
@@ -6756,6 +6743,19 @@ dependencies = [
  "cfg-if",
  "cpufeatures 0.3.0",
  "digest 0.11.3",
+]
+
+[[package]]
+name = "sha2"
+version = "0.9.9"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4d58a1e1bf39749807d89cf2d98ac2dfa0ff1cb3faa38fbb64dd88ac8013d800"
+dependencies = [
+ "block-buffer 0.9.0",
+ "cfg-if",
+ "cpufeatures 0.2.17",
+ "digest 0.9.0",
+ "opaque-debug",
 ]
 
 [[package]]
@@ -7458,20 +7458,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "tauri-plugin-flux-sysinfo"
-version = "0.1.0"
-dependencies = [
- "deelevate",
- "libc",
- "parking_lot 0.13.0",
- "serde",
- "specta",
- "sysinfo",
- "tauri",
- "tauri-plugin-clipboard-manager",
-]
-
-[[package]]
 name = "tauri-plugin-clipboard-manager"
 version = "2.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7553,6 +7539,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "tauri-plugin-flux-core"
+version = "0.7.1"
+source = "git+https://github.com/jchenio/tauri-plugin-flux-core?rev=e3e1be3f726954c47295c5c55ed76abe015c2d80#e3e1be3f726954c47295c5c55ed76abe015c2d80"
+dependencies = [
+ "arc-swap",
+ "clashmap",
+ "futures-util",
+ "http",
+ "log",
+ "percent-encoding",
+ "pin-project",
+ "reqwest 0.13.5",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-plugin",
+ "thiserror 2.0.20",
+ "tokio",
+ "tokio-tungstenite",
+ "ts-rs",
+ "uuid",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "tauri-plugin-flux-sysinfo"
+version = "0.1.0"
+dependencies = [
+ "deelevate",
+ "libc",
+ "parking_lot 0.13.0",
+ "serde",
+ "specta",
+ "sysinfo",
+ "tauri",
+ "tauri-plugin-clipboard-manager",
+]
+
+[[package]]
 name = "tauri-plugin-fs"
 version = "2.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7614,31 +7639,6 @@ dependencies = [
  "tokio",
  "url",
  "urlpattern",
-]
-
-[[package]]
-name = "tauri-plugin-flux-core"
-version = "0.7.1"
-source = "git+https://github.com/jchenio/tauri-plugin-flux-core?rev=e8042d32840580560e7cc836c1805f0a687bdb3a#e8042d32840580560e7cc836c1805f0a687bdb3a"
-dependencies = [
- "arc-swap",
- "clashmap",
- "futures-util",
- "http",
- "log",
- "percent-encoding",
- "pin-project",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
- "tauri",
- "tauri-plugin",
- "thiserror 2.0.20",
- "tokio",
- "tokio-tungstenite",
- "ts-rs",
- "uuid",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

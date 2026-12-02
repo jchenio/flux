@@ -192,30 +192,6 @@ export type AutoProxy = {
   url: string
 }
 
-export type FluxInfo = FluxInfo_Serialize | FluxInfo_Deserialize
-
-export type FluxInfo_Deserialize = {
-  /**  flux core port */
-  mixed_port: number
-  socks_port: number
-  port: number
-  /**  same as `external-controller` */
-  server: string
-  /**  flux secret */
-  secret?: string | null
-}
-
-export type FluxInfo_Serialize = {
-  /**  flux core port */
-  mixed_port: number
-  socks_port: number
-  port: number
-  /**  same as `external-controller` */
-  server: string
-  /**  flux secret */
-  secret: string | null
-}
-
 /**  Structured command failure returned to the frontend. */
 export type CommandFailure =
   | CommandFailure_Serialize
@@ -313,27 +289,66 @@ export type FailedOperation =
   | 'systemProxyRestore'
   | 'systemProxyGuard'
 
-/**  Define the `profiles.yaml` schema */
-export type IProfiles = IProfiles_Serialize | IProfiles_Deserialize
+export type FluxEventPayloads =
+  | FluxEventPayloads_Serialize
+  | FluxEventPayloads_Deserialize
 
-/**  Define the `profiles.yaml` schema */
-export type IProfiles_Deserialize = {
-  current?: string | null
-  items?: PrfItem_Deserialize[] | null
+export type FluxEventPayloads_Deserialize = {
+  'flux://refresh-core-config': null
+  'flux://refresh-app-config': null
+  'flux://refresh-profiles': null
+  'flux://refresh-proxy-config': null
+  'flux://notice-message': [NoticeStatus, string]
+  'profile-changed': string
+  'flux://timer-updated': string
+  'profile-update-started': ProfileUpdatePayload
+  'profile-update-completed': ProfileUpdatePayload
+  'flux://run-state-changed': RunStateView_Deserialize
+  'flux://pending-failures-changed': null
 }
 
-/**  Define the `profiles.yaml` schema */
-export type IProfiles_Serialize = {
-  current: string | null
-  items: PrfItem_Serialize[] | null
+export type FluxEventPayloads_Serialize = {
+  'flux://refresh-core-config': null
+  'flux://refresh-app-config': null
+  'flux://refresh-profiles': null
+  'flux://refresh-proxy-config': null
+  'flux://notice-message': [NoticeStatus, string]
+  'profile-changed': string
+  'flux://timer-updated': string
+  'profile-update-started': ProfileUpdatePayload
+  'profile-update-completed': ProfileUpdatePayload
+  'flux://run-state-changed': RunStateView_Serialize
+  'flux://pending-failures-changed': null
+}
+
+export type FluxInfo = FluxInfo_Serialize | FluxInfo_Deserialize
+
+export type FluxInfo_Deserialize = {
+  /**  flux core port */
+  mixed_port: number
+  socks_port: number
+  port: number
+  /**  same as `external-controller` */
+  server: string
+  /**  flux secret */
+  secret?: string | null
+}
+
+export type FluxInfo_Serialize = {
+  /**  flux core port */
+  mixed_port: number
+  socks_port: number
+  port: number
+  /**  same as `external-controller` */
+  server: string
+  /**  flux secret */
+  secret: string | null
 }
 
 /**  ### `flux.yaml` schema */
 export type IFlux = IFlux_Serialize | IFlux_Deserialize
 
-export type IFluxTestItem =
-  | IFluxTestItem_Serialize
-  | IFluxTestItem_Deserialize
+export type IFluxTestItem = IFluxTestItem_Serialize | IFluxTestItem_Deserialize
 
 export type IFluxTestItem_Deserialize = {
   uid?: string | null
@@ -557,6 +572,21 @@ export type IFlux_Serialize = {
   flux_tproxy_port?: number | null
   flux_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
+}
+
+/**  Define the `profiles.yaml` schema */
+export type IProfiles = IProfiles_Serialize | IProfiles_Deserialize
+
+/**  Define the `profiles.yaml` schema */
+export type IProfiles_Deserialize = {
+  current?: string | null
+  items?: PrfItem_Deserialize[] | null
+}
+
+/**  Define the `profiles.yaml` schema */
+export type IProfiles_Serialize = {
+  current: string | null
+  items: PrfItem_Serialize[] | null
 }
 
 export type IconInfo = {
@@ -1124,38 +1154,6 @@ export type ValidationOutcome =
   | { status: 'busy' }
 
 export type ValidationSkipReason = 'exiting' | 'debounced'
-
-export type FluxEventPayloads =
-  | FluxEventPayloads_Serialize
-  | FluxEventPayloads_Deserialize
-
-export type FluxEventPayloads_Deserialize = {
-  'flux://refresh-core-config': null
-  'flux://refresh-app-config': null
-  'flux://refresh-profiles': null
-  'flux://refresh-proxy-config': null
-  'flux://notice-message': [NoticeStatus, string]
-  'profile-changed': string
-  'flux://timer-updated': string
-  'profile-update-started': ProfileUpdatePayload
-  'profile-update-completed': ProfileUpdatePayload
-  'flux://run-state-changed': RunStateView_Deserialize
-  'flux://pending-failures-changed': null
-}
-
-export type FluxEventPayloads_Serialize = {
-  'flux://refresh-core-config': null
-  'flux://refresh-app-config': null
-  'flux://refresh-profiles': null
-  'flux://refresh-proxy-config': null
-  'flux://notice-message': [NoticeStatus, string]
-  'profile-changed': string
-  'flux://timer-updated': string
-  'profile-update-started': ProfileUpdatePayload
-  'profile-update-completed': ProfileUpdatePayload
-  'flux://run-state-changed': RunStateView_Serialize
-  'flux://pending-failures-changed': null
-}
 
 export type WebDavFile = {
   href: string

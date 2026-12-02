@@ -529,7 +529,7 @@ pub async fn apply() -> Result<()> {
             .await
         }
     };
-    // Settle failures where every proxy-apply path confluxs.
+    // Settle failures where every proxy-apply path converges.
     settle_table(
         table_effect(&result),
         notification::retire_system_proxy_failures,

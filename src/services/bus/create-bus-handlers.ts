@@ -57,6 +57,7 @@ export const createEventBus = (deps: BusHandlerDeps) => {
         'getFluxInfo',
         'getFluxMode',
         'getRuntimeConfig',
+        'getFluxCoreConfig',
         'getRules',
         'getRuleProviders',
       ]),

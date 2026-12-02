@@ -102,7 +102,7 @@ export const FluxModeCard = () => {
     }
 
     // Write through the live cache to avoid flashing the old mode during refetch.
-    setCacheData<BaseConfig>(['getFluxConfig'], (old) =>
+    setCacheData<BaseConfig>(['getFluxCoreConfig'], (old) =>
       old ? { ...old, mode } : old,
     )
     await Promise.allSettled([refreshFluxConfig(), refetchBackendMode()])

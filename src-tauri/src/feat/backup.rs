@@ -132,6 +132,43 @@ pub async fn delete_webdav_backup(filename: String) -> Result<()> {
     })
 }
 
+const LEGACY_CONFIG_KEY_MAP: &[(&str, &str)] = &[
+    ("clash_core", "flux_core"),
+    ("verge_redir_port", "flux_redir_port"),
+    ("verge_redir_enabled", "flux_redir_enabled"),
+    ("verge_tproxy_port", "flux_tproxy_port"),
+    ("verge_tproxy_enabled", "flux_tproxy_enabled"),
+    ("verge_mixed_port", "flux_mixed_port"),
+    ("verge_socks_port", "flux_socks_port"),
+    ("verge_socks_enabled", "flux_socks_enabled"),
+    ("verge_port", "flux_port"),
+    ("verge_http_enabled", "flux_http_enabled"),
+];
+
+fn migrate_legacy_verge_yaml(yaml: &str) -> Result<std::string::String> {
+    let mut map: serde_yaml_ng::Mapping = serde_yaml_ng::from_str(yaml)?;
+    for &(old_key, new_key) in LEGACY_CONFIG_KEY_MAP {
+        let old = serde_yaml_ng::Value::String(old_key.to_owned());
+        let new = serde_yaml_ng::Value::String(new_key.to_owned());
+        if let Some(val) = map.remove(&old)
+            && !map.contains_key(&new)
+        {
+            map.insert(new, val);
+        }
+    }
+
+    let core_key = serde_yaml_ng::Value::String("flux_core".to_owned());
+    if let Some(serde_yaml_ng::Value::String(core)) = map.get_mut(&core_key) {
+        match core.trim() {
+            "verge-mihomo" => *core = "flux-core".to_owned(),
+            "verge-mihomo-alpha" => *core = "flux-core-alpha".to_owned(),
+            _ => {}
+        }
+    }
+
+    Ok(serde_yaml_ng::to_string(&map)?)
+}
+
 /// Backup creation strips the WebDAV credentials, so the live ones are kept.
 async fn restore_backup_archive(path: PathBuf) -> Result<()> {
     let (webdav_url, webdav_username, webdav_password) = {
@@ -148,7 +185,20 @@ async fn restore_backup_archive(path: PathBuf) -> Result<()> {
     AsyncHandler::spawn_blocking(move || -> Result<()> {
         let file = std::fs::File::open(&path)?;
         let mut zip = zip::ZipArchive::new(file)?;
+        let has_flux_config = zip.index_for_name(crate::utils::dirs::FLUX_CONFIG).is_some();
+        let has_legacy_config = zip.index_for_name("verge.yaml").is_some();
         zip.extract(&home_dir)?;
+        if has_legacy_config {
+            let legacy = home_dir.join("verge.yaml");
+            if !has_flux_config && legacy.exists() {
+                let raw = std::fs::read_to_string(&legacy)?;
+                let migrated = migrate_legacy_verge_yaml(&raw)?;
+                std::fs::write(home_dir.join(crate::utils::dirs::FLUX_CONFIG), migrated)?;
+            }
+            if legacy.exists() {
+                let _ = std::fs::remove_file(&legacy);
+            }
+        }
         Ok(())
     })
     .await
@@ -364,4 +414,30 @@ pub async fn export_local_backup(filename: String, destination: String) -> Resul
         .map(|_| ())
         .map_err(|err| anyhow!("Failed to export backup file: {err:#}"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::migrate_legacy_verge_yaml;
+    use crate::config::IFlux;
+
+    #[test]
+    fn migrates_legacy_verge_keys_and_core_names() {
+        let legacy = "\
+clash_core: verge-mihomo-alpha
+verge_mixed_port: 7898
+verge_socks_port: 7899
+verge_socks_enabled: true
+verge_port: 7890
+verge_http_enabled: true
+";
+        let migrated = migrate_legacy_verge_yaml(legacy).expect("migration should succeed");
+        let parsed: IFlux = serde_yaml_ng::from_str(&migrated).expect("migrated yaml should parse as IFlux");
+        assert_eq!(parsed.flux_core.as_deref(), Some("flux-core-alpha"));
+        assert_eq!(parsed.flux_mixed_port, Some(7898));
+        assert_eq!(parsed.flux_socks_port, Some(7899));
+        assert_eq!(parsed.flux_socks_enabled, Some(true));
+        assert_eq!(parsed.flux_port, Some(7890));
+        assert_eq!(parsed.flux_http_enabled, Some(true));
+    }
 }

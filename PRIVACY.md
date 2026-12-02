@@ -56,7 +56,7 @@ It contains:
 - `logs/` and `service-logs/` — application and privileged-service logs. Core
   logs can contain requested domain names, IP addresses and connection metadata,
   depending on the log level you select.
-- Core runtime files (for example flux_core's `cache.db` and GeoIP/GeoSite
+- Core runtime files (for example mihomo's `cache.db` and GeoIP/GeoSite
   databases) used by the proxy core.
 
 None of this leaves your device unless you enable WebDAV backup (Section 4.9),
@@ -75,7 +75,7 @@ destinations.
 
 ### 4.1 Proxy traffic
 
-Traffic you route through the application is handled by the bundled flux_core core
+Traffic you route through the application is handled by the bundled mihomo core
 and goes to the proxy servers **you** configured. It is not inspected, recorded
 or forwarded anywhere by this project. Your proxy provider can see this traffic
 to the extent any proxy operator can; their privacy policy applies.
@@ -107,7 +107,7 @@ Disable it in *Settings → Miscellaneous → Auto Check Update*.
 
 ### 4.4 Proxy core update — *user-initiated*
 
-Updating the flux_core core downloads it from GitHub Releases
+Updating the mihomo core downloads it from GitHub Releases
 (`https://github.com/MetaCubeX/mihomo/releases/…`) only when you start the
 update.
 

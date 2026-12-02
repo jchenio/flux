@@ -9,17 +9,11 @@
       "icons/128x128.png",
       "icons/128x128@2x.png",
       "icons/icon.icns",
-      "icons/icon.ico",
-      "icons/Assets.car"
+      "icons/icon.ico"
     ],
-    "resources": [
-      "resources"
-    ],
+    "resources": ["resources"],
     "publisher": "Flux",
-    "externalBin": [
-      "sidecar/flux-core",
-      "sidecar/flux-core-alpha"
-    ],
+    "externalBin": ["sidecar/flux-core", "sidecar/flux-core-alpha"],
     "copyright": "GNU General Public License v3.0",
     "category": "DeveloperTool",
     "shortDescription": "Flux",
@@ -48,24 +42,17 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": [
-          "flux"
-        ]
+        "schemes": ["flux"]
       }
     }
   },
   "app": {
     "security": {
-      "capabilities": [
-        "desktop-capability",
-        "migrated"
-      ],
+      "capabilities": ["desktop-capability", "migrated"],
       "assetProtocol": {
         "enable": true,
         "scope": {
-          "allow": [
-            "**"
-          ],
+          "allow": ["**"],
           "requireLiteralLeadingDot": false
         }
       },

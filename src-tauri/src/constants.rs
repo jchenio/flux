@@ -55,7 +55,7 @@ pub mod profile {
 }
 
 pub mod files {
-    pub const RUNTIME_CONFIG: &str = "flux.yaml";
+    pub const RUNTIME_CONFIG: &str = "flux-runtime.yaml";
     pub const CHECK_CONFIG: &str = "flux-check.yaml";
     pub const DNS_CONFIG: &str = "dns_config.yaml";
     pub const WINDOW_STATE: &str = "window_state.json";

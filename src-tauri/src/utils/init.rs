@@ -447,14 +447,14 @@ async fn ensure_directories() -> Result<()> {
 }
 
 async fn initialize_config_files() -> Result<()> {
-    if let Ok(path) = dirs::flux_path()
+    if let Ok(path) = dirs::flux_core_path()
         && !path.exists()
     {
         let template = IFluxCoreTemp::template().0;
         help::save_yaml(&path, &template, Some("# Flux"))
             .await
-            .map_err(|e| anyhow::anyhow!("Failed to create flux config: {}", e))?;
-        logging!(info, Type::Setup, "Created flux config at {:?}", path);
+            .map_err(|e| anyhow::anyhow!("Failed to create flux core config: {}", e))?;
+        logging!(info, Type::Setup, "Created flux core config at {:?}", path);
     }
 
     if let Ok(path) = dirs::flux_path()
@@ -463,8 +463,8 @@ async fn initialize_config_files() -> Result<()> {
         let template = IFlux::template();
         help::save_yaml(&path, &template, Some("# Flux"))
             .await
-            .map_err(|e| anyhow::anyhow!("Failed to create flux config: {}", e))?;
-        logging!(info, Type::Setup, "Created flux config at {:?}", path);
+            .map_err(|e| anyhow::anyhow!("Failed to create flux app config: {}", e))?;
+        logging!(info, Type::Setup, "Created flux app config at {:?}", path);
     }
 
     if let Ok(path) = dirs::profiles_path()
@@ -591,7 +591,7 @@ pub const fn init_scheme() -> Result<()> {
 }
 
 #[cfg(target_os = "linux")]
-const DEEP_LINK_SCHEMES: &[&str] = &["flux", "flux"];
+const DEEP_LINK_SCHEMES: &[&str] = &["flux"];
 
 pub async fn startup_script() -> Result<()> {
     let app_handle = handle::Handle::app_handle();

@@ -189,9 +189,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
 
         <Item data-setting-target="settings.components.flux.layout.fields.proxyGroupIcon">
           <ListItemText
-            primary={t(
-              'settings.components.flux.layout.fields.proxyGroupIcon',
-            )}
+            primary={t('settings.components.flux.layout.fields.proxyGroupIcon')}
           />
           <GuardState
             value={flux?.enable_group_icon ?? true}
@@ -377,9 +375,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
 
         <Item data-setting-target="settings.components.flux.layout.fields.collapseNavBar">
           <ListItemText
-            primary={t(
-              'settings.components.flux.layout.fields.collapseNavBar',
-            )}
+            primary={t('settings.components.flux.layout.fields.collapseNavBar')}
           />
           <GuardState
             value={flux?.collapse_navbar ?? false}
@@ -410,9 +406,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
                 sx={{ width: 140, '> div': { py: '7.5px' } }}
               >
                 <MenuItem value="monochrome">
-                  {t(
-                    'settings.components.flux.layout.options.icon.monochrome',
-                  )}
+                  {t('settings.components.flux.layout.options.icon.monochrome')}
                 </MenuItem>
                 <MenuItem value="colorful">
                   {t('settings.components.flux.layout.options.icon.colorful')}
@@ -516,9 +510,7 @@ export const LayoutViewer = forwardRef<DialogRef>((_, ref) => {
 
         <Item data-setting-target="settings.components.flux.layout.fields.commonTrayIcon">
           <ListItemText
-            primary={t(
-              'settings.components.flux.layout.fields.commonTrayIcon',
-            )}
+            primary={t('settings.components.flux.layout.fields.commonTrayIcon')}
           />
           <GuardState
             value={flux?.common_tray_icon}

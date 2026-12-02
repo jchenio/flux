@@ -43,11 +43,11 @@ pub async fn save_proxy_ports(settings: ProxyPortSettings) -> Result<SaveProxyPo
     // Read first because transaction rollback discards all claimed drafts.
     let current = Arc::new(current_runtime_mapping().await?);
 
-    let flux = Config::flux_core().await;
+    let flux_core = Config::flux_core().await;
     let flux = Config::flux().await;
     let runtime = Config::runtime().await;
     // Roll back all three drafts if the candidate is rejected or fails.
-    let transaction = DraftTransaction::begin(vec![&flux, &flux, &runtime])?;
+    let transaction = DraftTransaction::begin(vec![&flux_core, &flux, &runtime])?;
 
     stage_proxy_ports(&settings).await;
     // Hide PAC while the staged ports are not yet serving traffic.

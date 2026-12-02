@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type Message, type FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
+import {
+  type Message,
+  type FluxCoreWebSocket,
+} from 'tauri-plugin-flux-core-api'
 
 import { setCacheData, useQuery } from '@/services/query-client'
 

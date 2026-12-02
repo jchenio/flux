@@ -31,13 +31,15 @@ static STARTUP_CORE_BLOCK_REASON: Mutex<Option<String>> = Mutex::new(None);
 impl Config {
     pub(crate) async fn resolve_startup_mixed_port() -> Result<bool> {
         let _config_write = Self::lock_config_write().await;
-        let flux = Self::flux().await.latest_arc();
+        let flux_core = Self::flux_core().await.latest_arc();
         let flux = Self::flux().await.latest_arc();
         // A retry must re-examine the port this session actually tried, not the one still named
         // on disk, or it keeps picking the same replacement instead of walking past it.
-        let selected_port = MixedPort::session_fallback().unwrap_or_else(|| flux.get_mixed_port());
+        let selected_port = MixedPort::session_fallback()
+            .or(flux.flux_mixed_port)
+            .unwrap_or_else(|| flux_core.get_mixed_port());
         let bind_scope =
-            ListenerBindScope::from_mapping(&flux.0).context("failed to derive mixed proxy listener scope")?;
+            ListenerBindScope::from_mapping(&flux_core.0).context("failed to derive mixed proxy listener scope")?;
 
         if owned_service_core_uses_port(selected_port).await {
             logging!(
@@ -70,7 +72,7 @@ impl Config {
             }
         }
 
-        let reserved = configured_listener_ports(&flux, &flux);
+        let reserved = configured_listener_ports(&flux_core, &flux);
         let candidate = AsyncHandler::spawn_blocking(move || {
             find_next_available_port(selected_port, &reserved, |port| {
                 bind_scope.mixed_port_is_available(port)
@@ -262,16 +264,16 @@ async fn owned_service_core_uses_port(port: u16) -> bool {
     }
 }
 
-fn configured_listener_ports(flux: &IFluxCoreTemp, flux: &IFlux) -> HashSet<u16> {
+fn configured_listener_ports(flux_core: &IFluxCoreTemp, flux: &IFlux) -> HashSet<u16> {
     let mut ports = HashSet::new();
     // Exclude the Mixed Port because it is being reassigned.
     for key in proxy_listener_keys().filter(|key| *key != MIXED_PORT_KEY) {
-        if let Some(port) = mapping_port(&flux.0, key) {
+        if let Some(port) = mapping_port(&flux_core.0, key) {
             ports.insert(port);
         }
     }
 
-    if let Ok(controller) = SocketAddr::from_str(IFluxCoreTemp::guard_server_ctrl(&flux.0).as_str()) {
+    if let Ok(controller) = SocketAddr::from_str(IFluxCoreTemp::guard_server_ctrl(&flux_core.0).as_str()) {
         ports.insert(controller.port());
     }
 

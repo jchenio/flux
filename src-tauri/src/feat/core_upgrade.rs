@@ -1,8 +1,8 @@
-//! In-app flux_core core upgrade.
+//! In-app mihomo core upgrade.
 //!
 //! The core replaces itself by truncating its own running executable in place, which macOS
 //! kills under Hardened Runtime and which leaves a 0-byte core behind when interrupted
-//! (flux#6834). Flux downloads the release itself instead, stages a verified
+//! (clash-verge-rev#6834). Flux downloads the release itself instead, stages a verified
 //! copy beside the managed core and renames it into place: `rename` never touches the inode
 //! the running core is executing from, so no page validation can fail.
 
@@ -190,26 +190,26 @@ fn asset_base_name(alpha: bool) -> Result<&'static str> {
 
     let name = if cfg!(target_os = "windows") {
         match arch {
-            "x86_64" => "flux_core-windows-amd64-v2",
-            "x86" => "flux_core-windows-386",
-            "aarch64" => "flux_core-windows-arm64",
+            "x86_64" => "mihomo-windows-amd64-v2",
+            "x86" => "mihomo-windows-386",
+            "aarch64" => "mihomo-windows-arm64",
             _ => return Err(unsupported()),
         }
     } else if cfg!(target_os = "macos") {
         match arch {
-            "x86_64" if alpha => "flux_core-darwin-amd64-v1-go122",
-            "x86_64" => "flux_core-darwin-amd64-v2-go122",
-            "aarch64" => "flux_core-darwin-arm64-go122",
+            "x86_64" if alpha => "mihomo-darwin-amd64-v1-go122",
+            "x86_64" => "mihomo-darwin-amd64-v2-go122",
+            "aarch64" => "mihomo-darwin-arm64-go122",
             _ => return Err(unsupported()),
         }
     } else {
         match arch {
-            "x86_64" => "flux_core-linux-amd64-v2",
-            "x86" => "flux_core-linux-386",
-            "aarch64" => "flux_core-linux-arm64",
-            "arm" => "flux_core-linux-armv7",
-            "riscv64" => "flux_core-linux-riscv64",
-            "loongarch64" => "flux_core-linux-loong64",
+            "x86_64" => "mihomo-linux-amd64-v2",
+            "x86" => "mihomo-linux-386",
+            "aarch64" => "mihomo-linux-arm64",
+            "arm" => "mihomo-linux-armv7",
+            "riscv64" => "mihomo-linux-riscv64",
+            "loongarch64" => "mihomo-linux-loong64",
             _ => return Err(unsupported()),
         }
     };
@@ -445,7 +445,7 @@ fn new_command(program: impl AsRef<OsStr>) -> Command {
     Command::new(program)
 }
 
-/// Parses the version out of `FluxCore Meta v1.19.30 darwin arm64 with go1.22.12 ...`.
+/// Parses the version out of `Mihomo Meta v1.19.30 darwin arm64 with go1.22.12 ...`.
 fn read_core_version(path: &Path) -> Result<std::string::String> {
     let output = new_command(path)
         .arg("-v")

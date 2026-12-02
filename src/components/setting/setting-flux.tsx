@@ -42,7 +42,12 @@ interface Props {
 const SettingFlux = ({ onError }: Props) => {
   const { t } = useTranslation()
 
-  const { flux: coreFlux, version, mutateFluxCore, patchFluxCore } = useFluxCore()
+  const {
+    flux: coreFlux,
+    version,
+    mutateFluxCore,
+    patchFluxCore,
+  } = useFluxCore()
   const { flux: appFlux, mutateFlux } = useFlux()
   const { current: currentProfile } = useProfiles()
   const dnsEnabled = currentProfile

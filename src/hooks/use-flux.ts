@@ -30,9 +30,7 @@ export const useFlux = () => {
   // cache is still empty) instead of a render-time snapshot, so an older
   // render cannot clobber a newer cache write.
   const mutateFlux = useCallback(
-    (
-      updater?: (prev: IFluxConfig | undefined) => IFluxConfig | undefined,
-    ) => {
+    (updater?: (prev: IFluxConfig | undefined) => IFluxConfig | undefined) => {
       if (updater === undefined) {
         void revalidateQuery(['getFluxConfig'])
         return

@@ -119,9 +119,7 @@ export const useFluxCore = () => {
     })
   })
 
-  const version = versionData?.meta
-    ? `${versionData.version} mihomo`
-    : versionData?.version || '-'
+  const version = versionData?.version || '-'
 
   return {
     flux,
@@ -145,13 +143,13 @@ export const useFluxInfo = () => {
 
     await mutate(() => patchFluxCoreConfig(patch), {
       id: 'patch-flux-info',
-      revalidate: [['getFluxInfo'], ['getFluxConfig']],
+      revalidate: [['getFluxInfo'], ['getFluxCoreConfig']],
       errorNotice: false,
     })
   })
 
   const invalidateFluxCoreConfig = useCallback(
-    () => revalidateQuery(['getFluxConfig']),
+    () => revalidateQuery(['getFluxCoreConfig']),
     [],
   )
 

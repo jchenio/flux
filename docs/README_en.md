@@ -1,12 +1,12 @@
 <h1 align="center">
   <img src="../src-tauri/icons/icon.png" alt="Flux" width="128" />
   <br>
-  Continuation of the <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a> project (GPL-3.0)
+  Flux
   <br>
 </h1>
 
 <h3 align="center">
-A Clash Meta GUI built with <a href="https://github.com/tauri-apps/tauri">Tauri</a>.
+A desktop proxy GUI built with <a href="https://github.com/tauri-apps/tauri">Tauri</a> (forked from <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
 </h3>
 
 <p align="center">
@@ -42,11 +42,8 @@ We provide packages for Windows (x64/x86), Linux (x64/arm64), and macOS 10.15+ (
 
 #### Installation Guides & FAQ
 
-Read the [project documentation](https://flux.github.io/) for install steps, troubleshooting, and frequently asked questions.
+Read the [project documentation](https://github.com/jchenio/flux#faq) for install steps, troubleshooting, and frequently asked questions.
 
-### Telegram Channel
-
-Join [@flux](https://t.me/flux_re) for update announcements.
 
 ---
 
@@ -93,11 +90,7 @@ Join [@flux](https://t.me/flux_re) for update announcements.
 
 ### FAQ
 
-See the [FAQ page](https://flux.github.io/faq/windows.html) for platform-specific guidance.
-
-### Donation
-
-[Support Flux development](https://github.com/sponsors/flux)
+See the [FAQ page](https://github.com/jchenio/flux#faq) for platform-specific guidance.
 
 ## Development
 
@@ -119,11 +112,11 @@ Issues and pull requests are welcome!
 
 Flux builds on or draws inspiration from these projects:
 
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Tauri-based Flux GUI for Windows, macOS, and Linux.
+- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Tauri-based Clash Verge GUI for Windows, macOS, and Linux.
 - [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, more secure desktop apps with a web frontend.
-- [Dreamacro/flux](https://github.com/Dreamacro/flux): A rule-based tunnel written in Go.
+- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel written in Go.
 - [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel written in Go.
-- [Fndroid/flux_for_windows_pkg](https://github.com/Fndroid/flux_for_windows_pkg): A Flux GUI for Windows and macOS.
+- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Clash GUI for Windows and macOS.
 - [vitejs/vite](https://github.com/vitejs/vite): Next-generation frontend tooling with blazing-fast DX.
 
 ## Privacy

@@ -213,6 +213,7 @@ impl Tray {
         };
 
         let flux = Config::flux().await;
+        let flux_core = Config::flux_core().await;
         let fetch_proxy_groups =
             include_proxy_groups && flux.latest_arc().tray_proxy_groups_display_mode.as_deref() != Some("disable");
 
@@ -244,7 +245,6 @@ impl Tray {
             (None, None)
         };
 
-        let flux = Config::flux_core().await;
         let profiles = Config::profiles().await;
 
         let (tx, rx) = tokio::sync::oneshot::channel();
@@ -253,8 +253,8 @@ impl Tray {
             .run_on_main_thread(move || {
                 let _ = tx.send((|| -> Result<()> {
                     let flux = flux.latest_arc();
-                    let flux = flux.latest_arc();
-                    let mode = flux.0.get("mode").and_then(|mode| mode.as_str()).unwrap_or("rule");
+                    let flux_core = flux_core.latest_arc();
+                    let mode = flux_core.0.get("mode").and_then(|mode| mode.as_str()).unwrap_or("rule");
                     let menu = build_tray_menu(
                         &dispatch_handle,
                         TrayMenuOptions {

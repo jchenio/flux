@@ -303,8 +303,8 @@ importers:
         specifier: ^2.5.1
         version: 2.5.1(react@19.3.1)
       tauri-plugin-flux-core-api:
-        specifier: github:jchenio/tauri-plugin-flux-core#main
-        version: https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e8042d32840580560e7cc836c1805f0a687bdb3a
+        specifier: github:jchenio/tauri-plugin-flux-core#e3e1be3f726954c47295c5c55ed76abe015c2d80
+        version: https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e3e1be3f726954c47295c5c55ed76abe015c2d80
       tldts:
         specifier: 7.6.4
         version: 7.6.4
@@ -3876,8 +3876,8 @@ packages:
     resolution: {integrity: sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==}
     engines: {node: '>=22'}
 
-  tauri-plugin-flux-core-api@https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e8042d32840580560e7cc836c1805f0a687bdb3a:
-    resolution: {gitHosted: true, tarball: https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e8042d32840580560e7cc836c1805f0a687bdb3a}
+  tauri-plugin-flux-core-api@https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e3e1be3f726954c47295c5c55ed76abe015c2d80:
+    resolution: {gitHosted: true, tarball: https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e3e1be3f726954c47295c5c55ed76abe015c2d80}
     version: 0.7.1
 
   terser@5.51.2:
@@ -7910,7 +7910,7 @@ snapshots:
 
   tar@8.0.2: {}
 
-  tauri-plugin-flux-core-api@https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e8042d32840580560e7cc836c1805f0a687bdb3a:
+  tauri-plugin-flux-core-api@https://codeload.github.com/jchenio/tauri-plugin-flux-core/tar.gz/e3e1be3f726954c47295c5c55ed76abe015c2d80:
     dependencies:
       '@tauri-apps/api': 2.12.5
 

@@ -64,7 +64,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: '5b298f4d-010d-4bae-b665-70551a58839c'
-          project-slug: 'clash-verge-rev'
+          project-slug: 'flux'
           signing-policy-slug: 'test-signing'
           artifact-configuration-slug: 'initial'
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}

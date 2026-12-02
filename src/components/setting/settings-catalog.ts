@@ -512,8 +512,7 @@ const settingsCatalog: readonly SettingEntry[] = [
       'settings.modals.hotkey.toggles.enableGlobal',
   }),
   ...group(advanced, {
-    'settings.components.flux.advanced.fields.backupSetting':
-      'backup setting ',
+    'settings.components.flux.advanced.fields.backupSetting': 'backup setting ',
   }),
   ...group(backup, {
     'settings.modals.backup.actions.backup': 'backup',
@@ -581,8 +580,7 @@ const settingsCatalog: readonly SettingEntry[] = [
     },
   }),
   ...group(advanced, {
-    'settings.components.flux.advanced.fields.runtimeConfig':
-      'runtime config ',
+    'settings.components.flux.advanced.fields.runtimeConfig': 'runtime config ',
     'settings.components.flux.advanced.fields.openConfDir': 'open conf dir ',
     'settings.components.flux.advanced.fields.openCoreDir': 'open core dir ',
     'settings.components.flux.advanced.fields.openLogsDir': 'open logs dir ',
