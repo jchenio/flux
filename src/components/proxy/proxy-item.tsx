@@ -1,7 +1,12 @@
-import { CheckCircleOutlineRounded } from '@mui/icons-material'
+import {
+  CheckCircleOutlineRounded,
+  StarBorderRounded,
+  StarRounded,
+} from '@mui/icons-material'
 import {
   alpha,
   Box,
+  IconButton,
   ListItem,
   ListItemButton,
   ListItemIcon,
@@ -25,15 +30,18 @@ interface Props {
   group: ProxyGroupView
   member: ResolvedProxyMember
   selected: boolean
+  pinned?: boolean
   showType?: boolean
   sx?: SxProps<Theme>
   onClick?: (member: ResolvedProxyMember) => void
+  onTogglePin?: (groupName: string, member: ResolvedProxyMember) => void
 }
 
 const Widget = styled(Box)(() => ({
   padding: '3px 6px',
   fontSize: 14,
   borderRadius: '4px',
+  fontVariantNumeric: 'tabular-nums',
 }))
 
 const TypeBox = styled('span')(({ theme }) => ({
@@ -50,7 +58,16 @@ const TypeBox = styled('span')(({ theme }) => ({
 
 export const ProxyItem = (props: Props) => {
   const { t } = useTranslation()
-  const { group, member, selected, showType = true, sx, onClick } = props
+  const {
+    group,
+    member,
+    selected,
+    pinned = false,
+    showType = true,
+    sx,
+    onClick,
+    onTogglePin,
+  } = props
   const details = memberDetails(member)
   const unresolved = member.kind === 'unresolved'
   const name = member.ref.name
@@ -71,28 +88,43 @@ export const ProxyItem = (props: Props) => {
         selected={!unresolved && selected}
         onClick={unresolved ? undefined : () => onClick?.(member)}
         sx={[
-          { borderRadius: 1 },
+          { borderRadius: 1.5 },
           ({ palette: { mode, primary } }) => {
-            const bgcolor = mode === 'light' ? '#ffffff' : '#24252f'
+            const bgcolor = mode === 'light' ? '#ffffff' : '#131A2A'
+            const borderColor =
+              mode === 'light'
+                ? 'rgba(15, 23, 42, 0.08)'
+                : 'rgba(148, 163, 184, 0.14)'
             const selectColor = mode === 'light' ? primary.main : primary.light
             const showDelay = delayValue > 0
 
             return {
+              border: `1px solid ${borderColor}`,
               '&:hover .the-check': { display: !showDelay ? 'block' : 'none' },
               '&:hover .the-delay': { display: showDelay ? 'block' : 'none' },
               '&:hover .the-icon': { display: 'none' },
+              '&:hover .the-pin-btn, &:focus-within .the-pin-btn': {
+                opacity: 1,
+                width: 'auto',
+                p: 0.35,
+                mr: 0.5,
+              },
               '&.Mui-selected': {
                 width: `calc(100% + 3px)`,
                 marginLeft: `-3px`,
+                borderColor: alpha(
+                  primary.main,
+                  mode === 'light' ? 0.35 : 0.45,
+                ),
                 borderLeft: `3px solid ${selectColor}`,
                 bgcolor:
                   mode === 'light'
-                    ? alpha(primary.main, 0.15)
-                    : alpha(primary.main, 0.35),
+                    ? alpha(primary.main, 0.12)
+                    : alpha(primary.main, 0.22),
               },
               backgroundColor: bgcolor,
               marginBottom: '8px',
-              height: '40px',
+              height: '42px',
             }
           },
         ]}
@@ -131,6 +163,58 @@ export const ProxyItem = (props: Props) => {
             </>
           }
         />
+
+        {!unresolved && !isPreset && onTogglePin && (
+          <IconButton
+            size="small"
+            className="the-pin-btn"
+            aria-pressed={pinned}
+            aria-label={
+              pinned
+                ? t('proxies.page.tooltips.unpinNode')
+                : t('proxies.page.tooltips.pinNode')
+            }
+            title={
+              pinned
+                ? t('proxies.page.tooltips.unpinNode')
+                : t('proxies.page.tooltips.pinNode')
+            }
+            onClick={(e) => {
+              e.preventDefault()
+              e.stopPropagation()
+              onTogglePin(group.name, member)
+            }}
+            sx={{
+              p: pinned ? 0.35 : 0,
+              mr: pinned ? 0.5 : 0,
+              width: pinned ? 'auto' : 0,
+              minWidth: 0,
+              overflow: 'hidden',
+              opacity: pinned ? 1 : 0,
+              color: pinned ? 'warning.main' : 'text.disabled',
+              transition: 'opacity 0.15s ease',
+              '&:focus-visible': {
+                opacity: 1,
+                width: 'auto',
+                p: 0.35,
+                mr: 0.5,
+              },
+              '@media (hover: none)': {
+                opacity: 1,
+                width: 'auto',
+                p: 0.35,
+                mr: 0.5,
+              },
+              '&:hover': { color: 'warning.main' },
+            }}
+          >
+            {pinned ? (
+              <StarRounded sx={{ fontSize: 16 }} />
+            ) : (
+              <StarBorderRounded sx={{ fontSize: 16 }} />
+            )}
+          </IconButton>
+        )}
 
         <ListItemIcon
           sx={{

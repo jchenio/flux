@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "コア",
+        "diagnostics": "診断",
+        "system": "システム"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "システムプロキシの変更を適用しています…",
       "tunTitle": "TUN モードにはシステムサービスが必要です",
       "tunMessage": "TUN モードがネットワークトラフィックを処理するには Flux システムサービスが必要です。インストールが完了すると TUN モードが自動で有効になります。"
+    },
+    "commandPalette": {
+      "trigger": "クイック移動",
+      "placeholder": "ページ、モード、操作を検索...",
+      "empty": "一致するコマンドがありません",
+      "active": "有効",
+      "toggleTheme": "ライト / ダークテーマを切り替え",
+      "groups": {
+        "actions": "クイック操作",
+        "navigation": "ナビゲーション"
+      }
     }
   },
   "feedback": {

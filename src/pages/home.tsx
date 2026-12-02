@@ -26,14 +26,15 @@ import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
-import { FluxModeCard } from '@/components/home/flux-mode-card'
 import { CurrentProxyCard } from '@/components/home/current-proxy-card'
 import { EnhancedCard } from '@/components/home/enhanced-card'
 import { EnhancedTrafficStats } from '@/components/home/enhanced-traffic-stats'
+import { FluxModeCard } from '@/components/home/flux-mode-card'
+import { HeroControlCard } from '@/components/home/hero-control-card'
 import { HomeProfileCard } from '@/components/home/home-profile-card'
 import { ProxyTunCard } from '@/components/home/proxy-tun-card'
-import { useProfiles } from '@/hooks/use-profiles'
 import { useFlux } from '@/hooks/use-flux'
+import { useProfiles } from '@/hooks/use-profiles'
 import { entry_lightweight_mode } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
@@ -73,6 +74,7 @@ export const preloadHomePageCards = () =>
 
 // 定义首页卡片设置接口
 interface HomeCardsSettings {
+  hero: boolean
   profile: boolean
   proxy: boolean
   network: boolean
@@ -87,15 +89,16 @@ interface HomeCardsSettings {
 }
 
 const DEFAULT_HOME_CARDS: HomeCardsSettings = {
+  hero: true,
   info: false,
   profile: true,
   proxy: true,
-  network: true,
-  mode: true,
+  network: false,
+  mode: false,
   traffic: true,
-  fluxinfo: true,
-  systeminfo: true,
-  test: true,
+  fluxinfo: false,
+  systeminfo: false,
+  test: false,
   ip: true,
 }
 
@@ -137,6 +140,15 @@ const HomeSettingsDialog = ({
       <DialogTitle>{t('home.page.settings.title')}</DialogTitle>
       <DialogContent>
         <FormGroup>
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={cards.hero || false}
+                onChange={() => handleToggle('hero')}
+              />
+            }
+            label={t('home.page.settings.cards.hero')}
+          />
           <FormControlLabel
             control={
               <Checkbox
@@ -238,9 +250,16 @@ const HomePage = () => {
   // 设置弹窗的状态
   const [settingsOpen, setSettingsOpen] = useState(false)
 
-  // 卡片显示状态
-  const homeCards =
-    (flux?.home_cards as HomeCardsSettings | undefined) ?? DEFAULT_HOME_CARDS
+  // 卡片显示状态（兼容已有配置中缺失 hero 字段的情况）
+  const homeCards = useMemo<HomeCardsSettings>(() => {
+    const saved = flux?.home_cards as Partial<HomeCardsSettings> | undefined
+    if (!saved) return DEFAULT_HOME_CARDS
+    return {
+      ...DEFAULT_HOME_CARDS,
+      ...saved,
+      hero: saved.hero ?? true,
+    }
+  }, [flux?.home_cards])
 
   // 文档链接函数
   const toGithubDoc = useLockFn(() =>
@@ -269,6 +288,7 @@ const HomePage = () => {
 
   const criticalCards = useMemo(
     () => [
+      renderCard('hero', <HeroControlCard />, 12),
       renderCard(
         'profile',
         <HomeProfileCard current={current} onProfileUpdated={mutateProfiles} />,

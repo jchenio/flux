@@ -18,6 +18,11 @@
         "lock": "锁定菜单排序",
         "collapseNavBar": "收起导航栏",
         "expandNavBar": "展开导航栏"
+      },
+      "groups": {
+        "core": "核心",
+        "diagnostics": "诊断",
+        "system": "系统"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "正在重新应用系统代理……",
       "tunTitle": "TUN 模式需要系统服务",
       "tunMessage": "TUN 模式需要 Flux 系统服务才能接管网络流量。安装完成后会自动为你开启 TUN 模式。"
+    },
+    "commandPalette": {
+      "trigger": "快速命令",
+      "placeholder": "搜索页面、模式或快捷操作...",
+      "empty": "没有匹配的命令",
+      "active": "当前",
+      "toggleTheme": "切换浅色 / 深色主题",
+      "groups": {
+        "actions": "快捷操作",
+        "navigation": "页面导航"
+      }
     }
   },
   "feedback": {

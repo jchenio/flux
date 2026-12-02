@@ -18,6 +18,11 @@
         "lock": "Menüreihenfolge sperren",
         "collapseNavBar": "Navigationsleiste einklappen",
         "expandNavBar": "Navigationsleiste ausklappen"
+      },
+      "groups": {
+        "core": "Kern",
+        "diagnostics": "Diagnose",
+        "system": "System"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Ihre Systemproxy-Änderung wird angewendet…",
       "tunTitle": "Der TUN-Modus benötigt den Systemdienst",
       "tunMessage": "Der TUN-Modus benötigt den Flux-Systemdienst, um den Netzwerkverkehr zu übernehmen. Nach der Installation wird der TUN-Modus für Sie eingeschaltet."
+    },
+    "commandPalette": {
+      "trigger": "Schnellsprung",
+      "placeholder": "Seiten, Modi oder Aktionen suchen...",
+      "empty": "Keine passenden Befehle",
+      "active": "Aktiv",
+      "toggleTheme": "Helles / Dunkles Design wechseln",
+      "groups": {
+        "actions": "Schnellaktionen",
+        "navigation": "Navigation"
+      }
     }
   },
   "feedback": {

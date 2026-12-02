@@ -37,7 +37,11 @@
       "delayCheckUrl": "지연 확인 URL",
       "showBasic": "프록시 기본",
       "showDetail": "프록시 상세",
-      "filter": "필터"
+      "filter": "필터",
+      "hideUnavailable": "사용 불가 노드 숨기기",
+      "showUnavailable": "사용 불가 노드 표시",
+      "pinNode": "노드 상단 고정",
+      "unpinNode": "고정 해제"
     },
     "placeholders": {
       "delayCheckUrl": "지연 확인 URL"

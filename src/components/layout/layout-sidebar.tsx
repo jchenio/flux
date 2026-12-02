@@ -1,6 +1,19 @@
 import { DragDropProvider, KeyboardSensor, PointerSensor } from '@dnd-kit/react'
-import { Box, List, Menu, MenuItem, SvgIcon } from '@mui/material'
-import { useCallback, useState } from 'react'
+import { SearchRounded } from '@mui/icons-material'
+import {
+  alpha,
+  Box,
+  ButtonBase,
+  IconButton,
+  List,
+  ListSubheader,
+  Menu,
+  MenuItem,
+  SvgIcon,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import { Fragment, useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import iconDark from '@/assets/image/icon_dark.svg?react'
@@ -9,11 +22,19 @@ import LogoSvg from '@/assets/image/logo.svg?react'
 import { useFlux } from '@/hooks/use-flux'
 import { useNavMenuOrder } from '@/pages/_layout/hooks'
 import { navItems } from '@/pages/_navigation'
+import { navigationItems } from '@/pages/_navigation-meta'
+import type { TranslationKey } from '@/types/generated/i18n-keys'
+import getSystem from '@/utils/get-system'
 
 import { SortableItem } from '../base'
 
+import { openCommandPalette } from './command-palette-events'
 import { LayoutItem } from './layout-item'
 import { LayoutTraffic } from './layout-traffic'
+import {
+  SidebarCollapsedStatusDots,
+  SidebarStatusCapsule,
+} from './sidebar-status-capsule'
 import { UpdateButton } from './update-button'
 
 type MenuContextPosition = { top: number; left: number }
@@ -24,6 +45,40 @@ interface LayoutSidebarProps {
 }
 
 const SENSORS = [PointerSensor, KeyboardSensor]
+const OS = getSystem()
+
+const NAV_GROUPS: Array<{
+  id: string
+  label: TranslationKey
+  paths: readonly string[]
+}> = [
+  {
+    id: 'core',
+    label: 'layout.components.navigation.groups.core',
+    paths: [
+      navigationItems.home.path,
+      navigationItems.proxies.path,
+      navigationItems.profiles.path,
+    ],
+  },
+  {
+    id: 'diagnostics',
+    label: 'layout.components.navigation.groups.diagnostics',
+    paths: [
+      navigationItems.connections.path,
+      navigationItems.rules.path,
+      navigationItems.logs.path,
+      navigationItems.unlock.path,
+    ],
+  },
+  {
+    id: 'system',
+    label: 'layout.components.navigation.groups.system',
+    paths: [navigationItems.settings.path],
+  },
+]
+
+const GROUPED_PATH_SET = new Set(NAV_GROUPS.flatMap((group) => group.paths))
 
 export const LayoutSidebar = (props: LayoutSidebarProps) => {
   const { isDark, isCollapsed } = props
@@ -93,30 +148,76 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
   }, [isCollapsed, patchFlux])
 
   // Navigation menu items
-  const navMenuItems = menuOrder.map((path, index) => {
-    const item = navItemMap.get(path)
-    if (!item) return null
+  const showGroupedNav = !menuUnlocked && !isCollapsed && isDefaultOrder
+  const ungroupedPaths = menuOrder.filter((path) => !GROUPED_PATH_SET.has(path))
+  const navMenuItems = showGroupedNav
+    ? [
+        ...NAV_GROUPS.map((group, groupIndex) => (
+          <Fragment key={group.id}>
+            <ListSubheader
+              component="li"
+              disableSticky
+              disableGutters
+              sx={{
+                bgcolor: 'transparent',
+                px: 2.25,
+                pt: groupIndex === 0 ? 0.25 : 1,
+                pb: 0.25,
+                lineHeight: 1.4,
+                fontSize: 10,
+                fontWeight: 700,
+                letterSpacing: '0.06em',
+                textTransform: 'uppercase',
+                color: 'text.disabled',
+              }}
+            >
+              {t(group.label)}
+            </ListSubheader>
+            {group.paths.map((path) => {
+              const item = navItemMap.get(path)
+              if (!item) return null
+              return (
+                <LayoutItem key={item.path} to={item.path} icon={item.icon}>
+                  {t(item.label)}
+                </LayoutItem>
+              )
+            })}
+          </Fragment>
+        )),
+        ...ungroupedPaths.map((path) => {
+          const item = navItemMap.get(path)
+          if (!item) return null
+          return (
+            <LayoutItem key={item.path} to={item.path} icon={item.icon}>
+              {t(item.label)}
+            </LayoutItem>
+          )
+        }),
+      ]
+    : menuOrder.map((path, index) => {
+        const item = navItemMap.get(path)
+        if (!item) return null
 
-    // A registered sortable, even a disabled one, gets the drag-and-drop ARIA
-    // attributes, so screen readers announce every item as a disabled draggable.
-    if (!menuUnlocked) {
-      return (
-        <LayoutItem key={item.path} to={item.path} icon={item.icon}>
-          {t(item.label)}
-        </LayoutItem>
-      )
-    }
+        // A registered sortable, even a disabled one, gets the drag-and-drop ARIA
+        // attributes, so screen readers announce every item as a disabled draggable.
+        if (!menuUnlocked) {
+          return (
+            <LayoutItem key={item.path} to={item.path} icon={item.icon}>
+              {t(item.label)}
+            </LayoutItem>
+          )
+        }
 
-    return (
-      <SortableItem key={item.path} id={item.path} index={index}>
-        {(sortable) => (
-          <LayoutItem to={item.path} icon={item.icon} sortable={sortable}>
-            {t(item.label)}
-          </LayoutItem>
-        )}
-      </SortableItem>
-    )
-  })
+        return (
+          <SortableItem key={item.path} id={item.path} index={index}>
+            {(sortable) => (
+              <LayoutItem to={item.path} icon={item.icon} sortable={sortable}>
+                {t(item.label)}
+              </LayoutItem>
+            )}
+          </SortableItem>
+        )
+      })
 
   return (
     <div className="layout-content__left">
@@ -125,26 +226,82 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
         <div
           data-tauri-drag-region="true"
           style={{
-            height: '27px',
+            height: '32px',
             display: 'flex',
-            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
           }}
         >
           <SvgIcon
             component={isDark ? iconDark : iconLight}
             style={{
-              height: '36px',
-              width: '36px',
-              marginTop: '-3px',
-              marginRight: '5px',
-              marginLeft: '-3px',
+              height: '30px',
+              width: '30px',
+              flexShrink: 0,
             }}
             inheritViewBox
           />
-          <LogoSvg fill={isDark ? 'white' : 'black'} />
+          <LogoSvg
+            fill={isDark ? '#F8FAFC' : '#0F172A'}
+            style={{ height: '22px', width: 'auto' }}
+          />
         </div>
         <UpdateButton className="the-newbtn" />
       </div>
+
+      {/* Quick command palette trigger */}
+      <Box sx={{ px: 1.75, mb: 0.75 }}>
+        <ButtonBase
+          onClick={openCommandPalette}
+          aria-label={t('layout.components.commandPalette.trigger')}
+          sx={(theme) => ({
+            width: '100%',
+            px: 1.25,
+            py: 0.65,
+            borderRadius: 1.75,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            bgcolor:
+              theme.palette.mode === 'dark'
+                ? alpha('#131A2A', 0.9)
+                : alpha(theme.palette.text.primary, 0.04),
+            border: '1px solid',
+            borderColor:
+              theme.palette.mode === 'dark'
+                ? 'rgba(148, 163, 184, 0.14)'
+                : 'rgba(15, 23, 42, 0.08)',
+            color: 'text.secondary',
+            transition: 'border-color 0.15s ease, color 0.15s ease',
+            '&:hover': {
+              borderColor: alpha(theme.palette.primary.main, 0.45),
+              color: 'text.primary',
+            },
+          })}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
+            <SearchRounded sx={{ fontSize: 15 }} />
+            <Typography variant="caption" sx={{ fontSize: 12 }}>
+              {t('layout.components.commandPalette.trigger')}
+            </Typography>
+          </Box>
+          <Box
+            component="kbd"
+            sx={{
+              px: 0.6,
+              py: 0.1,
+              borderRadius: 0.75,
+              fontSize: 10,
+              fontFamily: 'inherit',
+              fontWeight: 600,
+              border: '1px solid',
+              borderColor: 'divider',
+            }}
+          >
+            {OS === 'macos' ? '⌘K' : 'Ctrl K'}
+          </Box>
+        </ButtonBase>
+      </Box>
 
       {/* Edit navigation menu badge */}
       {menuUnlocked && (
@@ -219,9 +376,31 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
         </MenuItem>
       </Menu>
 
-      {/* Traffic */}
+      {/* Status capsule & Traffic */}
       <div className="the-traffic">
+        <Box sx={{ px: 1.75 }}>
+          <SidebarStatusCapsule />
+        </Box>
         <LayoutTraffic />
+      </div>
+
+      {/* Collapsed sidebar compact quick-jump & status dots */}
+      <div className="the-collapsed-footer">
+        <Tooltip
+          title={`${t('layout.components.commandPalette.trigger')} (${OS === 'macos' ? '⌘K' : 'Ctrl K'})`}
+          placement="right"
+          arrow
+        >
+          <IconButton
+            size="small"
+            onClick={openCommandPalette}
+            aria-label={t('layout.components.commandPalette.trigger')}
+            sx={{ color: 'text.secondary' }}
+          >
+            <SearchRounded fontSize="small" />
+          </IconButton>
+        </Tooltip>
+        <SidebarCollapsedStatusDots />
       </div>
     </div>
   )

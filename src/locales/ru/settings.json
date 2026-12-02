@@ -5,7 +5,10 @@
       "github": "GitHub репозиторий"
     },
     "actionsGroupLabel": "Ссылки настроек",
-    "title": "Настройки"
+    "title": "Настройки",
+    "tabs": {
+      "all": "Все"
+    }
   },
   "sections": {
     "system": {

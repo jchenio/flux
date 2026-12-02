@@ -1,8 +1,13 @@
 import delayManager from '@/services/delay'
 import { memberDetails } from '@/types/proxy-view'
-import { compareByDelay, DEFAULT_DELAY_TIMEOUT } from '@/utils/delay'
+import {
+  classifyDelay,
+  compareByDelay,
+  DEFAULT_DELAY_TIMEOUT,
+} from '@/utils/delay'
 import { compileStringMatcher } from '@/utils/search-matcher'
 
+import { isMemberPinned } from './use-pinned-proxies'
 import type { ResolvedMemberOccurrence } from './use-render-list'
 
 export type ProxySortType = 0 | 1 | 2
@@ -13,6 +18,11 @@ export type ProxySearchState = {
   useRegularExpression?: boolean
 }
 
+export type ProxyFilterSortOptions = {
+  hideUnavailable?: boolean
+  pinnedNames?: ReadonlySet<string>
+}
+
 export function filterSort(
   proxies: ResolvedMemberOccurrence[],
   groupName: string,
@@ -20,10 +30,35 @@ export function filterSort(
   sortType: ProxySortType,
   latencyTimeout?: number,
   searchState?: ProxySearchState,
+  options?: ProxyFilterSortOptions,
 ) {
-  const fp = filterProxies(proxies, groupName, filterText, searchState)
+  let fp = filterProxies(proxies, groupName, filterText, searchState)
+  if (options?.hideUnavailable) {
+    const effectiveTimeout =
+      typeof latencyTimeout === 'number' && latencyTimeout > 0
+        ? latencyTimeout
+        : DEFAULT_DELAY_TIMEOUT
+    fp = fp.filter(({ member }) => {
+      const delay = delayManager.getDelayFix(member, groupName)
+      const state = classifyDelay(delay, effectiveTimeout)
+      return state !== 'timeout' && state !== 'error'
+    })
+  }
   const sp = sortProxies(fp, groupName, sortType, latencyTimeout)
-  return sp
+  const pinnedNames = options?.pinnedNames
+  if (!pinnedNames || pinnedNames.size === 0 || sp.length <= 1) {
+    return sp
+  }
+  const pinned: ResolvedMemberOccurrence[] = []
+  const others: ResolvedMemberOccurrence[] = []
+  for (const item of sp) {
+    if (isMemberPinned(pinnedNames, item.member)) {
+      pinned.push(item)
+    } else {
+      others.push(item)
+    }
+  }
+  return pinned.length > 0 ? [...pinned, ...others] : sp
 }
 
 const regex1 = /delay([=<>])(\d+|timeout|error)/i

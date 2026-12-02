@@ -5,7 +5,10 @@
       "github": "Github Repo"
     },
     "actionsGroupLabel": "Settings links",
-    "title": "Settings"
+    "title": "Settings",
+    "tabs": {
+      "all": "All"
+    }
   },
   "sections": {
     "system": {

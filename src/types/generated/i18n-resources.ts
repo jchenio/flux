@@ -128,6 +128,13 @@ export interface TranslationResources {
             rule: string
           }
         }
+        hero: {
+          connected: string
+          noProfile: string
+          selectNode: string
+          standby: string
+          subtitle: string
+        }
         ipInfo: {
           errors: {
             load: string
@@ -214,6 +221,7 @@ export interface TranslationResources {
           cards: {
             currentProxy: string
             fluxInfo: string
+            hero: string
             ip: string
             network: string
             profile: string
@@ -234,7 +242,23 @@ export interface TranslationResources {
     }
     layout: {
       components: {
+        commandPalette: {
+          active: string
+          empty: string
+          groups: {
+            actions: string
+            navigation: string
+          }
+          placeholder: string
+          toggleTheme: string
+          trigger: string
+        }
         navigation: {
+          groups: {
+            core: string
+            diagnostics: string
+            system: string
+          }
           menu: {
             collapseNavBar: string
             expandNavBar: string
@@ -481,8 +505,16 @@ export interface TranslationResources {
           }
           title: string
         }
+        empty: {
+          createLocal: string
+          description: string
+          dropYaml: string
+          pasteClipboard: string
+          title: string
+        }
         feedback: {
           errors: {
+            clipboardEmpty: string
             createFailed: string
             deleteFailed: string
             enhanceFailed: string
@@ -638,12 +670,16 @@ export interface TranslationResources {
           delayCheck: string
           delayCheckUrl: string
           filter: string
+          hideUnavailable: string
           locate: string
+          pinNode: string
           showBasic: string
           showDetail: string
+          showUnavailable: string
           sortDefault: string
           sortDelay: string
           sortName: string
+          unpinNode: string
         }
       }
     }
@@ -1288,6 +1324,9 @@ export interface TranslationResources {
           manual: string
         }
         actionsGroupLabel: string
+        tabs: {
+          all: string
+        }
         title: string
       }
       search: {

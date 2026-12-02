@@ -1,4 +1,6 @@
 import AccessTimeRounded from '@mui/icons-material/AccessTimeRounded'
+import FilterAltOffRounded from '@mui/icons-material/FilterAltOffRounded'
+import FilterAltRounded from '@mui/icons-material/FilterAltRounded'
 import MyLocationRounded from '@mui/icons-material/MyLocationRounded'
 import NetworkCheckRounded from '@mui/icons-material/NetworkCheckRounded'
 import SearchOffRounded from '@mui/icons-material/SearchOffRounded'
@@ -51,6 +53,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
   const {
     showType,
     sortType,
+    hideUnavailable = false,
     filterText,
     textState,
     testUrl,
@@ -95,7 +98,7 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
   const textInput = (
     <>
       {textState === 'filter' && (
-        <Box sx={{ flex: '1 1 auto' }}>
+        <Box data-proxy-filter-group={groupName} sx={{ flex: '1 1 auto' }}>
           <BaseSearchBox
             inputRef={inputRef}
             defaultValue={filterText}
@@ -253,6 +256,36 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
           <VisibilityRounded fontSize="inherit" />
         ) : (
           <VisibilityOffRounded fontSize="inherit" />
+        )}
+      </IconButton>
+
+      <IconButton
+        size="small"
+        color={hideUnavailable ? 'primary' : 'inherit'}
+        aria-pressed={hideUnavailable}
+        aria-label={
+          hideUnavailable
+            ? t('proxies.page.tooltips.showUnavailable')
+            : t('proxies.page.tooltips.hideUnavailable')
+        }
+        title={
+          hideUnavailable
+            ? t('proxies.page.tooltips.showUnavailable')
+            : t('proxies.page.tooltips.hideUnavailable')
+        }
+        onClick={(e) => {
+          e.preventDefault()
+          e.stopPropagation()
+          if (!headState.open)
+            // eslint-disable-next-line @eslint-react/dom-no-flush-sync
+            flushSync(() => onHeadState(groupName, { open: true }))
+          onHeadState(groupName, { hideUnavailable: !hideUnavailable })
+        }}
+      >
+        {hideUnavailable ? (
+          <FilterAltRounded fontSize="inherit" />
+        ) : (
+          <FilterAltOffRounded fontSize="inherit" />
         )}
       </IconButton>
 

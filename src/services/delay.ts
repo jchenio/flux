@@ -31,6 +31,8 @@ const CACHE_TTL = 30 * 60 * 1000
 class DelayManager {
   private cache = new Map<string, DelayUpdate>()
   private urlMap = new Map<string, string>()
+  private profileScope: string | null = null
+  private profileGeneration = 0
 
   private listenerMap = new Map<string, (update: DelayUpdate) => void>()
 
@@ -48,6 +50,22 @@ class DelayManager {
   private pendingGroupUpdates = new Set<string>()
   private itemFlushScheduled = false
   private groupFlushScheduled = false
+
+  setProfileScope(profileId: string | null) {
+    if (this.profileScope === profileId) return
+    const hadScope = this.profileScope !== null
+    this.profileScope = profileId
+    if (!hadScope && this.cache.size === 0 && this.activeBatches.size === 0) {
+      return
+    }
+    this.profileGeneration += 1
+    this.cache.clear()
+    this.groupSnapshots.clear()
+    this.groupSetSnapshots.clear()
+    this.pendingItemUpdates.clear()
+    this.pendingGroupUpdates.clear()
+    this.activeBatches.clear()
+  }
 
   private scheduleOnNextFrame(run: () => void): void {
     if (typeof window !== 'undefined') {
@@ -279,10 +297,19 @@ class DelayManager {
     group: string,
     timeout: number,
   ): Promise<DelayUpdate> {
+    const generation = this.profileGeneration
     // Entry points own the pending mark; measureDelay only writes results.
     this.setDelay(member.ref.name, group, -2)
-    const update = await this.measureDelay(member, group, timeout)
-    this.queueGroupNotification(group)
+    const update = await this.measureDelay(
+      member,
+      group,
+      timeout,
+      undefined,
+      generation,
+    )
+    if (this.profileGeneration === generation) {
+      this.queueGroupNotification(group)
+    }
     return update
   }
 
@@ -291,7 +318,12 @@ class DelayManager {
     group: string,
     timeout: number,
     onRetry?: () => void,
+    expectedGeneration?: number,
   ): Promise<DelayUpdate> {
+    const generation = expectedGeneration ?? this.profileGeneration
+    if (this.profileGeneration !== generation) {
+      return { delay: -1, updatedAt: Date.now() }
+    }
     const name = member.ref.name
     const providerName =
       member.kind === 'node' ? providerNameOf(member.node) : undefined
@@ -318,6 +350,9 @@ class DelayManager {
         ])
 
       let result = await attempt()
+      if (this.profileGeneration !== generation) {
+        return { delay: -1, updatedAt: Date.now() }
+      }
       // Retried once before anything is published, so a transient failure never surfaces.
       if (classifyDelay(result.delay, timeout) === 'timeout') {
         onRetry?.()
@@ -333,6 +368,9 @@ class DelayManager {
       const elapsed = elapsedTime
       debugLog(`[DelayManager] 延迟测试完成，代理: ${name}, 结果: ${delay}ms`)
 
+      if (this.profileGeneration !== generation) {
+        return { delay: -1, updatedAt: Date.now() }
+      }
       return this.setDelay(name, group, delay, { elapsed })
     } catch (error) {
       await new Promise((resolve) => setTimeout(resolve, 500))
@@ -340,6 +378,9 @@ class DelayManager {
       const delay = 1e6 // error
       const elapsed = Date.now() - startTime
 
+      if (this.profileGeneration !== generation) {
+        return { delay: -1, updatedAt: Date.now() }
+      }
       return this.setDelay(name, group, delay, { elapsed })
     }
   }
@@ -353,6 +394,7 @@ class DelayManager {
     debugLog(
       `[DelayManager] 批量测试延迟开始，组: ${group}, 数量: ${proxies.length}, 并发数: ${concurrency}`,
     )
+    const generation = this.profileGeneration
     const names = proxies.map((member) => member.ref.name)
     this.activeBatches.set(group, (this.activeBatches.get(group) ?? 0) + 1)
     names.forEach((name) => {
@@ -364,6 +406,7 @@ class DelayManager {
     const startTime = Date.now()
 
     const help = async (): Promise<void> => {
+      if (this.profileGeneration !== generation) return
       const currMember = proxies[index++]
       if (!currMember) return
       const currName = currMember.ref.name
@@ -377,23 +420,34 @@ class DelayManager {
             setTimeout(resolve, Math.random() * 200),
           )
         }
+        if (this.profileGeneration !== generation) return
 
         // Do not reorder a list around the pointer while batch results are arriving.
-        await this.measureDelay(currMember, group, timeout, () => {
-          // Bounds a batch to twice its concurrency.
-          if (detached >= actualConcurrency) return
-          detached++
-          next = help()
-        })
+        await this.measureDelay(
+          currMember,
+          group,
+          timeout,
+          () => {
+            if (this.profileGeneration !== generation) return
+            // Bounds a batch to twice its concurrency.
+            if (detached >= actualConcurrency) return
+            detached++
+            next = help()
+          },
+          generation,
+        )
       } catch (error) {
         console.error(
           `[DelayManager] 批量测试单个代理出错，代理: ${currName}`,
           error,
         )
-        this.setDelay(currName, group, 1e6)
+        if (this.profileGeneration === generation) {
+          this.setDelay(currName, group, 1e6)
+        }
       }
 
       if (next) detached--
+      if (this.profileGeneration !== generation) return
       return next ?? help()
     }
 
@@ -408,13 +462,15 @@ class DelayManager {
     try {
       await Promise.all(promiseList)
     } finally {
-      // Always release the batch and notify; otherwise failures leave stale sort state.
-      const remaining = (this.activeBatches.get(group) ?? 1) - 1
-      if (remaining > 0) {
-        this.activeBatches.set(group, remaining)
-      } else {
-        this.activeBatches.delete(group)
-        this.queueGroupNotification(group)
+      if (this.profileGeneration === generation) {
+        // Always release the batch and notify; otherwise failures leave stale sort state.
+        const remaining = (this.activeBatches.get(group) ?? 1) - 1
+        if (remaining > 0) {
+          this.activeBatches.set(group, remaining)
+        } else {
+          this.activeBatches.delete(group)
+          this.queueGroupNotification(group)
+        }
       }
     }
     const totalTime = Date.now() - startTime

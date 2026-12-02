@@ -5,7 +5,10 @@
       "github": "GitHub-Projektadresse"
     },
     "actionsGroupLabel": "Einstellungslinks",
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "tabs": {
+      "all": "Alle"
+    }
   },
   "sections": {
     "system": {

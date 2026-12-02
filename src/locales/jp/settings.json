@@ -5,7 +5,10 @@
       "github": "GitHubリポジトリ"
     },
     "actionsGroupLabel": "設定リンク",
-    "title": "設定"
+    "title": "設定",
+    "tabs": {
+      "all": "すべて"
+    }
   },
   "sections": {
     "system": {

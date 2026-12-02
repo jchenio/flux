@@ -5,7 +5,10 @@
       "github": "مستودع Github"
     },
     "actionsGroupLabel": "روابط الإعدادات",
-    "title": "الإعدادات"
+    "title": "الإعدادات",
+    "tabs": {
+      "all": "الكل"
+    }
   },
   "sections": {
     "system": {

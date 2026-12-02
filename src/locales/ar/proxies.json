@@ -37,7 +37,11 @@
       "delayCheckUrl": "رابط فحص التأخير",
       "showBasic": "إعدادات الوكيل الأساسية",
       "showDetail": "تفاصيل الوكيل",
-      "filter": "تصفية"
+      "filter": "تصفية",
+      "hideUnavailable": "إخفاء العقد غير المتاحة",
+      "showUnavailable": "إظهار العقد غير المتاحة",
+      "pinNode": "تثبيت العقدة في الأعلى",
+      "unpinNode": "إلغاء التثبيت"
     },
     "placeholders": {
       "delayCheckUrl": "رابط فحص التأخير"

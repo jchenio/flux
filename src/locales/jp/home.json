@@ -20,7 +20,8 @@
         "tests": "ウェブサイトテストカード",
         "ip": "IP情報カード",
         "fluxInfo": "Flux情報カード",
-        "systemInfo": "システム情報カード"
+        "systemInfo": "システム情報カード",
+        "hero": "クイックコントロールバー"
       },
       "title": "ホーム設定"
     },
@@ -154,6 +155,13 @@
         "global": "Forward all network requests through the selected proxy.",
         "direct": "Bypass the proxy and connect to the internet directly."
       }
+    },
+    "hero": {
+      "connected": "保護中",
+      "standby": "待機中",
+      "noProfile": "有効なプロファイルなし",
+      "subtitle": "プロキシモードとネットワーク設定を素早く切り替え",
+      "selectNode": "ノード"
     }
   }
 }

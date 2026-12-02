@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { Outlet, useNavigate } from 'react-router'
 
 import { BaseErrorBoundary } from '@/components/base'
+import { CommandPalette } from '@/components/layout/command-palette'
 import { LayoutSidebar } from '@/components/layout/layout-sidebar'
 import { NoticeManager } from '@/components/layout/notice-manager'
 import { ServiceMigrationDialog } from '@/components/layout/service-migration-dialog'
@@ -13,10 +14,12 @@ import {
   WindowControls,
   WindowResizeHandles,
 } from '@/components/layout/window-controller'
-import { useI18n } from '@/hooks/use-i18n'
 import { useFlux } from '@/hooks/use-flux'
+import { useI18n } from '@/hooks/use-i18n'
+import { useProfiles } from '@/hooks/use-profiles'
 import { useWindowDecorations } from '@/hooks/use-window'
 import { useEventBus } from '@/services/bus'
+import delayManager from '@/services/delay'
 import { handleNoticeMessage } from '@/services/notice-handlers'
 import { useThemeMode } from '@/services/states'
 import getSystem from '@/utils/get-system'
@@ -39,6 +42,8 @@ const Layout = () => {
   const isDark = mode !== 'light'
   const { theme } = useCustomTheme()
   const { flux } = useFlux()
+  const { profiles } = useProfiles()
+  const currentProfileId = profiles?.current ?? null
   const { language } = flux ?? {}
   const navCollapsed = flux?.collapse_navbar ?? false
   const { switchLanguage } = useI18n()
@@ -78,6 +83,10 @@ const Layout = () => {
   usePendingFailures()
 
   useEffect(() => {
+    delayManager.setProfileScope(currentProfileId)
+  }, [currentProfileId])
+
+  useEffect(() => {
     if (language) {
       dayjs.locale(language === 'zh' ? 'zh-cn' : language)
       switchLanguage(language)
@@ -90,12 +99,12 @@ const Layout = () => {
         style={{
           width: '100vw',
           height: '100vh',
-          background: mode === 'light' ? '#fff' : '#181a1b',
+          background: mode === 'light' ? '#F4F7FB' : '#0B101B',
           transition: 'background 0.2s',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: mode === 'light' ? '#333' : '#fff',
+          color: mode === 'light' ? '#0F172A' : '#F8FAFC',
         }}
       ></div>
     )
@@ -105,6 +114,7 @@ const Layout = () => {
     <ThemeProvider theme={theme}>
       {/* 左侧底部窗口控制按钮 */}
       <NoticeManager position={flux?.notice_position} />
+      <CommandPalette />
       <ServiceMigrationDialog />
       <SysproxyPrivilegeDialog />
       <Paper

@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "Core",
+        "diagnostics": "Diagnostics",
+        "system": "System"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Applying your system proxy change…",
       "tunTitle": "TUN mode needs the system service",
       "tunMessage": "TUN mode needs the Flux system service to take over network traffic. Once it is installed, TUN mode will be turned on for you."
+    },
+    "commandPalette": {
+      "trigger": "Quick Jump",
+      "placeholder": "Search pages, modes, or actions...",
+      "empty": "No matching commands",
+      "active": "Active",
+      "toggleTheme": "Toggle Light / Dark Theme",
+      "groups": {
+        "actions": "Quick Actions",
+        "navigation": "Navigation"
+      }
     }
   },
   "feedback": {

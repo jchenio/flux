@@ -37,7 +37,11 @@
       "delayCheckUrl": "URL для проверки задержки",
       "showBasic": "Показывать меньше информации о прокси",
       "showDetail": "Показывать больше информации о прокси",
-      "filter": "Фильтр"
+      "filter": "Фильтр",
+      "hideUnavailable": "Скрыть недоступные узлы",
+      "showUnavailable": "Показать недоступные узлы",
+      "pinNode": "Закрепить узел сверху",
+      "unpinNode": "Открепить узел"
     },
     "placeholders": {
       "delayCheckUrl": "URL для проверки задержки"

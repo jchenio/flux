@@ -828,14 +828,27 @@ const ProfileItemBase = (props: ProfileItemProps) => {
           }
         </Box>
         {hasExtra ? (
-          <Box sx={{ ...boxStyle, fontSize: 14 }}>
+          <Box
+            sx={{
+              ...boxStyle,
+              fontSize: 14,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
             <span title={t('shared.labels.usedTotal')}>
               {parseTraffic(upload + download)} / {parseTraffic(total)}
             </span>
             <span title={t('shared.labels.expireTime')}>{expire}</span>
           </Box>
         ) : (
-          <Box sx={{ ...boxStyle, fontSize: 12, justifyContent: 'flex-end' }}>
+          <Box
+            sx={{
+              ...boxStyle,
+              fontSize: 12,
+              justifyContent: 'flex-end',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
             <span title={t('shared.labels.updateTime')}>
               {parseExpire(updated!)}
             </span>
@@ -844,6 +857,7 @@ const ProfileItemBase = (props: ProfileItemProps) => {
         <LinearProgress
           variant="determinate"
           value={progress}
+          sx={{ height: 5, borderRadius: 2.5 }}
           style={{ opacity: total > 0 ? 1 : 0 }}
         />
       </ProfileBox>

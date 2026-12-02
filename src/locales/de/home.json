@@ -20,7 +20,8 @@
         "tests": "Website-Tests-Karte",
         "ip": "IP-Informationen-Karte",
         "fluxInfo": "Flux-Informationen-Karten",
-        "systemInfo": "Systeminformationen-Karten"
+        "systemInfo": "Systeminformationen-Karten",
+        "hero": "Schnellsteuerleiste"
       },
       "title": "Startseite-Einstellungen"
     },
@@ -154,6 +155,13 @@
         "global": "Leitet alle Netzwerkanfragen über den ausgewählten Proxy.",
         "direct": "Umgeht den Proxy und verbindet sich direkt mit dem Internet."
       }
+    },
+    "hero": {
+      "connected": "Geschützt",
+      "standby": "Bereitschaft",
+      "noProfile": "Kein aktives Profil",
+      "subtitle": "Proxy-Modus und Netzwerkschalter schnell wechseln",
+      "selectNode": "Knoten"
     }
   }
 }

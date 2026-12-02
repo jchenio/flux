@@ -20,7 +20,8 @@
         "tests": "網站測試卡",
         "ip": "IP資訊卡",
         "fluxInfo": "Flux 資訊卡",
-        "systemInfo": "系統資訊卡"
+        "systemInfo": "系統資訊卡",
+        "hero": "頂部控制列"
       },
       "title": "首頁設定"
     },
@@ -154,6 +155,13 @@
         "global": "將所有網路請求轉送至所選代理。",
         "direct": "略過代理，直接連線至網際網路。"
       }
+    },
+    "hero": {
+      "connected": "代理已啟用",
+      "standby": "待機中",
+      "noProfile": "未啟用訂閱",
+      "subtitle": "快速切換代理模式與網路接管狀態",
+      "selectNode": "切換節點"
     }
   }
 }

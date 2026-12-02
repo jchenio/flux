@@ -6,9 +6,11 @@ import {
 } from '@dnd-kit/react'
 import { isSortable } from '@dnd-kit/react/sortable'
 import {
+  AddRounded,
   CheckBoxOutlineBlankRounded,
   CheckBoxRounded,
   ClearRounded,
+  CloudUploadRounded,
   ContentPasteRounded,
   DeleteRounded,
   IndeterminateCheckBoxRounded,
@@ -16,7 +18,18 @@ import {
   RefreshRounded,
   TextSnippetOutlined,
 } from '@mui/icons-material'
-import { Box, Button, Divider, Grid, IconButton, Stack } from '@mui/material'
+import {
+  Alert,
+  alpha,
+  Box,
+  Button,
+  Divider,
+  Grid,
+  IconButton,
+  Stack,
+  Typography,
+  useTheme,
+} from '@mui/material'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { readText } from '@tauri-apps/plugin-clipboard-manager'
 import { readTextFile } from '@tauri-apps/plugin-fs'
@@ -81,8 +94,13 @@ const debugProfileSwitch = (action: string, profile: string, extra?: any) => {
 
 const ProfilePage = () => {
   const { t } = useTranslation()
+  const theme = useTheme()
   const location = useLocation()
   const [url, setUrl] = useState('')
+  const [importError, setImportError] = useState<{
+    message: string
+    url: string
+  } | null>(null)
   const [profileDndRevision, setProfileDndRevision] = useState(0)
   const [activatings, setActivatings] = useState<string[]>([])
   const [switchTarget, setSwitchTarget] = useState<string | null>(null)
@@ -90,6 +108,9 @@ const ProfilePage = () => {
     string | null
   >(null)
   const [loading, setLoading] = useState(false)
+  const loadingRef = useRef(false)
+  const urlDraftRef = useRef('')
+  const importRequestSeqRef = useRef(0)
 
   const [batchMode, setBatchMode] = useState(false)
   const [selectedProfiles, setSelectedProfiles] = useState<Set<string>>(
@@ -108,12 +129,14 @@ const ProfilePage = () => {
   const { current } = location.state || {}
 
   const {
-    profiles = {},
+    profiles: rawProfiles,
     patchProfiles,
     mutateProfiles,
     error,
+    isLoading: isProfilesLoading,
     isStale,
   } = useProfiles()
+  const profiles = useMemo(() => rawProfiles ?? {}, [rawProfiles])
 
   useEffect(() => {
     currentProfileRef.current = profiles.current!
@@ -203,23 +226,38 @@ const ProfilePage = () => {
     return [...new Set([profiles.current ?? ''])].filter(Boolean)
   }
 
-  const onImport = async () => {
-    if (!url) return
-    if (!isValidUrl(url)) {
+  const onImport = async (overrideUrl?: string) => {
+    if (loadingRef.current) return
+    const targetUrl = (overrideUrl ?? url).trim()
+    if (!targetUrl) return
+    if (!isValidUrl(targetUrl)) {
+      const invalidMsg = t('profiles.page.feedback.errors.invalidUrl')
+      setImportError({ message: invalidMsg, url: targetUrl })
       showNotice.error('profiles.page.feedback.errors.invalidUrl')
       return
     }
+    const requestSeq = ++importRequestSeqRef.current
+    const isStillCurrent = () =>
+      importRequestSeqRef.current === requestSeq &&
+      urlDraftRef.current.trim() === targetUrl
+
+    loadingRef.current = true
+    setImportError(null)
     setLoading(true)
 
     const prevCurrent = profiles.current
 
     const handleImportSuccess = async (noticeKey: string) => {
       showNotice.success(noticeKey)
-      setUrl('')
+      if (isStillCurrent()) {
+        urlDraftRef.current = ''
+        setUrl('')
+        setImportError(null)
+      }
       await performRobustRefresh(prevCurrent)
     }
     try {
-      await mutate(() => importProfile(url), {
+      await mutate(() => importProfile(targetUrl), {
         id: 'import-profile',
         errorNotice: false,
       })
@@ -229,6 +267,9 @@ const ProfilePage = () => {
 
       const initialDetail = errorDetail(initialErr)
       if (initialDetail.toLowerCase().includes('legacy tls')) {
+        if (isStillCurrent()) {
+          setImportError({ message: initialDetail, url: targetUrl })
+        }
         showNotice.error(initialErr)
         return
       }
@@ -237,7 +278,7 @@ const ProfilePage = () => {
       try {
         await mutate(
           () =>
-            importProfile(url, {
+            importProfile(targetUrl, {
               with_proxy: false,
               self_proxy: true,
             }),
@@ -250,12 +291,21 @@ const ProfilePage = () => {
           'shared.feedback.notifications.importWithFluxProxy',
         )
       } catch (retryErr) {
+        if (isStillCurrent()) {
+          setImportError({
+            message:
+              errorDetail(retryErr) ||
+              t('profiles.page.feedback.notifications.importFail'),
+            url: targetUrl,
+          })
+        }
         showNotice.error(
           'profiles.page.feedback.notifications.importFail',
           retryErr,
         )
       }
     } finally {
+      loadingRef.current = false
       setLoading(false)
     }
   }
@@ -587,7 +637,36 @@ const ProfilePage = () => {
 
   const onCopyLink = async () => {
     const text = await readText()
-    if (text) setUrl(text)
+    if (text?.trim()) {
+      urlDraftRef.current = text
+      setUrl(text)
+      setImportError(null)
+    } else {
+      showNotice.warning('profiles.page.feedback.errors.clipboardEmpty')
+    }
+  }
+
+  const onPasteAndImport = async () => {
+    if (loadingRef.current) return
+    try {
+      const text = (await readText())?.trim()
+      if (!text) {
+        showNotice.warning('profiles.page.feedback.errors.clipboardEmpty')
+        return
+      }
+      urlDraftRef.current = text
+      setUrl(text)
+      if (isValidUrl(text)) {
+        await onImport(text)
+      } else {
+        setImportError({
+          message: t('profiles.page.feedback.errors.invalidUrl'),
+          url: text,
+        })
+      }
+    } catch (err) {
+      showNotice.error(err)
+    }
   }
 
   const toggleBatchMode = () => {
@@ -831,159 +910,275 @@ const ProfilePage = () => {
         </Box>
       }
     >
-      <Stack
-        direction="row"
-        spacing={1}
-        sx={{
-          pt: 1,
-          mb: 0.5,
-          mx: '10px',
-          height: '36px',
-          display: 'flex',
-          alignItems: 'center',
-        }}
-      >
-        <BaseStyledTextField
-          value={url}
-          variant="outlined"
-          onChange={(e) => setUrl(e.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
-              return
-            }
-            if (!url || loading) {
-              return
-            }
-            event.preventDefault()
-            void onImport()
-          }}
-          placeholder={t('profiles.page.importForm.placeholder')}
-          slotProps={{
-            input: {
-              sx: { pr: 1 },
-              endAdornment: !url ? (
-                <IconButton
-                  size="small"
-                  sx={{ p: 0.5 }}
-                  title={t('profiles.page.importForm.actions.paste')}
-                  onClick={onCopyLink}
-                >
-                  <ContentPasteRounded fontSize="inherit" />
-                </IconButton>
-              ) : (
-                <IconButton
-                  size="small"
-                  sx={{ p: 0.5 }}
-                  title={t('shared.actions.clear')}
-                  onClick={() => setUrl('')}
-                >
-                  <ClearRounded fontSize="inherit" />
-                </IconButton>
-              ),
-            },
-          }}
-        />
-        <Button
-          disabled={!url}
-          loading={loading}
-          variant="contained"
-          size="small"
-          sx={{ borderRadius: '6px' }}
-          onClick={onImport}
-        >
-          {t('profiles.page.actions.import')}
-        </Button>
-        <Button
-          variant="contained"
-          size="small"
-          sx={{ borderRadius: '6px' }}
-          onClick={() => viewerRef.current?.create()}
-        >
-          {t('shared.actions.new')}
-        </Button>
-      </Stack>
-
       <Box
         sx={{
-          pl: '10px',
-          pr: '10px',
-          height: 'calc(100% - 48px)',
-          overflowY: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          minHeight: 0,
         }}
       >
-        <DragDropProvider
-          key={profileDndRevision}
-          sensors={[profilePointerSensor, KeyboardSensor]}
-          onDragEnd={onDragEnd}
+        <Stack
+          direction="row"
+          spacing={1}
+          sx={{
+            pt: 1,
+            mb: 0.5,
+            mx: '10px',
+            flexShrink: 0,
+            minHeight: '36px',
+            display: 'flex',
+            alignItems: 'center',
+          }}
         >
-          <Box
-            sx={{
-              mb: 1.5,
-              display: 'grid',
-              overflow: 'hidden',
-              // Up to 4 columns until a column would pass 480px, then more; 24px is the 3 gaps from `gap: 1`.
-              gridTemplateColumns:
-                'repeat(auto-fill, minmax(clamp(260px, calc((100% - 24px) / 4), 480px), 1fr))',
-              gap: 1,
-              px: 0.5,
+          <BaseStyledTextField
+            value={url}
+            variant="outlined"
+            onChange={(e) => {
+              urlDraftRef.current = e.target.value
+              setUrl(e.target.value)
+              if (importError) setImportError(null)
             }}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter' || event.nativeEvent.isComposing) {
+                return
+              }
+              if (!url || loading) {
+                return
+              }
+              event.preventDefault()
+              void onImport()
+            }}
+            placeholder={t('profiles.page.importForm.placeholder')}
+            slotProps={{
+              input: {
+                sx: { pr: 1 },
+                endAdornment: !url ? (
+                  <IconButton
+                    size="small"
+                    sx={{ p: 0.5 }}
+                    title={t('profiles.page.importForm.actions.paste')}
+                    onClick={onCopyLink}
+                  >
+                    <ContentPasteRounded fontSize="inherit" />
+                  </IconButton>
+                ) : (
+                  <IconButton
+                    size="small"
+                    sx={{ p: 0.5 }}
+                    title={t('shared.actions.clear')}
+                    onClick={() => {
+                      urlDraftRef.current = ''
+                      setUrl('')
+                      setImportError(null)
+                    }}
+                  >
+                    <ClearRounded fontSize="inherit" />
+                  </IconButton>
+                ),
+              },
+            }}
+          />
+          <Button
+            disabled={!url}
+            loading={loading}
+            variant="contained"
+            size="small"
+            sx={{ borderRadius: '6px' }}
+            onClick={() => void onImport()}
           >
-            {profileItems.map((item, index) => (
-              <ProfileItem
-                key={item.uid}
-                id={item.uid!}
-                index={index}
-                selected={(switchTarget ?? profiles.current) === item.uid}
-                activating={
-                  activatings.includes(item.uid!) ||
-                  visibleSwitchingProfile === item.uid
-                }
-                itemData={item}
-                timerUpdateRevision={timerRevisions.get(item.uid!) ?? 0}
-                completedUpdateRevision={
-                  completedUpdateRevisions.get(item.uid!) ?? 0
-                }
-                mutateProfiles={mutateProfiles}
-                onSelect={onSelect}
-                onEdit={handleItemEdit}
-                onSave={handleItemSave}
-                onDelete={handleItemDelete}
-                batchMode={batchMode}
-                isSelected={selectedProfiles.has(item.uid!)}
-                onSelectionChange={toggleProfileSelection}
-              />
-            ))}
+            {t('profiles.page.actions.import')}
+          </Button>
+          <Button
+            variant="contained"
+            size="small"
+            sx={{ borderRadius: '6px' }}
+            onClick={() => viewerRef.current?.create()}
+          >
+            {t('shared.actions.new')}
+          </Button>
+        </Stack>
+
+        {importError && (
+          <Box sx={{ mx: '10px', mt: 0.75, mb: 0.5, flexShrink: 0 }}>
+            <Alert
+              severity="error"
+              onClose={() => setImportError(null)}
+              action={
+                <Button
+                  color="inherit"
+                  size="small"
+                  disabled={loading}
+                  onClick={() => void onImport(importError.url)}
+                >
+                  {t('shared.actions.retry')}
+                </Button>
+              }
+              sx={{ py: 0.25, borderRadius: 1.5 }}
+            >
+              {importError.message}
+            </Alert>
           </Box>
-        </DragDropProvider>
-        <Divider
-          variant="middle"
-          flexItem
-          sx={{ width: `calc(100% - 32px)`, borderColor: dividercolor }}
-        ></Divider>
-        <Box sx={{ mt: 1.5, mb: '10px' }}>
-          <Grid container spacing={{ xs: 1, lg: 1 }}>
-            <Grid size={{ xs: 12, sm: 6, md: 6, lg: 6 }}>
-              <ProfileMore
-                id="Merge"
-                onSave={async (prev, curr) => {
-                  if (prev !== curr) {
-                    await onEnhance(false)
-                  }
+        )}
+
+        <Box
+          sx={{
+            pl: '10px',
+            pr: '10px',
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+          }}
+        >
+          {!isProfilesLoading &&
+          rawProfiles !== undefined &&
+          profileItems.length === 0 ? (
+            <Box
+              sx={{
+                my: 2,
+                mx: 0.5,
+                p: 3.5,
+                borderRadius: 2.5,
+                textAlign: 'center',
+                bgcolor: isLight ? '#ffffff' : '#131A2A',
+                border: '1px dashed',
+                borderColor: isLight
+                  ? alpha(theme.palette.primary.main, 0.3)
+                  : alpha(theme.palette.primary.main, 0.35),
+              }}
+            >
+              <Box
+                sx={{
+                  width: 48,
+                  height: 48,
+                  mx: 'auto',
+                  mb: 1.5,
+                  borderRadius: 2,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  bgcolor: alpha(theme.palette.primary.main, 0.12),
+                  color: 'primary.main',
                 }}
-              />
-            </Grid>
-            <Grid size={{ xs: 12, sm: 6, md: 6, lg: 6 }}>
-              <ProfileMore
-                id="Script"
-                logInfo={chainLogs['Script']}
-                onSave={async (prev, curr) => {
-                  if (prev !== curr) {
-                    await onEnhance(false)
-                  }
+              >
+                <CloudUploadRounded />
+              </Box>
+              <Typography variant="h6" sx={{ fontWeight: 700, mb: 0.75 }}>
+                {t('profiles.page.empty.title')}
+              </Typography>
+              <Typography
+                variant="body2"
+                color="text.secondary"
+                sx={{ maxWidth: 460, mx: 'auto', mb: 2.5 }}
+              >
+                {t('profiles.page.empty.description')}
+              </Typography>
+              <Stack
+                direction="row"
+                spacing={1.25}
+                useFlexGap
+                sx={{ justifyContent: 'center', flexWrap: 'wrap', mb: 2 }}
+              >
+                <Button
+                  variant="contained"
+                  size="small"
+                  disabled={loading}
+                  startIcon={<ContentPasteRounded />}
+                  onClick={() => void onPasteAndImport()}
+                  sx={{ borderRadius: 1.75, textTransform: 'none' }}
+                >
+                  {t('profiles.page.empty.pasteClipboard')}
+                </Button>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  startIcon={<AddRounded />}
+                  onClick={() => viewerRef.current?.create()}
+                  sx={{ borderRadius: 1.75, textTransform: 'none' }}
+                >
+                  {t('profiles.page.empty.createLocal')}
+                </Button>
+              </Stack>
+              <Typography variant="caption" color="text.secondary">
+                {t('profiles.page.empty.dropYaml')}
+              </Typography>
+            </Box>
+          ) : (
+            <DragDropProvider
+              key={profileDndRevision}
+              sensors={[profilePointerSensor, KeyboardSensor]}
+              onDragEnd={onDragEnd}
+            >
+              <Box
+                sx={{
+                  mb: 1.5,
+                  display: 'grid',
+                  overflow: 'hidden',
+                  // Up to 4 columns until a column would pass 480px, then more; 24px is the 3 gaps from `gap: 1`.
+                  gridTemplateColumns:
+                    'repeat(auto-fill, minmax(clamp(260px, calc((100% - 24px) / 4), 480px), 1fr))',
+                  gap: 1,
+                  px: 0.5,
                 }}
-              />
+              >
+                {profileItems.map((item, index) => (
+                  <ProfileItem
+                    key={item.uid}
+                    id={item.uid!}
+                    index={index}
+                    selected={(switchTarget ?? profiles.current) === item.uid}
+                    activating={
+                      activatings.includes(item.uid!) ||
+                      visibleSwitchingProfile === item.uid
+                    }
+                    itemData={item}
+                    timerUpdateRevision={timerRevisions.get(item.uid!) ?? 0}
+                    completedUpdateRevision={
+                      completedUpdateRevisions.get(item.uid!) ?? 0
+                    }
+                    mutateProfiles={mutateProfiles}
+                    onSelect={onSelect}
+                    onEdit={handleItemEdit}
+                    onSave={handleItemSave}
+                    onDelete={handleItemDelete}
+                    batchMode={batchMode}
+                    isSelected={selectedProfiles.has(item.uid!)}
+                    onSelectionChange={toggleProfileSelection}
+                  />
+                ))}
+              </Box>
+            </DragDropProvider>
+          )}
+          <Divider
+            variant="middle"
+            flexItem
+            sx={{ width: `calc(100% - 32px)`, borderColor: dividercolor }}
+          ></Divider>
+          <Box sx={{ mt: 1.5, mb: '10px' }}>
+            <Grid container spacing={{ xs: 1, lg: 1 }}>
+              <Grid size={{ xs: 12, sm: 6, md: 6, lg: 6 }}>
+                <ProfileMore
+                  id="Merge"
+                  onSave={async (prev, curr) => {
+                    if (prev !== curr) {
+                      await onEnhance(false)
+                    }
+                  }}
+                />
+              </Grid>
+              <Grid size={{ xs: 12, sm: 6, md: 6, lg: 6 }}>
+                <ProfileMore
+                  id="Script"
+                  logInfo={chainLogs['Script']}
+                  onSave={async (prev, curr) => {
+                    if (prev !== curr) {
+                      await onEnhance(false)
+                    }
+                  }}
+                />
+              </Grid>
             </Grid>
-          </Grid>
+          </Box>
         </Box>
       </Box>
 

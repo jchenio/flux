@@ -37,7 +37,11 @@
       "delayCheckUrl": "遅延テストURL",
       "showBasic": "ノードの詳細を隠す",
       "showDetail": "ノードの詳細を表示する",
-      "filter": "ノードをフィルタリング"
+      "filter": "ノードをフィルタリング",
+      "hideUnavailable": "利用不可ノードを非表示",
+      "showUnavailable": "利用不可ノードを表示",
+      "pinNode": "ノードを先頭に固定",
+      "unpinNode": "固定を解除"
     },
     "placeholders": {
       "delayCheckUrl": "遅延テストURL"

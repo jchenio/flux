@@ -5,7 +5,10 @@
       "github": "Repositori Github"
     },
     "actionsGroupLabel": "Tautan pengaturan",
-    "title": "Pengaturan"
+    "title": "Pengaturan",
+    "tabs": {
+      "all": "Semua"
+    }
   },
   "sections": {
     "system": {

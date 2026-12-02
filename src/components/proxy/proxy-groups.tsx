@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { flushSync } from 'react-dom'
 
 import {
   BaseEmpty,
@@ -19,9 +20,9 @@ import {
   StickyVirtualList,
   type StickyVirtualListHandle,
 } from '@/components/base'
+import { useFlux } from '@/hooks/use-flux'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
-import { useFlux } from '@/hooks/use-flux'
 import { useProxiesData, useSystemData } from '@/providers/app-data-context'
 import delayManager from '@/services/delay'
 import {
@@ -112,6 +113,8 @@ function useProxyRenderState(
     renderList,
     onProxies,
     onHeadState: setListHeadState,
+    getPinnedSet,
+    onTogglePin,
   } = useRenderList(mode, isChainMode, activeSelectedGroup)
   const scrollPositionKey = useMemo(
     () =>
@@ -196,6 +199,8 @@ function useProxyRenderState(
     onProxies,
     onHeadState,
     setHeadState: setListHeadState,
+    getPinnedSet,
+    onTogglePin,
     handleCheckAll,
     saveScrollPosition,
     getScrollPosition,
@@ -392,6 +397,8 @@ function ChainProxyGroups(props: {
 
 function NormalProxyGroups(props: { mode: string }) {
   const { mode } = props
+  const containerRef = useRef<HTMLDivElement>(null)
+  const focusRafRef = useRef<number | null>(null)
   const stickyListRef = useRef<StickyVirtualListHandle>(null)
   const {
     flux,
@@ -399,6 +406,8 @@ function NormalProxyGroups(props: { mode: string }) {
     onProxies,
     onHeadState,
     setHeadState,
+    getPinnedSet,
+    onTogglePin,
     handleCheckAll,
     getScrollPosition,
     saveScrollPosition,
@@ -604,22 +613,192 @@ function NormalProxyGroups(props: { mode: string }) {
     [handleGroupLocationByName, onHeadState],
   )
 
+  const handleFocusSearchShortcut = useStableCallback(() => {
+    const container = containerRef.current
+    const scrollEl = stickyListRef.current?.getScrollElement() ?? container
+    const scrollRect = scrollEl?.getBoundingClientRect()
+
+    const isInViewport = (el: HTMLElement): boolean => {
+      if (
+        el.getClientRects().length === 0 ||
+        window.getComputedStyle(el).visibility === 'hidden'
+      ) {
+        return false
+      }
+      if (!scrollRect) return true
+      const rect = el.getBoundingClientRect()
+      return (
+        rect.bottom > scrollRect.top + 1 && rect.top < scrollRect.bottom - 1
+      )
+    }
+
+    let targetGroupName: string | null = null
+
+    if (container) {
+      const headers = container.querySelectorAll<HTMLElement>(
+        '[data-proxy-group-header]',
+      )
+      let bestDistance = Number.POSITIVE_INFINITY
+      for (const el of headers) {
+        if (!isInViewport(el)) continue
+        const name = el.getAttribute('data-proxy-group-header')
+        if (!name) continue
+        const rect = el.getBoundingClientRect()
+        const distance = scrollRect
+          ? Math.abs(rect.top - scrollRect.top)
+          : rect.top
+        if (distance < bestDistance) {
+          bestDistance = distance
+          targetGroupName = name
+        }
+      }
+    }
+
+    let headerIndex = targetGroupName
+      ? renderList.findIndex(
+          (item) =>
+            (item.type === 0 || item.type === 1) &&
+            item.group.name === targetGroupName,
+        )
+      : -1
+
+    if (headerIndex < 0) {
+      headerIndex = renderList.findIndex(
+        (item) =>
+          (item.type === 0 || item.type === 1) &&
+          (item.type === 1 || item.headState?.open),
+      )
+      if (headerIndex < 0) {
+        headerIndex = renderList.findIndex(
+          (item) => item.type === 0 || item.type === 1,
+        )
+      }
+      if (headerIndex < 0) return
+      targetGroupName = renderList[headerIndex].group.name
+    }
+
+    if (!targetGroupName) return
+    const groupName = targetGroupName
+
+    const findVisibleFilterInput = (): HTMLInputElement | null => {
+      const root = containerRef.current
+      if (!root) return null
+      const currentScrollEl = stickyListRef.current?.getScrollElement() ?? root
+      const currentScrollRect = currentScrollEl.getBoundingClientRect()
+      const wrappers = root.querySelectorAll<HTMLElement>(
+        '[data-proxy-filter-group]',
+      )
+      for (const wrapper of wrappers) {
+        if (wrapper.getAttribute('data-proxy-filter-group') !== groupName) {
+          continue
+        }
+        const input = wrapper.querySelector<HTMLInputElement>('input')
+        if (
+          input &&
+          input.getClientRects().length > 0 &&
+          window.getComputedStyle(input).visibility !== 'hidden'
+        ) {
+          const rect = input.getBoundingClientRect()
+          if (
+            rect.bottom > currentScrollRect.top + 1 &&
+            rect.top < currentScrollRect.bottom - 1
+          ) {
+            return input
+          }
+        }
+      }
+      return null
+    }
+
+    if (!findVisibleFilterInput()) {
+      stickyListRef.current?.scrollToIndex(headerIndex, {
+        align: 'start',
+        behavior: 'auto',
+      })
+    }
+
+    // eslint-disable-next-line @eslint-react/dom-no-flush-sync
+    flushSync(() => onHeadState(groupName, { open: true, textState: 'filter' }))
+
+    if (focusRafRef.current !== null) {
+      cancelAnimationFrame(focusRafRef.current)
+      focusRafRef.current = null
+    }
+
+    let attempts = 0
+    const tryFocus = () => {
+      const input = findVisibleFilterInput()
+      if (input) {
+        input.focus()
+        focusRafRef.current = null
+        return
+      }
+      attempts += 1
+      if (attempts < 15) {
+        focusRafRef.current = requestAnimationFrame(tryFocus)
+      } else {
+        focusRafRef.current = null
+      }
+    }
+    focusRafRef.current = requestAnimationFrame(tryFocus)
+  })
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.isComposing ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.key !== '/'
+      ) {
+        return
+      }
+      const activeEl = document.activeElement as HTMLElement | null
+      if (
+        activeEl &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) ||
+          activeEl.isContentEditable ||
+          activeEl.getAttribute('role') === 'combobox')
+      ) {
+        return
+      }
+      if (document.querySelector('[role="dialog"], [role="menu"]')) {
+        return
+      }
+      event.preventDefault()
+      handleFocusSearchShortcut()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      if (focusRafRef.current !== null) {
+        cancelAnimationFrame(focusRafRef.current)
+        focusRafRef.current = null
+      }
+    }
+  }, [handleFocusSearchShortcut])
+
   const renderGroupItem = useCallback(
     (item: IRenderItem, _index: number, stickyed: boolean) => (
       <ProxyRender
         item={item}
         stickyed={stickyed}
+        pinnedNames={getPinnedSet(item.group.name)}
         onLocation={handleLocation}
         onCheckAll={handleCheckAll}
         onHeadState={stickyed ? onStickyHeadState : onHeadState}
         onChangeProxy={handleChangeProxy}
+        onTogglePin={onTogglePin}
         onGroupToggle={handleGroupToggle}
       />
     ),
     [
+      getPinnedSet,
       handleChangeProxy,
       handleCheckAll,
       onHeadState,
+      onTogglePin,
       handleLocation,
       handleGroupToggle,
       onStickyHeadState,
@@ -631,19 +810,28 @@ function NormalProxyGroups(props: { mode: string }) {
       <ProxyRender
         key={item.key}
         item={item}
+        pinnedNames={getPinnedSet(item.group.name)}
         onLocation={handleLocation}
         onCheckAll={handleCheckAll}
         onHeadState={onHeadState}
         onChangeProxy={handleChangeProxy}
+        onTogglePin={onTogglePin}
       />
     ),
-    [handleChangeProxy, handleCheckAll, onHeadState, handleLocation],
+    [
+      getPinnedSet,
+      handleChangeProxy,
+      handleCheckAll,
+      onHeadState,
+      onTogglePin,
+      handleLocation,
+    ],
   )
 
   if (!hasRenderableItems(renderList)) return emptyList
 
   return (
-    <div style={{ position: 'relative', height: '100%' }}>
+    <div ref={containerRef} style={{ position: 'relative', height: '100%' }}>
       <DragDropProvider
         sensors={PROXY_GROUP_HEADER_SENSORS}
         onDragEnd={onHeaderDragEnd}

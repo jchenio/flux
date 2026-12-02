@@ -23,9 +23,9 @@ import { ErrorBoundary, FallbackProps } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
 import { useConnectionSummaryData } from '@/hooks/use-connection-data'
+import { useFlux } from '@/hooks/use-flux'
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useTrafficData } from '@/hooks/use-traffic-data'
-import { useFlux } from '@/hooks/use-flux'
 import { useVisibility } from '@/hooks/use-visibility'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -114,7 +114,11 @@ const CompactStatCard = memo(
             <Typography
               variant="body1"
               noWrap
-              sx={{ mr: 0.5, fontWeight: 'bold' }}
+              sx={{
+                mr: 0.5,
+                fontWeight: 'bold',
+                fontVariantNumeric: 'tabular-nums',
+              }}
             >
               {value}
             </Typography>

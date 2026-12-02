@@ -37,7 +37,11 @@
       "delayCheckUrl": "آدرس بررسی تأخیر",
       "showBasic": "پراکسی پایه",
       "showDetail": "جزئیات پراکسی",
-      "filter": "فیلتر"
+      "filter": "فیلتر",
+      "hideUnavailable": "پنهان کردن گره‌های غیرقابل دسترس",
+      "showUnavailable": "نمایش گره‌های غیرقابل دسترس",
+      "pinNode": "سنجاق کردن گره به بالا",
+      "unpinNode": "برداشتن سنجاق گره"
     },
     "placeholders": {
       "delayCheckUrl": "آدرس بررسی تأخیر"

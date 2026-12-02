@@ -37,7 +37,8 @@
         "readFailed": "Gagal membaca profil",
         "reorderFailed": "Gagal mengurutkan ulang profil",
         "switchFailed": "Gagal beralih profil",
-        "updateFailed": "Gagal memperbarui profil"
+        "updateFailed": "Gagal memperbarui profil",
+        "clipboardEmpty": "Papan klip kosong"
       },
       "notifications": {
         "importRetry": "Import failed, retrying with Flux proxy...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Data profil tidak tersedia; klik untuk menyegarkan paksa"
       }
     },
-    "title": "Profil"
+    "title": "Profil",
+    "empty": {
+      "title": "Mulai dengan Flux",
+      "description": "Impor URL langganan, tempel dari papan klip, jatuhkan file YAML lokal, atau buat profil baru.",
+      "pasteClipboard": "Tempel dari Papan Klip",
+      "createLocal": "Buat Profil Lokal",
+      "dropYaml": "Tips: Anda juga dapat menyeret dan menjatuhkan file .yaml atau .yml ke jendela ini."
+    }
   },
   "components": {
     "card": {

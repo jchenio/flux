@@ -37,7 +37,11 @@
       "delayCheckUrl": "URL do teste de latência",
       "showBasic": "Proxy básico",
       "showDetail": "Proxy detalhado",
-      "filter": "Filtro"
+      "filter": "Filtro",
+      "hideUnavailable": "Ocultar nós indisponíveis",
+      "showUnavailable": "Mostrar nós indisponíveis",
+      "pinNode": "Fixar nó no topo",
+      "unpinNode": "Desafixar nó"
     },
     "placeholders": {
       "delayCheckUrl": "URL do teste de latência"

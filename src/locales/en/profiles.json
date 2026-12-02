@@ -37,7 +37,8 @@
         "readFailed": "Failed to read profile",
         "reorderFailed": "Failed to reorder profiles",
         "switchFailed": "Failed to switch profile",
-        "updateFailed": "Failed to update profile"
+        "updateFailed": "Failed to update profile",
+        "clipboardEmpty": "Clipboard is empty"
       },
       "notifications": {
         "importRetry": "Import failed, retrying with Flux proxy...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Profile data is unavailable; click to force a refresh"
       }
     },
-    "title": "Profiles"
+    "title": "Profiles",
+    "empty": {
+      "title": "Get started with Flux",
+      "description": "Import a subscription URL, paste from your clipboard, drop a local YAML file, or create a new profile.",
+      "pasteClipboard": "Paste from Clipboard",
+      "createLocal": "Create Local Profile",
+      "dropYaml": "Tip: You can also drag and drop a .yaml or .yml file anywhere in this window."
+    }
   },
   "components": {
     "card": {

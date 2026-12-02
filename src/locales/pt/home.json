@@ -20,7 +20,8 @@
         "tests": "Cartão de testes de sites",
         "ip": "Cartão de informações de IP",
         "fluxInfo": "Cartões de informações do Flux",
-        "systemInfo": "Cartões de informações do sistema"
+        "systemInfo": "Cartões de informações do sistema",
+        "hero": "Barra de controle rápido"
       },
       "title": "Configurações do início"
     },
@@ -154,6 +155,13 @@
         "global": "Encaminha todas as requisições de rede pelo proxy selecionado.",
         "direct": "Ignora o proxy e conecta diretamente à internet."
       }
+    },
+    "hero": {
+      "connected": "Protegido",
+      "standby": "Em espera",
+      "noProfile": "Nenhum perfil ativo",
+      "subtitle": "Alterne rapidamente o modo proxy e os controles de rede",
+      "selectNode": "Nós"
     }
   }
 }

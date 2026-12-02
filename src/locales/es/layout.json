@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "Núcleo",
+        "diagnostics": "Diagnóstico",
+        "system": "Sistema"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Aplicando tu cambio de proxy del sistema…",
       "tunTitle": "El modo TUN necesita el servicio del sistema",
       "tunMessage": "El modo TUN necesita el servicio del sistema de Flux para gestionar el tráfico de red. Una vez instalado, se activará el modo TUN por ti."
+    },
+    "commandPalette": {
+      "trigger": "Acceso rápido",
+      "placeholder": "Buscar páginas, modos o acciones...",
+      "empty": "No hay comandos coincidentes",
+      "active": "Activo",
+      "toggleTheme": "Cambiar tema claro / oscuro",
+      "groups": {
+        "actions": "Acciones rápidas",
+        "navigation": "Navegación"
+      }
     }
   },
   "feedback": {

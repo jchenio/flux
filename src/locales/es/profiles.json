@@ -37,7 +37,8 @@
         "readFailed": "No se pudo leer la suscripción",
         "reorderFailed": "No se pudo reordenar las suscripciones",
         "switchFailed": "No se pudo cambiar de suscripción",
-        "updateFailed": "No se pudo actualizar la suscripción"
+        "updateFailed": "No se pudo actualizar la suscripción",
+        "clipboardEmpty": "El portapapeles está vacío"
       },
       "notifications": {
         "importRetry": "Error al importar la suscripción. Intentando con el proxy de Flux...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Los datos de la suscripción no están disponibles; haz clic para forzar una actualización"
       }
     },
-    "title": "Suscripciones"
+    "title": "Suscripciones",
+    "empty": {
+      "title": "Comienza con Flux",
+      "description": "Importa una URL de suscripción, pega desde el portapapeles, arrastra un archivo YAML local o crea un perfil nuevo.",
+      "pasteClipboard": "Importar desde portapapeles",
+      "createLocal": "Crear perfil local",
+      "dropYaml": "Consejo: También puedes arrastrar y soltar un archivo .yaml o .yml en esta ventana."
+    }
   },
   "components": {
     "card": {

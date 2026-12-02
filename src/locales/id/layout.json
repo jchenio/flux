@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "Utama",
+        "diagnostics": "Diagnostik",
+        "system": "Sistem"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Menerapkan perubahan proxy sistem Anda…",
       "tunTitle": "Mode TUN memerlukan layanan sistem",
       "tunMessage": "Mode TUN memerlukan layanan sistem Flux untuk mengambil alih lalu lintas jaringan. Setelah terpasang, mode TUN akan diaktifkan untuk Anda."
+    },
+    "commandPalette": {
+      "trigger": "Lompat Cepat",
+      "placeholder": "Cari halaman, mode, atau tindakan...",
+      "empty": "Tidak ada perintah yang cocok",
+      "active": "Aktif",
+      "toggleTheme": "Ganti Tema Terang / Gelap",
+      "groups": {
+        "actions": "Tindakan Cepat",
+        "navigation": "Navigasi"
+      }
     }
   },
   "feedback": {

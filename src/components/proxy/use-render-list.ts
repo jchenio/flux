@@ -1,10 +1,11 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 
+import { useFlux } from '@/hooks/use-flux'
 import { useRuntimeConfig } from '@/hooks/use-flux-core'
 import { useGroupsDelays } from '@/hooks/use-group-delays'
-import { useFlux } from '@/hooks/use-flux'
+import { useProfiles } from '@/hooks/use-profiles'
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
-import { type DelaySnapshot } from '@/services/delay'
+import delayManager, { type DelaySnapshot } from '@/services/delay'
 import {
   findCurrentGroupMember,
   resolveMember,
@@ -21,6 +22,7 @@ import {
   useHeadStateNew,
   type HeadState,
 } from './use-head-state'
+import { usePinnedProxies } from './use-pinned-proxies'
 import { useWindowWidth } from './use-window-width'
 
 export interface ResolvedMemberOccurrence {
@@ -62,6 +64,7 @@ type GroupCache = {
   headState: HeadState
   col: number
   latencyTimeout: number | undefined
+  pinnedNames: ReadonlySet<string>
   /// This group's own delays. Compared by identity so that a test settling in one group
   /// does not throw away every other group's sorted order.
   delays: DelaySnapshot | undefined
@@ -127,9 +130,17 @@ export const useRenderList = (
   const { proxyView } = useProxiesData()
   const { refreshProxy } = useAppRefreshers()
   const { flux } = useFlux()
+  const { profiles } = useProfiles()
   const { width } = useWindowWidth()
   const [headStates, setHeadState] = useHeadStateNew()
+  const { getPinnedSet, togglePin } = usePinnedProxies()
   const latencyTimeout = flux?.default_latency_timeout
+
+  const currentProfileId = profiles?.current ?? null
+
+  useEffect(() => {
+    delayManager.setProfileScope(currentProfileId)
+  }, [currentProfileId])
   const { data: runtimeConfig } = useRuntimeConfig(!!isChainMode)
   const runtimeProxies = (
     runtimeConfig as RuntimeConfigWithProxySequence | null
@@ -211,6 +222,7 @@ export const useRenderList = (
         return (
           (state.open || group === proxyView.global) &&
           (state.sortType === 1 ||
+            Boolean(state.hideUnavailable) ||
             isDelayFilter(state.filterText) ||
             repeatedNameGroups.has(group.name))
         )
@@ -270,6 +282,7 @@ export const useRenderList = (
     const groupItems = renderGroups.map((group) => {
       const isFlat = group === proxyView.global
       const headState = headStates[group.name] || DEFAULT_STATE
+      const pinnedNames = getPinnedSet(group.name)
       const cached = cache.get(group.name)
       if (
         cached &&
@@ -277,6 +290,7 @@ export const useRenderList = (
         cached.headState === headState &&
         cached.col === col &&
         cached.latencyTimeout === latencyTimeout &&
+        cached.pinnedNames === pinnedNames &&
         cached.delays === groupDelays.get(group.name)
       ) {
         return cached.items
@@ -304,6 +318,10 @@ export const useRenderList = (
             matchWholeWord: headState.filterMatchWholeWord,
             useRegularExpression: headState.filterUseRegularExpression,
           },
+          {
+            hideUnavailable: headState.hideUnavailable,
+            pinnedNames,
+          },
         )
         // Repeated names still need new member props while item listeners share a key.
         if (
@@ -311,6 +329,7 @@ export const useRenderList = (
           cached?.group === group &&
           cached.headState === headState &&
           cached.col === col &&
+          cached.pinnedNames === pinnedNames &&
           cached.projected?.length === projected.length &&
           projected.every(
             (member, index) => member === cached.projected?.[index],
@@ -319,6 +338,7 @@ export const useRenderList = (
           cache.set(group.name, {
             ...cached,
             latencyTimeout,
+            pinnedNames,
             delays: groupDelays.get(group.name),
           })
           return cached.items
@@ -372,6 +392,7 @@ export const useRenderList = (
         headState,
         col,
         latencyTimeout: latencyTimeout!,
+        pinnedNames,
         delays: groupDelays.get(group.name),
         occurrences: resolved,
         projected,
@@ -405,6 +426,7 @@ export const useRenderList = (
   }, [
     chainOccurrences,
     col,
+    getPinnedSet,
     groupDelays,
     headStates,
     isChainMode,
@@ -421,5 +443,7 @@ export const useRenderList = (
     onProxies: refreshProxy,
     onHeadState: setHeadState,
     currentColumns: col,
+    getPinnedSet,
+    onTogglePin: togglePin,
   }
 }

@@ -37,7 +37,11 @@
       "delayCheckUrl": "Gecikme kontrol URL'si",
       "showBasic": "Temel Vekil",
       "showDetail": "Vekil detayı",
-      "filter": "Filtre"
+      "filter": "Filtre",
+      "hideUnavailable": "Kullanılamayan düğümleri gizle",
+      "showUnavailable": "Kullanılamayan düğümleri göster",
+      "pinNode": "Düğümü üste sabitle",
+      "unpinNode": "Sabitlemeyi kaldır"
     },
     "placeholders": {
       "delayCheckUrl": "Gecikme kontrol URL'si"

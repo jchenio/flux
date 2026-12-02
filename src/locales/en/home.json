@@ -20,7 +20,8 @@
         "tests": "Website Tests Card",
         "ip": "IP Information Card",
         "fluxInfo": "Flux Info Cards",
-        "systemInfo": "System Info Cards"
+        "systemInfo": "System Info Cards",
+        "hero": "Quick Control Bar"
       },
       "title": "Home Settings"
     },
@@ -154,6 +155,13 @@
         "global": "Forward all network requests through the selected proxy.",
         "direct": "Bypass the proxy and connect to the internet directly."
       }
+    },
+    "hero": {
+      "connected": "Protected",
+      "standby": "Standby",
+      "noProfile": "No active profile",
+      "subtitle": "Quickly switch proxy mode and network toggles",
+      "selectNode": "Nodes"
     }
   }
 }

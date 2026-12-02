@@ -5,7 +5,10 @@
       "github": "GitHub 專案位址"
     },
     "actionsGroupLabel": "設定相關連結",
-    "title": "設定"
+    "title": "設定",
+    "tabs": {
+      "all": "全部"
+    }
   },
   "sections": {
     "system": {

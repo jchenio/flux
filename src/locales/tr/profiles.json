@@ -37,7 +37,8 @@
         "readFailed": "Profil okunamadı",
         "reorderFailed": "Profiller yeniden sıralanamadı",
         "switchFailed": "Profil değiştirilemedi",
-        "updateFailed": "Profil güncellenemedi"
+        "updateFailed": "Profil güncellenemedi",
+        "clipboardEmpty": "Pano boş"
       },
       "notifications": {
         "importRetry": "İçe aktarma başarısız oldu, Flux vekil ile yeniden deneniyor...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Profil verileri kullanılamıyor; zorla yenilemek için tıklayın"
       }
     },
-    "title": "Profiller"
+    "title": "Profiller",
+    "empty": {
+      "title": "Flux ile başlayın",
+      "description": "Bir abonelik URL’si içe aktarın, panodan yapıştırın, yerel bir YAML dosyası bırakın veya yeni bir profil oluşturun.",
+      "pasteClipboard": "Panodan Yapıştır",
+      "createLocal": "Yerel Profil Oluştur",
+      "dropYaml": "İpucu: Bu pencereye .yaml veya .yml dosyası da sürükleyip bırakabilirsiniz."
+    }
   },
   "components": {
     "card": {

@@ -5,7 +5,10 @@
       "github": "GitHub 项目地址"
     },
     "actionsGroupLabel": "设置相关链接",
-    "title": "设置"
+    "title": "设置",
+    "tabs": {
+      "all": "全部"
+    }
   },
   "sections": {
     "system": {

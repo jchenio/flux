@@ -6,6 +6,7 @@ import {
 import {
   alpha,
   Box,
+  Button,
   ListItemText,
   ListItemButton,
   Typography,
@@ -16,8 +17,8 @@ import {
 import { memo, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useIconCache } from '@/hooks/use-icon-cache'
 import { useFlux } from '@/hooks/use-flux'
+import { useIconCache } from '@/hooks/use-icon-cache'
 import { useThemeMode } from '@/services/states'
 import type { ResolvedProxyMember } from '@/types/proxy-view'
 
@@ -27,12 +28,14 @@ import { ProxyHead } from './proxy-head'
 import { ProxyItem } from './proxy-item'
 import { ProxyItemMini } from './proxy-item-mini'
 import type { HeadState } from './use-head-state'
+import { isMemberPinned } from './use-pinned-proxies'
 import type { IRenderItem } from './use-render-list'
 
 interface RenderProps {
   item: IRenderItem
   stickyed?: boolean
   isChainMode?: boolean
+  pinnedNames?: ReadonlySet<string>
   onLocation: (groupName: string) => void
   onCheckAll: (groupName: string) => void
   onHeadState: (groupName: string, patch: Partial<HeadState>) => void
@@ -40,6 +43,7 @@ interface RenderProps {
     group: IRenderItem['group'],
     member: ResolvedProxyMember,
   ) => void
+  onTogglePin?: (groupName: string, member: ResolvedProxyMember) => void
   onGroupToggle?: (group: IRenderItem['group']) => void
 }
 
@@ -60,7 +64,10 @@ const ProxyGroupHeader = (props: RenderProps) => {
   const headerId = useId()
   const mode = useThemeMode()
   const isDark = mode === 'dark'
-  const itembackgroundcolor = isDark ? '#282A36' : '#ffffff'
+  const itembackgroundcolor = isDark ? '#131A2A' : '#ffffff'
+  const itemBorderColor = isDark
+    ? 'rgba(148, 163, 184, 0.14)'
+    : 'rgba(15, 23, 42, 0.08)'
   const iconCachePath = useIconCache({
     icon: group.icon,
     cacheKey: group.name.replaceAll(' ', ''),
@@ -188,7 +195,7 @@ const ProxyGroupHeader = (props: RenderProps) => {
   )
 
   return (
-    <div style={{ padding: '4px 8px' }}>
+    <div data-proxy-group-header={group.name} style={{ padding: '4px 8px' }}>
       <ListItemButton
         dense
         sx={{
@@ -199,6 +206,7 @@ const ProxyGroupHeader = (props: RenderProps) => {
         }}
         style={{
           background: itembackgroundcolor,
+          border: `1px solid ${itemBorderColor}`,
           height: '100%',
           borderRadius: '8px',
         }}
@@ -221,7 +229,15 @@ const ProxyGroupHeader = (props: RenderProps) => {
   )
 }
 
-const ProxyEmptyRow = () => {
+const ProxyEmptyRow = ({
+  groupName,
+  hideUnavailable,
+  onShowUnavailable,
+}: {
+  groupName: string
+  hideUnavailable?: boolean
+  onShowUnavailable: (groupName: string) => void
+}) => {
   const { t } = useTranslation()
   return (
     <Box
@@ -232,18 +248,37 @@ const ProxyEmptyRow = () => {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
+        gap: 0.75,
       }}
     >
       <InboxRounded sx={{ fontSize: '2.5em', color: 'inherit' }} />
       <Typography sx={{ color: 'inherit' }}>
         {t('proxies.page.empty.noProxies')}
       </Typography>
+      {hideUnavailable && (
+        <Button
+          size="small"
+          variant="outlined"
+          onClick={() => onShowUnavailable(groupName)}
+          sx={{ textTransform: 'none', borderRadius: 1.5 }}
+        >
+          {t('proxies.page.tooltips.showUnavailable')}
+        </Button>
+      )}
     </Box>
   )
 }
 
 export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
-  const { item, onLocation, onCheckAll, onHeadState, onChangeProxy } = props
+  const {
+    item,
+    pinnedNames,
+    onLocation,
+    onCheckAll,
+    onHeadState,
+    onChangeProxy,
+    onTogglePin,
+  } = props
   const { type, group, headState, member, memberCol } = item
   const showType = headState?.showType
   const memberColItemsMemo = useMemo(() => {
@@ -255,11 +290,22 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
         group={group}
         member={occurrence.member}
         selected={group.now === occurrence.member.ref.name}
+        pinned={isMemberPinned(pinnedNames, occurrence.member)}
         showType={showType}
         onClick={(nextMember) => onChangeProxy(group, nextMember)}
+        onTogglePin={onTogglePin}
       />
     ))
-  }, [type, memberCol, item.key, group, showType, onChangeProxy])
+  }, [
+    type,
+    memberCol,
+    item.key,
+    group,
+    pinnedNames,
+    showType,
+    onChangeProxy,
+    onTogglePin,
+  ])
 
   if (type === 0) return <ProxyGroupHeader {...props} />
 
@@ -283,15 +329,25 @@ export const ProxyRender = memo(function ProxyRender(props: RenderProps) {
         group={group}
         member={member!.member}
         selected={group.now === member?.member.ref.name}
+        pinned={member ? isMemberPinned(pinnedNames, member.member) : undefined}
         showType={headState?.showType}
         sx={{ py: 0, pl: 2 }}
         onClick={(nextMember) => onChangeProxy(group, nextMember)}
+        onTogglePin={onTogglePin}
       />
     )
   }
 
   if (type === 3) {
-    return <ProxyEmptyRow />
+    return (
+      <ProxyEmptyRow
+        groupName={group.name}
+        hideUnavailable={headState?.hideUnavailable}
+        onShowUnavailable={(name) =>
+          onHeadState(name, { hideUnavailable: false })
+        }
+      />
+    )
   }
 
   if (type === 4) {

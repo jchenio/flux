@@ -37,7 +37,11 @@
       "delayCheckUrl": "URL Periksa Keterlambatan",
       "showBasic": "Dasar Proksi",
       "showDetail": "Detail Proksi",
-      "filter": "Filter"
+      "filter": "Filter",
+      "hideUnavailable": "Sembunyikan node tidak tersedia",
+      "showUnavailable": "Tampilkan node tidak tersedia",
+      "pinNode": "Sematkan node di atas",
+      "unpinNode": "Lepas sematan node"
     },
     "placeholders": {
       "delayCheckUrl": "URL Periksa Keterlambatan"

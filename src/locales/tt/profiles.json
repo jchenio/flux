@@ -37,7 +37,8 @@
         "readFailed": "Профильне укып булмады",
         "reorderFailed": "Профильләр тәртибен үзгәртеп булмады",
         "switchFailed": "Профильне алыштырып булмады",
-        "updateFailed": "Профильне яңартып булмады"
+        "updateFailed": "Профильне яңартып булмады",
+        "clipboardEmpty": "Алмашу буферы буш"
       },
       "notifications": {
         "importRetry": "Import failed, retrying with Flux proxy...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Профиль мәгълүматы юк; көчләп яңарту өчен басыгыз"
       }
     },
-    "title": "Профильләр"
+    "title": "Профильләр",
+    "empty": {
+      "title": "Flux белән эшне башлау",
+      "description": "Язылу URL адресын импортлагыз, алмашу буферыннан куегыз, җирле YAML файлын өстерәгез яки яңа профиль ясагыз.",
+      "pasteClipboard": "Алмашу буферыннан кую",
+      "createLocal": "Җирле профиль ясау",
+      "dropYaml": "Киңәш: .yaml яки .yml файлын бу тәрәзәгә өстерәп төшерә аласыз."
+    }
   },
   "components": {
     "card": {

@@ -18,6 +18,11 @@
         "lock": "메뉴 순서 잠금",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "핵심",
+        "diagnostics": "진단",
+        "system": "시스템"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "시스템 프록시 변경 사항을 적용하는 중…",
       "tunTitle": "TUN 모드에는 시스템 서비스가 필요합니다",
       "tunMessage": "TUN 모드가 네트워크 트래픽을 처리하려면 Flux 시스템 서비스가 필요합니다. 설치가 끝나면 TUN 모드가 자동으로 켜집니다."
+    },
+    "commandPalette": {
+      "trigger": "빠른 이동",
+      "placeholder": "페이지, 모드 또는 작업 검색...",
+      "empty": "일치하는 명령이 없습니다",
+      "active": "활성",
+      "toggleTheme": "라이트 / 다크 테마 전환",
+      "groups": {
+        "actions": "빠른 작업",
+        "navigation": "탐색"
+      }
     }
   },
   "feedback": {

@@ -26,12 +26,18 @@ const OS = getSystem()
 
 export function SettingsSearch({
   children,
+  onBeforeLocate,
+  onClearSearch,
+  scrollRestoreResetKey,
 }: {
   children: (
     header: ReactNode,
     results: ReactNode,
     hidden: boolean,
   ) => ReactNode
+  onBeforeLocate?: () => void
+  onClearSearch?: () => void
+  scrollRestoreResetKey?: number
 }) {
   const { t } = useTranslation()
   const [registry] = useState(() => new Set<SearchDialog>())
@@ -41,8 +47,17 @@ export function SettingsSearch({
   const rootRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const originalScrollRef = useRef(0)
+  const shouldRestoreScrollRef = useRef(true)
+  const prevResetKeyRef = useRef(scrollRestoreResetKey)
   const resultScrollRef = useRef(0)
   const cancelLocateRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    if (prevResetKeyRef.current !== scrollRestoreResetKey) {
+      prevResetKeyRef.current = scrollRestoreResetKey
+      shouldRestoreScrollRef.current = false
+    }
+  }, [scrollRestoreResetKey])
   // The catalog scan touches every entry with translations; memoizing keeps
   // unrelated state (arrow-key selection) from re-running it.
   const results = useMemo(
@@ -68,20 +83,28 @@ export function SettingsSearch({
   }
   const changeQuery = (value: string) => {
     cancelLocateRef.current()
-    if (!searching && value.trim())
+    if (!searching && value.trim()) {
       originalScrollRef.current = scroller()?.scrollTop ?? 0
+      shouldRestoreScrollRef.current = true
+    }
+    const clearing = searching && !value.trim()
+    const restoreScroll = shouldRestoreScrollRef.current
+    if (clearing) onClearSearch?.()
     setQuery(value)
     setSelected(0)
     setShowPage(false)
     resultScrollRef.current = 0
-    requestAnimationFrame(() =>
-      scroller()?.scrollTo({
-        top: value.trim() ? 0 : originalScrollRef.current,
-      }),
-    )
+    requestAnimationFrame(() => {
+      if (value.trim()) {
+        scroller()?.scrollTo({ top: 0 })
+      } else if (restoreScroll) {
+        scroller()?.scrollTo({ top: originalScrollRef.current })
+      }
+    })
   }
   const locate = (entry: SettingEntry) => {
     cancelLocateRef.current()
+    if (!entry.dialog) onBeforeLocate?.()
     if (!showPage) resultScrollRef.current = scroller()?.scrollTop ?? 0
     if (entry.dialog) {
       const handles = [...registry].filter(
@@ -291,7 +314,7 @@ export function SettingsSearch({
       <GlobalStyles
         styles={{
           '[data-search-highlight]': {
-            outline: '2px solid #6b70e8',
+            outline: '2px solid var(--primary-main) !important',
             outlineOffset: -2,
           },
         }}

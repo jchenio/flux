@@ -37,7 +37,8 @@
         "readFailed": "Abonnement konnte nicht gelesen werden",
         "reorderFailed": "Abonnements konnten nicht neu angeordnet werden",
         "switchFailed": "Abonnement konnte nicht gewechselt werden",
-        "updateFailed": "Abonnement konnte nicht aktualisiert werden"
+        "updateFailed": "Abonnement konnte nicht aktualisiert werden",
+        "clipboardEmpty": "Die Zwischenablage ist leer"
       },
       "notifications": {
         "importRetry": "Import des Abonnements fehlgeschlagen. Versuche es mit dem Flux-Proxy erneut...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Abonnementdaten sind nicht verfügbar; zum erzwungenen Aktualisieren klicken"
       }
     },
-    "title": "Abonnement"
+    "title": "Abonnement",
+    "empty": {
+      "title": "Mit Flux starten",
+      "description": "Abonnement-URL importieren, aus der Zwischenablage einfügen, lokale YAML-Datei ablegen oder ein neues Profil erstellen.",
+      "pasteClipboard": "Aus Zwischenablage importieren",
+      "createLocal": "Lokales Profil erstellen",
+      "dropYaml": "Tipp: Sie können auch eine .yaml- oder .yml-Datei in dieses Fenster ziehen."
+    }
   },
   "components": {
     "card": {

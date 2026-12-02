@@ -1,5 +1,7 @@
 import {
   AccessTimeRounded,
+  FilterAltOffRounded,
+  FilterAltRounded,
   MyLocationRounded,
   NetworkCheckRounded,
   SearchOffRounded,
@@ -49,6 +51,7 @@ export const ProxyHead = ({
   const {
     showType,
     sortType,
+    hideUnavailable = false,
     filterText,
     textState,
     testUrl,
@@ -76,7 +79,10 @@ export const ProxyHead = ({
   }, [groupName, testUrl, defaultLatencyUrl, url])
 
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ...sx }}>
+    <Box
+      data-proxy-group-header={groupName}
+      sx={{ display: 'flex', alignItems: 'center', gap: 0.5, ...sx }}
+    >
       <IconButton
         size="small"
         color="inherit"
@@ -160,6 +166,27 @@ export const ProxyHead = ({
 
       <IconButton
         size="small"
+        color={hideUnavailable ? 'primary' : 'inherit'}
+        aria-pressed={hideUnavailable}
+        aria-label={
+          hideUnavailable
+            ? t('proxies.page.tooltips.showUnavailable')
+            : t('proxies.page.tooltips.hideUnavailable')
+        }
+        title={
+          hideUnavailable
+            ? t('proxies.page.tooltips.showUnavailable')
+            : t('proxies.page.tooltips.hideUnavailable')
+        }
+        onClick={() =>
+          onHeadState(groupName, { hideUnavailable: !hideUnavailable })
+        }
+      >
+        {hideUnavailable ? <FilterAltRounded /> : <FilterAltOffRounded />}
+      </IconButton>
+
+      <IconButton
+        size="small"
         color="inherit"
         title={t('proxies.page.tooltips.filter')}
         onClick={() =>
@@ -172,7 +199,10 @@ export const ProxyHead = ({
       </IconButton>
 
       {textState === 'filter' && (
-        <Box sx={{ ml: 0.5, flex: '1 1 auto' }}>
+        <Box
+          data-proxy-filter-group={groupName}
+          sx={{ ml: 0.5, flex: '1 1 auto' }}
+        >
           <BaseSearchBox
             autoFocus={autoFocus}
             value={filterText}

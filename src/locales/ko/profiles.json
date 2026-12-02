@@ -37,7 +37,8 @@
         "readFailed": "프로필을 읽지 못했습니다",
         "reorderFailed": "프로필 순서를 변경하지 못했습니다",
         "switchFailed": "프로필을 전환하지 못했습니다",
-        "updateFailed": "프로필을 업데이트하지 못했습니다"
+        "updateFailed": "프로필을 업데이트하지 못했습니다",
+        "clipboardEmpty": "클립보드가 비어 있습니다"
       },
       "notifications": {
         "importRetry": "가져오기에 실패했습니다. Flux 프록시로 다시 시도 중...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "프로필 데이터를 사용할 수 없습니다. 클릭하여 강제로 새로 고칩니다"
       }
     },
-    "title": "프로필"
+    "title": "프로필",
+    "empty": {
+      "title": "Flux 시작하기",
+      "description": "구독 URL을 가져오거나 클립보드에서 붙여넣고, 로컬 YAML 파일을 드롭하거나 새 프로필을 만드세요.",
+      "pasteClipboard": "클립보드에서 가져오기",
+      "createLocal": "로컬 프로필 만들기",
+      "dropYaml": "팁: .yaml 또는 .yml 파일을 이 창에 끌어다 놓을 수도 있습니다."
+    }
   },
   "components": {
     "card": {

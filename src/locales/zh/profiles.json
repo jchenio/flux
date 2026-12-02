@@ -37,7 +37,8 @@
         "readFailed": "读取订阅失败",
         "reorderFailed": "调整订阅顺序失败",
         "switchFailed": "切换订阅失败",
-        "updateFailed": "更新订阅失败"
+        "updateFailed": "更新订阅失败",
+        "clipboardEmpty": "剪贴板为空"
       },
       "notifications": {
         "importRetry": "订阅导入失败，尝试使用 Flux 代理导入",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "订阅数据异常，点击强制刷新"
       }
     },
-    "title": "订阅"
+    "title": "订阅",
+    "empty": {
+      "title": "开始使用 Flux",
+      "description": "导入订阅链接、从剪贴板一键粘贴、拖入本地 YAML 文件，或新建本地配置即可开始。",
+      "pasteClipboard": "从剪贴板导入",
+      "createLocal": "新建本地配置",
+      "dropYaml": "提示：也可以直接将 .yaml 或 .yml 配置文件拖入当前窗口。"
+    }
   },
   "components": {
     "card": {

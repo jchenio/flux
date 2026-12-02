@@ -37,7 +37,8 @@
         "readFailed": "Falha ao ler o perfil",
         "reorderFailed": "Falha ao reordenar os perfis",
         "switchFailed": "Falha ao trocar de perfil",
-        "updateFailed": "Falha ao atualizar o perfil"
+        "updateFailed": "Falha ao atualizar o perfil",
+        "clipboardEmpty": "A área de transferência está vazia"
       },
       "notifications": {
         "importRetry": "Falha na importação, tentando novamente com o proxy Flux...",
@@ -58,7 +59,14 @@
         "forceRefreshStaleData": "Os dados do perfil estão indisponíveis; clique para forçar a atualização"
       }
     },
-    "title": "Perfis"
+    "title": "Perfis",
+    "empty": {
+      "title": "Comece com o Flux",
+      "description": "Importe uma URL de assinatura, cole da área de transferência, solte um arquivo YAML local ou crie um novo perfil.",
+      "pasteClipboard": "Colar da área de transferência",
+      "createLocal": "Criar perfil local",
+      "dropYaml": "Dica: você também pode arrastar e soltar um arquivo .yaml ou .yml nesta janela."
+    }
   },
   "components": {
     "card": {

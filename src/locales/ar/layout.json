@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "الأساسية",
+        "diagnostics": "التشخيص",
+        "system": "النظام"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "جارٍ تطبيق تغيير وكيل النظام…",
       "tunTitle": "يحتاج وضع TUN إلى خدمة النظام",
       "tunMessage": "يحتاج وضع TUN إلى خدمة نظام Flux للتحكم في حركة الشبكة. بعد التثبيت سيتم تشغيل وضع TUN تلقائيًا."
+    },
+    "commandPalette": {
+      "trigger": "انتقال سريع",
+      "placeholder": "ابحث في الصفحات أو الأوضاع أو الإجراءات...",
+      "empty": "لا توجد أوامر مطابقة",
+      "active": "نشط",
+      "toggleTheme": "تبديل المظهر الفاتح / الداكن",
+      "groups": {
+        "actions": "إجراءات سريعة",
+        "navigation": "التنقل"
+      }
     }
   },
   "feedback": {

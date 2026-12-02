@@ -5,7 +5,10 @@
       "github": "Repositório do Github"
     },
     "actionsGroupLabel": "Links das configurações",
-    "title": "Configurações"
+    "title": "Configurações",
+    "tabs": {
+      "all": "Todos"
+    }
   },
   "sections": {
     "system": {

@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "اصلی",
+        "diagnostics": "عیب‌یابی",
+        "system": "سیستم"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "در حال اعمال تغییر پروکسی سیستم…",
       "tunTitle": "حالت TUN به سرویس سیستم نیاز دارد",
       "tunMessage": "حالت TUN برای در دست گرفتن ترافیک شبکه به سرویس سیستم Flux نیاز دارد. پس از نصب، حالت TUN برای شما روشن می‌شود."
+    },
+    "commandPalette": {
+      "trigger": "دسترسی سریع",
+      "placeholder": "جستجوی صفحات، حالت‌ها یا عملکردها...",
+      "empty": "فرمانی یافت نشد",
+      "active": "فعال",
+      "toggleTheme": "تغییر پوسته روشن / تیره",
+      "groups": {
+        "actions": "عملکردهای سریع",
+        "navigation": "ناوبری"
+      }
     }
   },
   "feedback": {

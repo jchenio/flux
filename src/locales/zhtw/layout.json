@@ -18,6 +18,11 @@
         "lock": "鎖定選單排序",
         "collapseNavBar": "收起導覽列",
         "expandNavBar": "展開導覽列"
+      },
+      "groups": {
+        "core": "核心",
+        "diagnostics": "診斷",
+        "system": "系統"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "正在重新套用系統代理……",
       "tunTitle": "TUN 模式需要系統服務",
       "tunMessage": "TUN 模式需要 Flux 系統服務才能接管網路流量。安裝完成後會自動為你開啟 TUN 模式。"
+    },
+    "commandPalette": {
+      "trigger": "快速指令",
+      "placeholder": "搜尋頁面、模式或快捷操作...",
+      "empty": "沒有符合的指令",
+      "active": "目前",
+      "toggleTheme": "切換淺色 / 深色主題",
+      "groups": {
+        "actions": "快捷操作",
+        "navigation": "頁面導覽"
+      }
     }
   },
   "feedback": {

@@ -5,7 +5,10 @@
       "github": "GitHub Deposu"
     },
     "actionsGroupLabel": "Ayar bağlantıları",
-    "title": "Ayarlar"
+    "title": "Ayarlar",
+    "tabs": {
+      "all": "Tümü"
+    }
   },
   "sections": {
     "system": {

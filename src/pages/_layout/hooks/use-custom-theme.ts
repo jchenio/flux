@@ -208,11 +208,16 @@ export const useCustomTheme = () => {
 
     const rootEle = document.documentElement
     if (rootEle) {
-      const backgroundColor = mode === 'light' ? '#ECECEC' : dt.background_color
-      const selectColor = mode === 'light' ? '#f5f5f5' : '#3E3E3E'
-      const scrollColor = mode === 'light' ? '#90939980' : '#555555'
+      const backgroundColor = mode === 'light' ? '#EEF2F8' : dt.background_color
+      const selectColor = mode === 'light' ? '#F8FAFC' : '#1E293B'
+      const scrollColor =
+        mode === 'light'
+          ? 'rgba(100, 116, 139, 0.35)'
+          : 'rgba(148, 163, 184, 0.28)'
       const dividerColor =
-        mode === 'light' ? 'rgba(0, 0, 0, 0.06)' : 'rgba(255, 255, 255, 0.06)'
+        mode === 'light'
+          ? 'rgba(15, 23, 42, 0.08)'
+          : 'rgba(148, 163, 184, 0.14)'
       rootEle.style.setProperty('--divider-color', dividerColor)
       rootEle.style.setProperty('--background-color', backgroundColor)
       rootEle.style.setProperty('--selection-color', selectColor)
@@ -224,16 +229,15 @@ export const useCustomTheme = () => {
       )
       rootEle.style.setProperty(
         '--window-border-color',
-        mode === 'light' ? '#cccccc' : '#1E1E1E',
+        mode === 'light'
+          ? 'rgba(15, 23, 42, 0.12)'
+          : 'rgba(148, 163, 184, 0.16)',
       )
       rootEle.style.setProperty(
         '--scrollbar-bg',
-        mode === 'light' ? '#f1f1f1' : '#2E303D',
+        mode === 'light' ? '#EEF2F8' : '#0B101B',
       )
-      rootEle.style.setProperty(
-        '--scrollbar-thumb',
-        mode === 'light' ? '#c1c1c1' : '#555555',
-      )
+      rootEle.style.setProperty('--scrollbar-thumb', scrollColor)
       rootEle.style.setProperty(
         '--user-background-image',
         hasUserBackground ? `url('${userBackgroundImage}')` : 'none',
@@ -304,12 +308,18 @@ export const useCustomTheme = () => {
 
         /* 确保模态框和对话框也使用暗色主题 */
         .MuiDialog-paper {
-          background-color: ${mode === 'light' ? '#ffffff' : '#2E303D'} !important;
+          background-color: ${mode === 'light' ? '#ffffff' : '#131A2A'} !important;
         }
 
-        /* 移除可能的白色点或线条 */
-        * {
+        /* 移除鼠标点击焦点框，但保留键盘 :focus-visible 与设置搜索定位高亮 */
+        *:not(:focus-visible):not([data-search-highlight]) {
           outline: none !important;
+        }
+        :focus-visible {
+          outline: 2px solid var(--primary-main);
+          outline-offset: 2px;
+        }
+        * {
           box-shadow: none !important;
         }
       `

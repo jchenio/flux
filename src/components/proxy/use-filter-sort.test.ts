@@ -4,6 +4,7 @@ import delayManager from '@/services/delay'
 import { compareByDelay } from '@/utils/delay'
 
 import { filterSort } from './use-filter-sort'
+import { proxyPinKey } from './use-pinned-proxies'
 import type { ResolvedMemberOccurrence } from './use-render-list'
 
 const node = (memberIndex: number, delay: number, name = `${memberIndex}`) =>
@@ -88,4 +89,120 @@ test('reads each occurrence once and observes cache updates and expiry on the ne
   expect(filterSort(list, 'expiry', '', 0)).toBe(list)
   filterSort(list, 'expiry', '', 2)
   expect(get).not.toHaveBeenCalled()
+})
+
+test('hides timed-out and errored nodes while keeping measured and untested ones', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000)
+  const list = [
+    node(0, 45, 'ok'),
+    node(1, 0, 'timeout-zero'),
+    node(2, 10000, 'timeout-max'),
+    node(3, 1e6, 'error'),
+    node(4, -1, 'untested'),
+    node(5, -2, 'testing'),
+  ]
+  const result = filterSort(list, 'hide-test', '', 0, 5000, undefined, {
+    hideUnavailable: true,
+  })
+  expect(result.map((item) => item.member.ref.name)).toEqual([
+    'ok',
+    'untested',
+    'testing',
+  ])
+})
+
+test('pins favorite nodes to the top while preserving relative sort order', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000)
+  const list = [
+    node(0, 80, 'US-1'),
+    node(1, 30, 'JP-1'),
+    node(2, 120, 'SG-1'),
+    node(3, 20, 'HK-1'),
+  ]
+  const pinned = new Set([
+    proxyPinKey(list[2].member),
+    proxyPinKey(list[0].member),
+  ])
+  const result = filterSort(list, 'pin-test', '', 1, 5000, undefined, {
+    pinnedNames: pinned,
+  })
+  expect(result.map((item) => item.member.ref.name)).toEqual([
+    'US-1',
+    'SG-1',
+    'HK-1',
+    'JP-1',
+  ])
+})
+
+test('disambiguates same-name nodes and colon-containing provider names when pinning', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000)
+  const first = node(0, 50, 'Shared')
+  const second = node(1, 30, 'Shared')
+  const other = node(2, 10, 'Other')
+  const pinned = new Set([proxyPinKey(first.member)])
+  const result = filterSort(
+    [other, second, first],
+    'provider-pin',
+    '',
+    1,
+    5000,
+    undefined,
+    { pinnedNames: pinned },
+  )
+  expect(result.map((item) => item.memberIndex)).toEqual([0, 2, 1])
+
+  const colonA = {
+    kind: 'node' as const,
+    ref: { kind: 'node' as const, name: 'c', recordId: 'a' },
+    node: {
+      recordId: 'a',
+      name: 'c',
+      type: 'ss',
+      udp: false,
+      xudp: false,
+      tfo: false,
+      mptcp: false,
+      smux: false,
+      history: [],
+      source: {
+        kind: 'provider' as const,
+        providerName: 'a:b',
+        proxyName: 'c',
+      },
+    },
+  }
+  const colonB = {
+    kind: 'node' as const,
+    ref: { kind: 'node' as const, name: 'b:c', recordId: 'b' },
+    node: {
+      recordId: 'b',
+      name: 'b:c',
+      type: 'ss',
+      udp: false,
+      xudp: false,
+      tfo: false,
+      mptcp: false,
+      smux: false,
+      history: [],
+      source: {
+        kind: 'provider' as const,
+        providerName: 'a',
+        proxyName: 'b:c',
+      },
+    },
+  }
+  expect(proxyPinKey(colonA)).not.toBe(proxyPinKey(colonB))
+})
+
+test('clears delay cache and drops stale entries when switching profile scope', () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000)
+  delayManager.setProfileScope('profile-a')
+  delayManager.setDelay('Shared', 'G', 0)
+  const healthyInB = node(0, 25, 'Shared')
+  delayManager.setProfileScope('profile-b')
+  const filtered = filterSort([healthyInB], 'G', '', 0, 5000, undefined, {
+    hideUnavailable: true,
+  })
+  expect(filtered).toEqual([healthyInB])
+  delayManager.setProfileScope(null)
 })

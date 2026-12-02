@@ -5,7 +5,10 @@
       "github": "GitHub репозиториясе"
     },
     "actionsGroupLabel": "Көйләү сылтамалары",
-    "title": "Көйләүләр"
+    "title": "Көйләүләр",
+    "tabs": {
+      "all": "Барысы"
+    }
   },
   "sections": {
     "system": {

@@ -9,6 +9,7 @@ export interface HeadState {
   open?: boolean
   showType: boolean
   sortType: ProxySortType
+  hideUnavailable?: boolean
   filterText: string
   filterMatchCase?: boolean
   filterMatchWholeWord?: boolean
@@ -28,6 +29,7 @@ export const DEFAULT_STATE: HeadState = {
   open: false,
   showType: true,
   sortType: 0,
+  hideUnavailable: false,
   filterText: '',
   filterMatchCase: false,
   filterMatchWholeWord: false,

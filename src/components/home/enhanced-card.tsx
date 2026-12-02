@@ -46,7 +46,11 @@ export const EnhancedCard = forwardRef<HTMLElement, EnhancedCardProps>(
           display: 'flex',
           flexDirection: 'column',
           borderRadius: 2,
-          backgroundColor: isDark ? '#282a36' : '#ffffff',
+          backgroundColor: isDark ? '#131A2A' : '#ffffff',
+          border: '1px solid',
+          borderColor: isDark
+            ? 'rgba(148, 163, 184, 0.14)'
+            : 'rgba(15, 23, 42, 0.07)',
         }}
         ref={ref}
       >

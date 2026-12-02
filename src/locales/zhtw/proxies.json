@@ -37,7 +37,11 @@
       "delayCheckUrl": "延遲測試網址",
       "showBasic": "隱藏節點細節",
       "showDetail": "展示節點細節",
-      "filter": "篩選節點"
+      "filter": "篩選節點",
+      "hideUnavailable": "隱藏不可用節點",
+      "showUnavailable": "顯示不可用節點",
+      "pinNode": "置頂收藏節點",
+      "unpinNode": "取消置頂"
     },
     "placeholders": {
       "delayCheckUrl": "延遲測試網址"

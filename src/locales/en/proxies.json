@@ -37,7 +37,11 @@
       "delayCheckUrl": "Delay check URL",
       "showBasic": "Proxy basic",
       "showDetail": "Proxy detail",
-      "filter": "Filter"
+      "filter": "Filter",
+      "hideUnavailable": "Hide unavailable nodes",
+      "showUnavailable": "Show unavailable nodes",
+      "pinNode": "Pin node to top",
+      "unpinNode": "Unpin node"
     },
     "placeholders": {
       "delayCheckUrl": "Delay check URL"

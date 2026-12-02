@@ -10,9 +10,9 @@ import { useEffect, useRef } from 'react'
 import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 
+import { useFlux } from '@/hooks/use-flux'
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useTrafficData } from '@/hooks/use-traffic-data'
-import { useFlux } from '@/hooks/use-flux'
 import { useVisibility } from '@/hooks/use-visibility'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -62,7 +62,12 @@ const iconStyle: Pick<SvgIconProps, 'sx'> = {
 }
 const valStyle: Pick<TypographyProps, 'component' | 'sx'> = {
   component: 'span',
-  sx: { flex: '1 1 56px', userSelect: 'none', textAlign: 'center' },
+  sx: {
+    flex: '1 1 56px',
+    userSelect: 'none',
+    textAlign: 'center',
+    fontVariantNumeric: 'tabular-nums',
+  },
 }
 const unitStyle: Pick<TypographyProps, 'component' | 'color' | 'sx'> = {
   component: 'span',

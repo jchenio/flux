@@ -1,5 +1,16 @@
-import { CheckCircleOutlineRounded } from '@mui/icons-material'
-import { alpha, Box, ListItemButton, styled, Typography } from '@mui/material'
+import {
+  CheckCircleOutlineRounded,
+  StarBorderRounded,
+  StarRounded,
+} from '@mui/icons-material'
+import {
+  alpha,
+  Box,
+  IconButton,
+  ListItemButton,
+  styled,
+  Typography,
+} from '@mui/material'
 import { useTranslation } from 'react-i18next'
 
 import { BaseLoading } from '@/components/base'
@@ -15,13 +26,23 @@ interface Props {
   group: ProxyGroupView
   member: ResolvedProxyMember
   selected: boolean
+  pinned?: boolean
   showType?: boolean
   onClick?: (member: ResolvedProxyMember) => void
+  onTogglePin?: (groupName: string, member: ResolvedProxyMember) => void
 }
 
 // 多列布局
 export const ProxyItemMini = (props: Props) => {
-  const { group, member, selected, showType = true, onClick } = props
+  const {
+    group,
+    member,
+    selected,
+    pinned = false,
+    showType = true,
+    onClick,
+    onTogglePin,
+  } = props
   const details = memberDetails(member)
   const unresolved = member.kind === 'unresolved'
   const name = member.ref.name
@@ -52,29 +73,40 @@ export const ProxyItemMini = (props: Props) => {
           alignItems: 'center',
         },
         ({ palette: { mode, primary } }) => {
-          const bgcolor = mode === 'light' ? '#ffffff' : '#24252f'
+          const bgcolor = mode === 'light' ? '#ffffff' : '#131A2A'
+          const borderColor =
+            mode === 'light'
+              ? 'rgba(15, 23, 42, 0.08)'
+              : 'rgba(148, 163, 184, 0.14)'
           const showDelay = delayValue > 0
           const selectColor = mode === 'light' ? primary.main : primary.light
 
           return {
+            border: `1px solid ${borderColor}`,
             '&:hover .the-check': { display: !showDelay ? 'block' : 'none' },
             '&:hover .the-delay': { display: showDelay ? 'block' : 'none' },
             '&:hover .the-icon': { display: 'none' },
+            '&:hover .the-pin-btn, &:focus-within .the-pin-btn': {
+              opacity: 1,
+              width: 'auto',
+              p: 0.25,
+            },
             '& .the-pin, & .the-unpin': {
               position: 'absolute',
               fontSize: '12px',
-              top: '-5px',
-              right: '-5px',
+              top: '-6px',
+              right: '2px',
             },
             '& .the-unpin': { filter: 'grayscale(1)' },
             '&.Mui-selected': {
               width: `calc(100% + 3px)`,
               marginLeft: `-3px`,
+              borderColor: alpha(primary.main, mode === 'light' ? 0.35 : 0.45),
               borderLeft: `3px solid ${selectColor}`,
               bgcolor:
                 mode === 'light'
-                  ? alpha(primary.main, 0.15)
-                  : alpha(primary.main, 0.35),
+                  ? alpha(primary.main, 0.12)
+                  : alpha(primary.main, 0.22),
             },
             backgroundColor: bgcolor,
           }
@@ -155,58 +187,113 @@ export const ProxyItemMini = (props: Props) => {
         )}
       </Box>
       <Box
-        sx={{ ml: 0.5, color: 'primary.main', display: isPreset ? 'none' : '' }}
+        sx={{
+          ml: 0.5,
+          display: 'flex',
+          alignItems: 'center',
+          flexShrink: 0,
+        }}
       >
-        {!unresolved && delayValue === -2 && (
-          <Widget>
-            <BaseLoading />
-          </Widget>
-        )}
-        {!unresolved && delayValue !== -2 && (
-          <Widget
-            className="the-check"
+        {!unresolved && !isPreset && onTogglePin && (
+          <IconButton
+            size="small"
+            className="the-pin-btn"
+            aria-pressed={pinned}
+            aria-label={
+              pinned
+                ? t('proxies.page.tooltips.unpinNode')
+                : t('proxies.page.tooltips.pinNode')
+            }
+            title={
+              pinned
+                ? t('proxies.page.tooltips.unpinNode')
+                : t('proxies.page.tooltips.pinNode')
+            }
             onClick={(e) => {
               e.preventDefault()
               e.stopPropagation()
-              void onDelay()
+              onTogglePin(group.name, member)
             }}
-            sx={({ palette }) => ({
-              display: 'none', // hover 时显示
-              ':hover': { bgcolor: alpha(palette.primary.main, 0.15) },
-            })}
-          >
-            {t('shared.actions.check')}
-          </Widget>
-        )}
-
-        {!unresolved && delayValue >= 0 && (
-          // 显示延迟
-          <Widget
-            className="the-delay"
-            onClick={(e) => {
-              e.preventDefault()
-              e.stopPropagation()
-              void onDelay()
+            sx={{
+              p: pinned ? 0.25 : 0,
+              width: pinned ? 'auto' : 0,
+              minWidth: 0,
+              overflow: 'hidden',
+              opacity: pinned ? 1 : 0,
+              color: pinned ? 'warning.main' : 'text.disabled',
+              transition: 'opacity 0.15s ease',
+              '&:focus-visible': {
+                opacity: 1,
+                width: 'auto',
+                p: 0.25,
+              },
+              '@media (hover: none)': {
+                opacity: 1,
+                width: 'auto',
+                p: 0.25,
+              },
+              '&:hover': { color: 'warning.main' },
             }}
-            sx={({ palette }) => ({
-              color: delayManager.formatDelayColor(delayValue, timeout),
-              ':hover': { bgcolor: alpha(palette.primary.main, 0.15) },
-            })}
           >
-            {delayManager.formatDelay(delayValue, timeout)}
-          </Widget>
+            {pinned ? (
+              <StarRounded sx={{ fontSize: 15 }} />
+            ) : (
+              <StarBorderRounded sx={{ fontSize: 15 }} />
+            )}
+          </IconButton>
         )}
-        {!unresolved &&
-          type !== 'Direct' &&
-          delayValue !== -2 &&
-          delayValue < 0 &&
-          selected && (
-            // 展示已选择的 icon
-            <CheckCircleOutlineRounded
-              className="the-icon"
-              sx={{ fontSize: 16, mr: 0.5, display: 'block' }}
-            />
+        <Box sx={{ color: 'primary.main', display: isPreset ? 'none' : '' }}>
+          {!unresolved && delayValue === -2 && (
+            <Widget>
+              <BaseLoading />
+            </Widget>
           )}
+          {!unresolved && delayValue !== -2 && (
+            <Widget
+              className="the-check"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                void onDelay()
+              }}
+              sx={({ palette }) => ({
+                display: 'none', // hover 时显示
+                ':hover': { bgcolor: alpha(palette.primary.main, 0.15) },
+              })}
+            >
+              {t('shared.actions.check')}
+            </Widget>
+          )}
+
+          {!unresolved && delayValue >= 0 && (
+            // 显示延迟
+            <Widget
+              className="the-delay"
+              onClick={(e) => {
+                e.preventDefault()
+                e.stopPropagation()
+                void onDelay()
+              }}
+              sx={({ palette }) => ({
+                color: delayManager.formatDelayColor(delayValue, timeout),
+                ':hover': { bgcolor: alpha(palette.primary.main, 0.15) },
+              })}
+            >
+              {delayManager.formatDelay(delayValue, timeout)}
+            </Widget>
+          )}
+          {!unresolved &&
+            type !== 'Direct' &&
+            delayValue !== -2 &&
+            delayValue < 0 &&
+            selected && (
+              // 展示已选择的 icon
+              <CheckCircleOutlineRounded
+                className="the-icon"
+                sx={{ fontSize: 16, mr: 0.5, display: 'block' }}
+              />
+            )}
+        </Box>
       </Box>
       {!unresolved && group.fixed && group.fixed === name && (
         // 展示 fixed 状态
@@ -230,6 +317,7 @@ const Widget = styled(Box)(({ theme: { typography } }) => ({
   fontSize: 14,
   fontFamily: typography.fontFamily,
   borderRadius: '4px',
+  fontVariantNumeric: 'tabular-nums',
 }))
 
 const TypeBox = styled(Box, {

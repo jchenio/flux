@@ -18,6 +18,11 @@
         "lock": "Menü sırasını kilitle",
         "collapseNavBar": "Gezinme çubuğunu daralt",
         "expandNavBar": "Gezinme çubuğunu genişlet"
+      },
+      "groups": {
+        "core": "Temel",
+        "diagnostics": "Tanılama",
+        "system": "Sistem"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Sistem proxy değişikliğiniz uygulanıyor…",
       "tunTitle": "TUN modu sistem hizmetine ihtiyaç duyar",
       "tunMessage": "TUN modunun ağ trafiğini üstlenebilmesi için Flux sistem hizmeti gerekir. Kurulum tamamlandığında TUN modu sizin için açılacaktır."
+    },
+    "commandPalette": {
+      "trigger": "Hızlı Geçiş",
+      "placeholder": "Sayfa, mod veya işlem ara...",
+      "empty": "Eşleşen komut bulunamadı",
+      "active": "Aktif",
+      "toggleTheme": "Açık / Koyu Temayı Değiştir",
+      "groups": {
+        "actions": "Hızlı İşlemler",
+        "navigation": "Gezinme"
+      }
     }
   },
   "feedback": {

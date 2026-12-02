@@ -18,6 +18,11 @@
         "lock": "Lock menu order",
         "collapseNavBar": "Collapse navigation bar",
         "expandNavBar": "Expand navigation bar"
+      },
+      "groups": {
+        "core": "Төп",
+        "diagnostics": "Диагностика",
+        "system": "Система"
       }
     },
     "serviceMigration": {
@@ -50,6 +55,17 @@
       "applying": "Система прокси үзгәреше кулланыла…",
       "tunTitle": "TUN режимына система хезмәте кирәк",
       "tunMessage": "TUN режимына челтәр трафигын үз өстенә алу өчен Flux система хезмәте кирәк. Урнаштырылгач, TUN режимы сезнең өчен кабызылачак."
+    },
+    "commandPalette": {
+      "trigger": "Тиз күчү",
+      "placeholder": "Битләр, режимнар яки гамәлләр эзләү...",
+      "empty": "Туры килгән командалар юк",
+      "active": "Актив",
+      "toggleTheme": "Якты / Караңгы теманы алыштыру",
+      "groups": {
+        "actions": "Тиз гамәлләр",
+        "navigation": "Навигация"
+      }
     }
   },
   "feedback": {

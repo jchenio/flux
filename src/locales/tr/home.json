@@ -20,7 +20,8 @@
         "tests": "Web Sitesi Testleri Kartı",
         "ip": "IP Bilgi Kartı",
         "fluxInfo": "Flux Bilgi Kartları",
-        "systemInfo": "Sistem Bilgi Kartları"
+        "systemInfo": "Sistem Bilgi Kartları",
+        "hero": "Hızlı Kontrol Çubuğu"
       },
       "title": "Ana Sayfa Ayarları"
     },
@@ -154,6 +155,13 @@
         "global": "Tüm ağ isteklerini seçili vekil üzerinden iletir.",
         "direct": "Vekili atlar ve internete doğrudan bağlanır."
       }
+    },
+    "hero": {
+      "connected": "Korunuyor",
+      "standby": "Beklemede",
+      "noProfile": "Aktif profil yok",
+      "subtitle": "Proxy modunu ve ağ anahtarlarını hızlıca değiştirin",
+      "selectNode": "Düğümler"
     }
   }
 }
