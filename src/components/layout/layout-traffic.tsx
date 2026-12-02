@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useMemoryData } from '@/hooks/use-memory-data'
 import { useTrafficData } from '@/hooks/use-traffic-data'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useVisibility } from '@/hooks/use-visibility'
 import parseTraffic from '@/utils/parse-traffic'
 
@@ -77,10 +77,10 @@ const unitStyle: Pick<TypographyProps, 'component' | 'color' | 'sx'> = {
 
 export const LayoutTraffic = () => {
   const { t } = useTranslation()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
 
-  const trafficGraph = verge?.traffic_graph ?? true
-  const displayMemory = verge?.enable_memory_usage ?? true
+  const trafficGraph = flux?.traffic_graph ?? true
+  const displayMemory = flux?.enable_memory_usage ?? true
 
   const trafficRef = useRef<TrafficRef>(null)
   const pageVisible = useVisibility()

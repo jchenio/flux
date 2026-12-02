@@ -1,6 +1,6 @@
-import { MihomoWebSocket } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
 
-import { useMihomoWsSubscription } from './use-mihomo-ws-subscription'
+import { useFluxCoreWsSubscription } from './use-flux_core-ws-subscription'
 
 export interface IMemoryUsageItem {
   inuse: number
@@ -32,10 +32,10 @@ const shouldSkipDuplicateMemory = (memory: IMemoryUsageItem) => {
 export const useMemoryData = (options?: { enabled?: boolean }) => {
   const enabled = options?.enabled ?? true
 
-  const { response, refresh } = useMihomoWsSubscription<IMemoryUsageItem>({
-    subscriptionKey: enabled ? 'getClashMemory' : null,
+  const { response, refresh } = useFluxCoreWsSubscription<IMemoryUsageItem>({
+    subscriptionKey: enabled ? 'getFluxMemory' : null,
     fallbackData: FALLBACK_MEMORY_USAGE,
-    connect: () => MihomoWebSocket.connect_memory(),
+    connect: () => FluxCoreWebSocket.connect_memory(),
     throttleMs: 500,
     setupHandlers: ({ next, scheduleReconnect }) => ({
       handleMessage: (data) => {
@@ -55,5 +55,5 @@ export const useMemoryData = (options?: { enabled?: boolean }) => {
     }),
   })
 
-  return { response, refreshGetClashMemory: refresh }
+  return { response, refreshGetFluxMemory: refresh }
 }

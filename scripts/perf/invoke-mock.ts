@@ -78,7 +78,7 @@ const buildProxyView = () => {
 
 const handlers: Record<string, () => unknown> = {
   get_proxy_view: buildProxyView,
-  get_verge_config: () => ({
+  get_flux_config: () => ({
     language: 'en',
     theme_mode: 'light',
     proxy_layout_column: 2,
@@ -102,7 +102,7 @@ const handlers: Record<string, () => unknown> = {
       },
     ],
   }),
-  get_clash_info: () => ({
+  get_flux_info: () => ({
     mixed_port: 7897,
     socks_port: 0,
     port: 0,
@@ -125,9 +125,9 @@ const handlers: Record<string, () => unknown> = {
   }),
   get_sidecar_failure: () => null,
   get_pending_failures: () => [],
-  'plugin:mihomo|get_configs': () => ({ mode: 'rule', 'mixed-port': 7897 }),
-  'plugin:mihomo|get_rule_providers': () => ({ providers: {} }),
-  'plugin:mihomo|get_rules': () => ({ rules: [] }),
+  'plugin:flux_core|get_configs': () => ({ mode: 'rule', 'mixed-port': 7897 }),
+  'plugin:flux_core|get_rule_providers': () => ({ providers: {} }),
+  'plugin:flux_core|get_rules': () => ({ rules: [] }),
 }
 
 /** Returns the mocked response, or undefined to pass through to the backend. */

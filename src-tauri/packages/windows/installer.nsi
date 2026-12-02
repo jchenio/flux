@@ -484,19 +484,19 @@ FunctionEnd
   LangString serviceReinstallFailed ${LANG_RUSSIAN} "Не удалось переустановить службу ${PRODUCTNAME} (код $0). Откройте ${PRODUCTNAME} и переустановите службу, чтобы восстановить режим службы."
 !endif
 
-!macro RecordVergeService
+!macro RecordFluxService
   StrCpy $ServiceExisted 0
   StrCpy $ServiceStartType ""
   StrCpy $ServiceWasRunning 1
-  SimpleSC::ExistsService "clash_verge_service"
+  SimpleSC::ExistsService "flux_service"
   Pop $0
   ${If} $0 == 0
     StrCpy $ServiceExisted 1
-    SimpleSC::GetServiceStartType "clash_verge_service"
+    SimpleSC::GetServiceStartType "flux_service"
     Pop $0
     Pop $1
     ${IfThen} $0 == 0 ${|} StrCpy $ServiceStartType $1 ${|}
-    SimpleSC::ServiceIsRunning "clash_verge_service"
+    SimpleSC::ServiceIsRunning "flux_service"
     Pop $0
     Pop $1
     ${IfThen} $0 == 0 ${|} StrCpy $ServiceWasRunning $1 ${|}
@@ -520,7 +520,7 @@ Function .onInit
   ${EndIf}
 
   ; Recorded before the reinstall page can run the previous uninstaller, which removes the Service.
-  !insertmacro RecordVergeService
+  !insertmacro RecordFluxService
 
   !if "${DISPLAYLANGUAGESELECTOR}" == "true"
     ; Auto-update forwards the app's UI language as `/LANG=<NSIS-lang-id>` so
@@ -594,52 +594,52 @@ Function CheckVCRuntime64
 FunctionEnd
 
 
-!macro CheckAllVergeProcesses
-  ; Check if clash-verge-service.exe is running
+!macro CheckAllFluxProcesses
+  ; Check if flux-service.exe is running
   !if "${INSTALLMODE}" == "currentUser"
-    nsis_tauri_utils::FindProcessCurrentUser "clash-verge-service.exe"
+    nsis_tauri_utils::FindProcessCurrentUser "flux-service.exe"
   !else
-    nsis_tauri_utils::FindProcess "clash-verge-service.exe"
+    nsis_tauri_utils::FindProcess "flux-service.exe"
   !endif
   Pop $R0
   ${If} $R0 = 0
-    DetailPrint "Kill clash-verge-service.exe..."
+    DetailPrint "Kill flux-service.exe..."
     !if "${INSTALLMODE}" == "currentUser"
-      nsis_tauri_utils::KillProcessCurrentUser "clash-verge-service.exe"
+      nsis_tauri_utils::KillProcessCurrentUser "flux-service.exe"
     !else
-      nsis_tauri_utils::KillProcess "clash-verge-service.exe"
+      nsis_tauri_utils::KillProcess "flux-service.exe"
     !endif
   ${EndIf}
 
-  ; Check if verge-mihomo-alpha.exe is running
+  ; Check if flux-core-alpha.exe is running
   !if "${INSTALLMODE}" == "currentUser"
-    nsis_tauri_utils::FindProcessCurrentUser "verge-mihomo-alpha.exe"
+    nsis_tauri_utils::FindProcessCurrentUser "flux-core-alpha.exe"
   !else
-    nsis_tauri_utils::FindProcess "verge-mihomo-alpha.exe"
+    nsis_tauri_utils::FindProcess "flux-core-alpha.exe"
   !endif
   Pop $R0
   ${If} $R0 = 0
-    DetailPrint "Kill verge-mihomo-alpha.exe..."
+    DetailPrint "Kill flux-core-alpha.exe..."
     !if "${INSTALLMODE}" == "currentUser"
-      nsis_tauri_utils::KillProcessCurrentUser "verge-mihomo-alpha.exe"
+      nsis_tauri_utils::KillProcessCurrentUser "flux-core-alpha.exe"
     !else
-      nsis_tauri_utils::KillProcess "verge-mihomo-alpha.exe"
+      nsis_tauri_utils::KillProcess "flux-core-alpha.exe"
     !endif
   ${EndIf}
 
-  ; Check if verge-mihomo.exe is running
+  ; Check if flux-core.exe is running
   !if "${INSTALLMODE}" == "currentUser"
-    nsis_tauri_utils::FindProcessCurrentUser "verge-mihomo.exe"
+    nsis_tauri_utils::FindProcessCurrentUser "flux-core.exe"
   !else
-    nsis_tauri_utils::FindProcess "verge-mihomo.exe"
+    nsis_tauri_utils::FindProcess "flux-core.exe"
   !endif
   Pop $R0
   ${If} $R0 = 0
-    DetailPrint "Kill verge-mihomo.exe..."
+    DetailPrint "Kill flux-core.exe..."
     !if "${INSTALLMODE}" == "currentUser"
-      nsis_tauri_utils::KillProcessCurrentUser "verge-mihomo.exe"
+      nsis_tauri_utils::KillProcessCurrentUser "flux-core.exe"
     !else
-      nsis_tauri_utils::KillProcess "verge-mihomo.exe"
+      nsis_tauri_utils::KillProcess "flux-core.exe"
     !endif
   ${EndIf}
 
@@ -676,22 +676,22 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-!macro StartVergeService
+!macro StartFluxService
   ; Check if the service exists
-  SimpleSC::ExistsService "clash_verge_service"
+  SimpleSC::ExistsService "flux_service"
   Pop $0  ; 0: service exists; other: service not exists
   ; Service exists
   ${If} $0 == 0
     Push $0
     ; Check if the service is running
-    SimpleSC::ServiceIsRunning "clash_verge_service"
+    SimpleSC::ServiceIsRunning "flux_service"
     Pop $0 ; returns an errorcode (<>0) otherwise success (0)
     Pop $1 ; returns 1 (service is running) - returns 0 (service is not running)
     ${If} $0 == 0
       Push $0
       ${If} $1 == 0
         DetailPrint "Restart ${PRODUCTNAME} Service..."
-        SimpleSC::StartService "clash_verge_service" "" 30
+        SimpleSC::StartService "flux_service" "" 30
       ${EndIf}
     ${ElseIf} $0 != 0
       Push $0
@@ -703,13 +703,13 @@ FunctionEnd
 !macroend
 
 ; Reinstalls the Service with the bundled cores, then restores the recorded start type and stopped state.
-!macro ReinstallVergeService
-  StrCpy $R0 '"$INSTDIR\resources\clash-verge-service-install.exe" --install-service'
-  !ifdef MIHOMO_SHA256
-    StrCpy $R0 '$R0 --install-core "$INSTDIR\verge-mihomo.exe" --sha256 "${MIHOMO_SHA256}"'
+!macro ReinstallFluxService
+  StrCpy $R0 '"$INSTDIR\resources\flux-service-install.exe" --install-service'
+  !ifdef FLUX_CORE_SHA256
+    StrCpy $R0 '$R0 --install-core "$INSTDIR\flux-core.exe" --sha256 "${FLUX_CORE_SHA256}"'
   !endif
-  !ifdef MIHOMO_ALPHA_SHA256
-    StrCpy $R0 '$R0 --install-core "$INSTDIR\verge-mihomo-alpha.exe" --sha256 "${MIHOMO_ALPHA_SHA256}"'
+  !ifdef FLUX_CORE_ALPHA_SHA256
+    StrCpy $R0 '$R0 --install-core "$INSTDIR\flux-core-alpha.exe" --sha256 "${FLUX_CORE_ALPHA_SHA256}"'
   !endif
   DetailPrint "Reinstalling ${PRODUCTNAME} Service..."
   nsExec::ExecToLog $R0
@@ -717,12 +717,12 @@ FunctionEnd
   ${If} $0 == 0
   ${AndIf} $ServiceStartType != ""
   ${AndIf} $ServiceStartType != 2
-    SimpleSC::SetServiceStartType "clash_verge_service" $ServiceStartType
+    SimpleSC::SetServiceStartType "flux_service" $ServiceStartType
     Pop $0
   ${EndIf}
   ${If} $0 == 0
   ${AndIf} $ServiceWasRunning == 0
-    SimpleSC::StopService "clash_verge_service" 1 30
+    SimpleSC::StopService "flux_service" 1 30
     Pop $0
   ${EndIf}
   ${If} $0 != 0
@@ -732,26 +732,26 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-!macro RemoveVergeService
+!macro RemoveFluxService
   ; Check if the service exists
-  SimpleSC::ExistsService "clash_verge_service"
+  SimpleSC::ExistsService "flux_service"
   Pop $0  ; 0: service exists; other: service not exists
   ; Service exists
   ${If} $0 == 0
     Push $0
     ; Check if the service is running
-    SimpleSC::ServiceIsRunning "clash_verge_service"
+    SimpleSC::ServiceIsRunning "flux_service"
     Pop $0 ; returns an errorcode (<>0) otherwise success (0)
     Pop $1 ; returns 1 (service is running) - returns 0 (service is not running)
     ${If} $0 == 0
       Push $0
       ${If} $1 == 1
         DetailPrint "Stop ${PRODUCTNAME} Service..."
-        SimpleSC::StopService "clash_verge_service" 1 30
+        SimpleSC::StopService "flux_service" 1 30
         Pop $0 ; returns an errorcode (<>0) otherwise success (0)
         ${If} $0 == 0
           DetailPrint "Removing ${PRODUCTNAME} Service..."
-          SimpleSC::RemoveService "clash_verge_service"
+          SimpleSC::RemoveService "flux_service"
         ${ElseIf} $0 != 0
           Push $0
           SimpleSC::GetErrorMessage
@@ -760,7 +760,7 @@ FunctionEnd
         ${EndIf}
       ${ElseIf} $1 == 0
         DetailPrint "Removing ${PRODUCTNAME} Service..."
-        SimpleSC::RemoveService "clash_verge_service"
+        SimpleSC::RemoveService "flux_service"
       ${EndIf}
     ${ElseIf} $0 != 0
       Push $0
@@ -977,7 +977,7 @@ Section Install
   nsExec::Exec 'netsh int tcp res'
 
   !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
-  !insertmacro CheckAllVergeProcesses
+  !insertmacro CheckAllFluxProcesses
 
   ; Ensure startup folders exist
   CreateDirectory "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Startup"
@@ -990,33 +990,33 @@ Section Install
 
   ; Remove stale window-state files
   DetailPrint "Removing window-state.json / .window-state.json"
-  Delete "$APPDATA\io.github.clash-verge-rev.clash-verge-rev\window-state.json"
-  Delete "$APPDATA\io.github.clash-verge-rev.clash-verge-rev\.window-state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\window-state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\.window-state.json"
 
   ; Clean legacy auto-launch registry entries
   StrCpy $R1 "Software\Microsoft\Windows\CurrentVersion\Run"
 
   SetRegView 64
-  ReadRegStr $R2 HKCU "$R1" "Clash Verge"
+  ReadRegStr $R2 HKCU "$R1" "Flux"
   ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "Clash Verge"
+    DeleteRegValue HKCU "$R1" "Flux"
   ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "Clash Verge"
+  ReadRegStr $R2 HKLM "$R1" "Flux"
   ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "Clash Verge"
+    DeleteRegValue HKLM "$R1" "Flux"
   ${EndIf}
-  ReadRegStr $R2 HKCU "$R1" "clash-verge"
+  ReadRegStr $R2 HKCU "$R1" "flux"
   ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "clash-verge"
+    DeleteRegValue HKCU "$R1" "flux"
   ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "clash-verge"
+  ReadRegStr $R2 HKLM "$R1" "flux"
   ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "clash-verge"
+    DeleteRegValue HKLM "$R1" "flux"
   ${EndIf}
 
   ; Remove legacy executables
-  IfFileExists "$INSTDIR\Clash Verge.exe" 0 +2
-    Delete "$INSTDIR\Clash Verge.exe"
+  IfFileExists "$INSTDIR\Flux.exe" 0 +2
+    Delete "$INSTDIR\Flux.exe"
 
   !insertmacro SetContext
 
@@ -1041,23 +1041,23 @@ Section Install
   ; (core-hashes.nsh, generated by scripts/prebuild.mjs, included via installerHooks) attest
   ; exactly the bytes this installer unpacked: a core swapped on disk is refused, not published.
   ; Not fatal on failure; a later elevated service install can stage the cores again.
-  !ifdef MIHOMO_SHA256
-    DetailPrint "Staging verge-mihomo for ${PRODUCTNAME} Service..."
-    nsExec::ExecToLog '"$INSTDIR\resources\clash-verge-service-install.exe" --install-core "$INSTDIR\verge-mihomo.exe" --sha256 "${MIHOMO_SHA256}"'
+  !ifdef FLUX_CORE_SHA256
+    DetailPrint "Staging flux-core for ${PRODUCTNAME} Service..."
+    nsExec::ExecToLog '"$INSTDIR\resources\flux-service-install.exe" --install-core "$INSTDIR\flux-core.exe" --sha256 "${FLUX_CORE_SHA256}"'
     Pop $0
-    ${IfThen} $0 != 0 ${|} DetailPrint "Staging verge-mihomo returned $0" ${|}
+    ${IfThen} $0 != 0 ${|} DetailPrint "Staging flux-core returned $0" ${|}
   !endif
-  !ifdef MIHOMO_ALPHA_SHA256
-    DetailPrint "Staging verge-mihomo-alpha for ${PRODUCTNAME} Service..."
-    nsExec::ExecToLog '"$INSTDIR\resources\clash-verge-service-install.exe" --install-core "$INSTDIR\verge-mihomo-alpha.exe" --sha256 "${MIHOMO_ALPHA_SHA256}"'
+  !ifdef FLUX_CORE_ALPHA_SHA256
+    DetailPrint "Staging flux-core-alpha for ${PRODUCTNAME} Service..."
+    nsExec::ExecToLog '"$INSTDIR\resources\flux-service-install.exe" --install-core "$INSTDIR\flux-core-alpha.exe" --sha256 "${FLUX_CORE_ALPHA_SHA256}"'
     Pop $0
-    ${IfThen} $0 != 0 ${|} DetailPrint "Staging verge-mihomo-alpha returned $0" ${|}
+    ${IfThen} $0 != 0 ${|} DetailPrint "Staging flux-core-alpha returned $0" ${|}
   !endif
 
   ${If} $ServiceExisted = 1
-    !insertmacro ReinstallVergeService
+    !insertmacro ReinstallFluxService
   ${Else}
-    !insertmacro StartVergeService
+    !insertmacro StartFluxService
   ${EndIf}
 
   ; Create file associations
@@ -1185,39 +1185,39 @@ Section Uninstall
   !endif
 
   !insertmacro CheckIfAppIsRunning "$INSTDIR\${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
-  !insertmacro CheckAllVergeProcesses
-  !insertmacro RemoveVergeService
+  !insertmacro CheckAllFluxProcesses
+  !insertmacro RemoveFluxService
 
   ; Remove cached window state files
   DetailPrint "Removing window-state.json / .window-state.json"
   SetShellVarContext current
-  Delete "$APPDATA\io.github.clash-verge-rev.clash-verge-rev\window-state.json"
-  Delete "$APPDATA\io.github.clash-verge-rev.clash-verge-rev\.window-state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\window-state.json"
+  Delete "$APPDATA\io.github.jchenio.flux\.window-state.json"
 
   ; Clean legacy auto-launch registry entries
   StrCpy $R1 "Software\Microsoft\Windows\CurrentVersion\Run"
 
   SetRegView 64
-  ReadRegStr $R2 HKCU "$R1" "Clash Verge"
+  ReadRegStr $R2 HKCU "$R1" "Flux"
   ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "Clash Verge"
+    DeleteRegValue HKCU "$R1" "Flux"
   ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "Clash Verge"
+  ReadRegStr $R2 HKLM "$R1" "Flux"
   ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "Clash Verge"
+    DeleteRegValue HKLM "$R1" "Flux"
   ${EndIf}
-  ReadRegStr $R2 HKCU "$R1" "clash-verge"
+  ReadRegStr $R2 HKCU "$R1" "flux"
   ${If} $R2 != ""
-    DeleteRegValue HKCU "$R1" "clash-verge"
+    DeleteRegValue HKCU "$R1" "flux"
   ${EndIf}
-  ReadRegStr $R2 HKLM "$R1" "clash-verge"
+  ReadRegStr $R2 HKLM "$R1" "flux"
   ${If} $R2 != ""
-    DeleteRegValue HKLM "$R1" "clash-verge"
+    DeleteRegValue HKLM "$R1" "flux"
   ${EndIf}
 
   ; Remove legacy executables
-  IfFileExists "$INSTDIR\Clash Verge.exe" 0 +2
-    Delete "$INSTDIR\Clash Verge.exe"
+  IfFileExists "$INSTDIR\Flux.exe" 0 +2
+    Delete "$INSTDIR\Flux.exe"
 
   !insertmacro SetContext
 
@@ -1236,8 +1236,8 @@ Section Uninstall
   {{/each}}
 
   ; A failed core upgrade leaves the displaced binary behind; it is never user data.
-  Delete "$INSTDIR\verge-mihomo.old"
-  Delete "$INSTDIR\verge-mihomo-alpha.old"
+  Delete "$INSTDIR\flux-core.old"
+  Delete "$INSTDIR\flux-core-alpha.old"
 
   ; Delete app associations
   {{#each file_associations as |association| ~}}
@@ -1292,8 +1292,8 @@ Section Uninstall
     ${EndIf}
 
     ; Remove legacy public desktop shortcuts
-    Delete "C:\Users\Public\Desktop\Clash Verge.lnk"
-    Delete "C:\Users\Public\Desktop\clash-verge.lnk"
+    Delete "C:\Users\Public\Desktop\Flux.lnk"
+    Delete "C:\Users\Public\Desktop\flux.lnk"
 
     ; Remove legacy shortcuts from all user desktops
     DetailPrint "Removing ${PRODUCTNAME} shortcuts from all user desktops..."
@@ -1307,8 +1307,8 @@ Section Uninstall
       ReadRegStr $R3 HKLM "SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$R2" "ProfileImagePath"
       ${If} $R3 != ""
         StrCpy $R4 "$R3\Desktop"
-        Delete "$R4\Clash Verge.lnk"
-        Delete "$R4\clash-verge.lnk"
+        Delete "$R4\Flux.lnk"
+        Delete "$R4\flux.lnk"
       ${EndIf}
       IntOp $R1 $R1 + 1
       Goto LegacyUserLoop
@@ -1317,22 +1317,22 @@ Section Uninstall
 
     ; Remove legacy start menu folders
     SetShellVarContext current
-    RMDir /r /REBOOTOK "$SMPROGRAMS\Clash Verge"
-    RMDir /r /REBOOTOK "$SMPROGRAMS\clash-verge"
+    RMDir /r /REBOOTOK "$SMPROGRAMS\Flux"
+    RMDir /r /REBOOTOK "$SMPROGRAMS\flux"
     !insertmacro SetContext
-    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Clash Verge"
-    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\clash-verge"
+    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Flux"
+    RMDir /r /REBOOTOK "C:\ProgramData\Microsoft\Windows\Start Menu\Programs\flux"
 
     ; Clean legacy registry keys
     SetRegView 64
-    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Clash Verge.exe"
-    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\clash-verge.exe"
-    DeleteRegKey HKLM "Software\Clash Verge Rev"
-    DeleteRegKey HKLM "Software\Clash Verge"
-    DeleteRegKey HKCU "Software\Clash Verge Rev"
-    DeleteRegKey HKCU "Software\Clash Verge"
-    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\ClashVerge"
-    DeleteRegKey HKCU "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Clash Verge"
+    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\Flux.exe"
+    DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\flux.exe"
+    DeleteRegKey HKLM "Software\Flux"
+    DeleteRegKey HKLM "Software\Flux"
+    DeleteRegKey HKCU "Software\Flux"
+    DeleteRegKey HKCU "Software\Flux"
+    DeleteRegKey HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\Flux"
+    DeleteRegKey HKCU "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Flux"
 
     StrCpy $R1 0
     LegacyUninstallLoop:
@@ -1342,8 +1342,8 @@ Section Uninstall
       ${EndIf}
       ReadRegStr $R3 HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$R2" "DisplayName"
       ${If} $R3 != ""
-        StrCmp $R3 "Clash Verge" 0 +3
-        StrCmp $R3 "clash-verge" 0 +2
+        StrCmp $R3 "Flux" 0 +3
+        StrCmp $R3 "flux" 0 +2
         DeleteRegKey HKLM "SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\$R2"
       ${EndIf}
       IntOp $R1 $R1 + 1
@@ -1379,9 +1379,9 @@ Section Uninstall
         ${ExitDo}
       ${EndIf}
       StrCpy $R3 "$R1\Software\Microsoft\Windows\CurrentVersion\Run"
-      ReadRegStr $R2 HKU "$R3" "Clash Verge Auto Launch"
+      ReadRegStr $R2 HKU "$R3" "Flux Auto Launch"
       ${If} $R2 == "$\"$INSTDIR\${MAINBINARYNAME}.exe$\""
-        DeleteRegValue HKU "$R3" "Clash Verge Auto Launch"
+        DeleteRegValue HKU "$R3" "Flux Auto Launch"
       ${EndIf}
       IntOp $R0 $R0 + 1
     ${Loop}

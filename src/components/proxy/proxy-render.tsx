@@ -17,7 +17,7 @@ import { memo, useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useIconCache } from '@/hooks/use-icon-cache'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useThemeMode } from '@/services/states'
 import type { ResolvedProxyMember } from '@/types/proxy-view'
 
@@ -54,9 +54,9 @@ const ProxyGroupHeader = (props: RenderProps) => {
     onGroupToggle,
   } = props
   const { group, headState } = item
-  const { verge } = useVerge()
-  const enable_group_icon = verge?.enable_group_icon ?? true
-  const toolsOnLeft = verge?.proxy_group_tools_position === 'left'
+  const { flux } = useFlux()
+  const enable_group_icon = flux?.enable_group_icon ?? true
+  const toolsOnLeft = flux?.proxy_group_tools_position === 'left'
   const headerId = useId()
   const mode = useThemeMode()
   const isDark = mode === 'dark'

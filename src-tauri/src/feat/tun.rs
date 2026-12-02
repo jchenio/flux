@@ -10,11 +10,11 @@ use std::{
     },
 };
 
-use clash_verge_logging::{Type, logging};
-use clash_verge_task::scheduled_task::{self, CoalescingJob};
+use flux_logging::{Type, logging};
+use flux_task::scheduled_task::{self, CoalescingJob};
 
 use crate::{
-    config::{Config, IVerge},
+    config::{Config, IFlux},
     core::{handle::Handle, manager::RunningMode, runstate::RUN_STATE},
     process::AsyncHandler,
 };
@@ -41,7 +41,7 @@ pub(crate) fn request_tun_reconciliation() {
 pub async fn reconcile_startup_tun_availability() {
     // Read fresh state after prior config writes complete.
     let _config_write = Config::lock_config_write().await;
-    let tun_enabled = Config::verge().await.data_arc().enable_tun_mode.unwrap_or(false);
+    let tun_enabled = Config::flux().await.data_arc().enable_tun_mode.unwrap_or(false);
     if !RUN_STATE.state().startup_tun_should_be_disabled(tun_enabled) {
         return;
     }
@@ -74,7 +74,7 @@ pub async fn reconcile_tun_availability() {
     }
 
     // Legacy writers may still hold an uncommitted draft.
-    let tun_enabled = Config::verge().await.data_arc().enable_tun_mode.unwrap_or(false);
+    let tun_enabled = Config::flux().await.data_arc().enable_tun_mode.unwrap_or(false);
     if !state.tun_should_be_disabled(tun_enabled) {
         return;
     }
@@ -90,13 +90,13 @@ pub async fn reconcile_tun_availability() {
         Type::Core,
         "TUN mode cannot work in the current run state; turning it off"
     );
-    let patch = IVerge {
+    let patch = IFlux {
         enable_tun_mode: Some(false),
-        ..IVerge::default()
+        ..IFlux::default()
     };
 
     // Skip recursive reconciliation for this internal patch.
-    match super::apply_verge_patch_locked(&config_write, &patch, false).await {
+    match super::apply_flux_patch_locked(&config_write, &patch, false).await {
         Ok(()) => Handle::notice(NoticeStatus::TunModeAutoDisabled, ""),
         Err(error) => {
             logging!(error, Type::Core, "failed to turn TUN mode off: {error:#}");

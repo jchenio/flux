@@ -1,4 +1,4 @@
-use crate::config::{IProfilePreview, IProfiles, IVerge};
+use crate::config::{IProfilePreview, IProfiles, IFlux};
 use crate::core::lightweight;
 use crate::core::tray::menu_def::TrayAction;
 use crate::process::AsyncHandler;
@@ -11,10 +11,10 @@ use crate::{
     feat, logging,
     utils::{dirs::find_target_icons, help},
 };
-use clash_verge_limiter::{Limiter, SystemClock, SystemLimiter};
-use clash_verge_logging::logging_error;
+use flux_limiter::{Limiter, SystemClock, SystemLimiter};
+use flux_logging::logging_error;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
-use tauri_plugin_mihomo::models::Proxies;
+use tauri_plugin_flux_core::models::Proxies;
 use tokio::fs;
 
 use super::handle;
@@ -39,7 +39,7 @@ use menu_def::{MenuIds, MenuTexts};
 type ProxyMenuItem = (Option<Submenu<Wry>>, Vec<Box<dyn IsMenuItem<Wry>>>);
 
 const TRAY_CLICK_DEBOUNCE_MS: u64 = 300;
-pub const TRAY_ID: &str = "clash-verge-rev-tray";
+pub const TRAY_ID: &str = "flux-tray";
 
 static TOOLTIP_VERSION: LazyLock<&'static str> = LazyLock::new(|| {
     let v = env!("CARGO_PKG_VERSION");
@@ -74,9 +74,9 @@ pub struct Tray {
 }
 
 impl TrayState {
-    async fn get_tray_icon(verge: &IVerge) -> (bool, Cow<'_, [u8]>) {
-        let tun_mode = verge.enable_tun_mode.unwrap_or(false) && crate::core::runstate::RUN_STATE.state().tun_capable();
-        let system_mode = verge.enable_system_proxy.unwrap_or(false);
+    async fn get_tray_icon(flux: &IFlux) -> (bool, Cow<'_, [u8]>) {
+        let tun_mode = flux.enable_tun_mode.unwrap_or(false) && crate::core::runstate::RUN_STATE.state().tun_capable();
+        let system_mode = flux.enable_system_proxy.unwrap_or(false);
         let kind = if tun_mode {
             IconKind::Tun
         } else if system_mode {
@@ -84,14 +84,14 @@ impl TrayState {
         } else {
             IconKind::Common
         };
-        Self::load_icon(verge, kind).await
+        Self::load_icon(flux, kind).await
     }
 
-    async fn load_icon(verge: &IVerge, kind: IconKind) -> (bool, Cow<'_, [u8]>) {
+    async fn load_icon(flux: &IFlux, kind: IconKind) -> (bool, Cow<'_, [u8]>) {
         let (custom_enabled, icon_name) = match kind {
-            IconKind::Common => (verge.common_tray_icon.unwrap_or(false), "common"),
-            IconKind::SysProxy => (verge.sysproxy_tray_icon.unwrap_or(false), "sysproxy"),
-            IconKind::Tun => (verge.tun_tray_icon.unwrap_or(false), "tun"),
+            IconKind::Common => (flux.common_tray_icon.unwrap_or(false), "common"),
+            IconKind::SysProxy => (flux.sysproxy_tray_icon.unwrap_or(false), "sysproxy"),
+            IconKind::Tun => (flux.tun_tray_icon.unwrap_or(false), "tun"),
         };
 
         if custom_enabled
@@ -101,14 +101,14 @@ impl TrayState {
             return (true, Cow::Owned(data));
         }
 
-        Self::default_icon(verge, kind)
+        Self::default_icon(flux, kind)
     }
 
     #[allow(clippy::missing_const_for_fn)]
-    fn default_icon(verge: &IVerge, kind: IconKind) -> (bool, Cow<'_, [u8]>) {
+    fn default_icon(flux: &IFlux, kind: IconKind) -> (bool, Cow<'_, [u8]>) {
         #[cfg(target_os = "macos")]
         {
-            let is_mono = verge.tray_icon.as_deref().unwrap_or("monochrome") == "monochrome";
+            let is_mono = flux.tray_icon.as_deref().unwrap_or("monochrome") == "monochrome";
             if is_mono {
                 return (
                     false,
@@ -124,7 +124,7 @@ impl TrayState {
         }
 
         #[cfg(not(target_os = "macos"))]
-        let _ = verge;
+        let _ = flux;
 
         (
             false,
@@ -185,7 +185,7 @@ impl Tray {
         }
 
         let app_handle = handle::Handle::app_handle();
-        let tray_event = { Config::verge().await.latest_arc().tray_event.clone() };
+        let tray_event = { Config::flux().await.latest_arc().tray_event.clone() };
         let tray_event = TrayAction::from(tray_event.as_deref().unwrap_or("main_window"));
         let tray = app_handle
             .tray_by_id(TRAY_ID)
@@ -212,14 +212,14 @@ impl Tray {
             return Ok(());
         };
 
-        let verge = Config::verge().await;
+        let flux = Config::flux().await;
         let fetch_proxy_groups =
-            include_proxy_groups && verge.latest_arc().tray_proxy_groups_display_mode.as_deref() != Some("disable");
+            include_proxy_groups && flux.latest_arc().tray_proxy_groups_display_mode.as_deref() != Some("disable");
 
         // TODO: should update tray menu again when it was timeout error
         let (proxy_nodes_data, runtime_proxy_groups_order) = if fetch_proxy_groups {
             let proxy_nodes_data =
-                tokio::time::timeout(Duration::from_millis(1000), handle::Handle::mihomo().get_proxies())
+                tokio::time::timeout(Duration::from_millis(1000), handle::Handle::flux_core().get_proxies())
                     .await
                     .map_or(None, |res| res.ok());
 
@@ -244,7 +244,7 @@ impl Tray {
             (None, None)
         };
 
-        let clash = Config::clash().await;
+        let flux = Config::flux_core().await;
         let profiles = Config::profiles().await;
 
         let (tx, rx) = tokio::sync::oneshot::channel();
@@ -252,19 +252,19 @@ impl Tray {
         app_handle
             .run_on_main_thread(move || {
                 let _ = tx.send((|| -> Result<()> {
-                    let verge = verge.latest_arc();
-                    let clash = clash.latest_arc();
-                    let mode = clash.0.get("mode").and_then(|mode| mode.as_str()).unwrap_or("rule");
+                    let flux = flux.latest_arc();
+                    let flux = flux.latest_arc();
+                    let mode = flux.0.get("mode").and_then(|mode| mode.as_str()).unwrap_or("rule");
                     let menu = build_tray_menu(
                         &dispatch_handle,
                         TrayMenuOptions {
                             mode: Some(mode),
-                            system_proxy_enabled: verge.enable_system_proxy.unwrap_or(false),
-                            tun_mode_enabled: verge.enable_tun_mode.unwrap_or(false),
+                            system_proxy_enabled: flux.enable_system_proxy.unwrap_or(false),
+                            tun_mode_enabled: flux.enable_tun_mode.unwrap_or(false),
                             is_lightweight_mode: is_in_lightweight_mode(),
                             include_proxy_groups,
                         },
-                        &verge,
+                        &flux,
                         &profiles.latest_arc(),
                         runtime_proxy_groups_order,
                         proxy_nodes_data,
@@ -281,7 +281,7 @@ impl Tray {
         Ok(())
     }
 
-    pub async fn update_icon(&self, verge: &IVerge) -> Result<()> {
+    pub async fn update_icon(&self, flux: &IFlux) -> Result<()> {
         if handle::Handle::global().is_exiting() {
             logging!(debug, Type::Tray, "应用正在退出，跳过托盘图标更新");
             return Ok(());
@@ -294,12 +294,12 @@ impl Tray {
             return Ok(());
         };
 
-        let (_is_custom_icon, icon_bytes) = TrayState::get_tray_icon(verge).await;
+        let (_is_custom_icon, icon_bytes) = TrayState::get_tray_icon(flux).await;
 
         let template = {
             #[cfg(target_os = "macos")]
             {
-                verge.tray_icon.as_ref().is_none_or(|v| v == "monochrome")
+                flux.tray_icon.as_ref().is_none_or(|v| v == "monochrome")
             }
             #[cfg(not(target_os = "macos"))]
             {
@@ -321,9 +321,9 @@ impl Tray {
 
         let app_handle = handle::Handle::app_handle();
 
-        let verge = Config::verge().await.latest_arc();
-        let system_proxy = verge.enable_system_proxy.unwrap_or(false);
-        let tun_mode = verge.enable_tun_mode.unwrap_or(false) && crate::core::runstate::RUN_STATE.state().tun_capable();
+        let flux = Config::flux().await.latest_arc();
+        let system_proxy = flux.enable_system_proxy.unwrap_or(false);
+        let tun_mode = flux.enable_tun_mode.unwrap_or(false) && crate::core::runstate::RUN_STATE.state().tun_capable();
 
         let switch_str = |flag: bool| {
             if flag { "on" } else { "off" }
@@ -343,14 +343,14 @@ impl Tray {
             }
         }
 
-        let sys_proxy_text = clash_verge_i18n::t!("tray.tooltip.systemProxy");
-        let tun_text = clash_verge_i18n::t!("tray.tooltip.tun");
-        let profile_text = clash_verge_i18n::t!("tray.tooltip.profile");
+        let sys_proxy_text = flux_i18n::t!("tray.tooltip.systemProxy");
+        let tun_text = flux_i18n::t!("tray.tooltip.tun");
+        let profile_text = flux_i18n::t!("tray.tooltip.profile");
 
         let reassembled_version = *TOOLTIP_VERSION;
 
         let tooltip = format!(
-            "Clash Verge {}\n{}: {}\n{}: {}\n{}: {}",
+            "Flux {}\n{}: {}\n{}: {}\n{}: {}",
             reassembled_version,
             sys_proxy_text,
             switch_str(system_proxy),
@@ -375,20 +375,20 @@ impl Tray {
             logging!(debug, Type::Tray, "应用正在退出，跳过托盘局部更新");
             return Ok(());
         }
-        let verge = Config::verge().await.data_arc();
+        let flux = Config::flux().await.data_arc();
         let app_handle = handle::Handle::app_handle();
         self.update_menu_internal(app_handle, false).await?;
-        self.update_icon(&verge).await?;
+        self.update_icon(&flux).await?;
         #[cfg(target_os = "macos")]
-        self.update_speed_task(verge.enable_tray_speed.unwrap_or(false));
+        self.update_speed_task(flux.enable_tray_speed.unwrap_or(false));
         self.update_tooltip().await?;
         Ok(())
     }
 
     pub async fn update_menu_and_icon(&self) {
         logging_error!(Type::Tray, self.update_menu().await);
-        let verge = Config::verge().await.data_arc();
-        logging_error!(Type::Tray, self.update_icon(&verge).await);
+        let flux = Config::flux().await.data_arc();
+        logging_error!(Type::Tray, self.update_icon(&flux).await);
     }
 
     async fn create_tray_from_handle(&self, app_handle: &AppHandle) -> Result<()> {
@@ -399,22 +399,22 @@ impl Tray {
 
         logging!(info, Type::Tray, "正在从AppHandle创建系统托盘");
 
-        let verge = Config::verge().await.data_arc();
+        let flux = Config::flux().await.data_arc();
 
-        let icon_bytes = TrayState::get_tray_icon(&verge).await.1;
+        let icon_bytes = TrayState::get_tray_icon(&flux).await.1;
         let icon = tauri::image::Image::from_bytes(&icon_bytes)?;
 
         #[cfg(target_os = "linux")]
         let builder = TrayIconBuilder::with_id(TRAY_ID).icon(icon).icon_as_template(false);
 
         #[cfg(any(target_os = "macos", target_os = "windows"))]
-        let show_menu_on_left_click = verge.tray_event.as_ref().is_some_and(|v| v == "tray_menu");
+        let show_menu_on_left_click = flux.tray_event.as_ref().is_some_and(|v| v == "tray_menu");
 
         #[cfg(not(target_os = "linux"))]
         let mut builder = TrayIconBuilder::with_id(TRAY_ID).icon(icon).icon_as_template(false);
         #[cfg(target_os = "macos")]
         {
-            let is_monochrome = verge.tray_icon.as_ref().is_none_or(|v| v == "monochrome");
+            let is_monochrome = flux.tray_icon.as_ref().is_none_or(|v| v == "monochrome");
             builder = builder.icon_as_template(is_monochrome);
         }
 
@@ -618,7 +618,7 @@ fn create_proxy_menu_item(
 fn build_tray_menu(
     app_handle: &AppHandle,
     options: TrayMenuOptions<'_>,
-    verge_settings: &IVerge,
+    flux_settings: &IFlux,
     profiles_config: &IProfiles,
     proxy_group_order_map: Option<HashMap<String, usize>>,
     proxy_nodes_data: Option<Proxies>,
@@ -626,18 +626,18 @@ fn build_tray_menu(
     let current_proxy_mode = options.mode.unwrap_or("");
     let tun_mode_available = crate::core::runstate::RUN_STATE.state().tun_capable();
 
-    let tray_proxy_groups_display_mode = verge_settings
+    let tray_proxy_groups_display_mode = flux_settings
         .tray_proxy_groups_display_mode
         .as_deref()
         .unwrap_or("default");
     let include_proxy_groups =
-        options.include_proxy_groups && verge_settings.tray_proxy_groups_display_mode.as_deref() != Some("disable");
+        options.include_proxy_groups && flux_settings.tray_proxy_groups_display_mode.as_deref() != Some("disable");
 
-    let show_outbound_modes_inline = verge_settings.tray_inline_outbound_modes.unwrap_or(false);
+    let show_outbound_modes_inline = flux_settings.tray_inline_outbound_modes.unwrap_or(false);
 
     let version = env!("CARGO_PKG_VERSION");
 
-    let hotkeys = create_hotkeys(&verge_settings.hotkeys);
+    let hotkeys = create_hotkeys(&flux_settings.hotkeys);
 
     let profile_menu_items: Vec<CheckMenuItem<Wry>> =
         create_profile_menu_item(app_handle, profiles_config.profiles_preview().unwrap_or_default())?;
@@ -662,7 +662,7 @@ fn build_tray_menu(
         &texts.rule_mode,
         true,
         current_proxy_mode == "rule",
-        hotkeys.get("clash_mode_rule").copied(),
+        hotkeys.get("flux_mode_rule").copied(),
     )?;
 
     let global_mode = &CheckMenuItem::with_id(
@@ -671,7 +671,7 @@ fn build_tray_menu(
         &texts.global_mode,
         true,
         current_proxy_mode == "global",
-        hotkeys.get("clash_mode_global").copied(),
+        hotkeys.get("flux_mode_global").copied(),
     )?;
 
     let direct_mode = &CheckMenuItem::with_id(
@@ -680,16 +680,16 @@ fn build_tray_menu(
         &texts.direct_mode,
         true,
         current_proxy_mode == "direct",
-        hotkeys.get("clash_mode_direct").copied(),
+        hotkeys.get("flux_mode_direct").copied(),
     )?;
 
     let outbound_modes = if show_outbound_modes_inline {
         None
     } else {
         let current_mode_text = match current_proxy_mode {
-            "global" => clash_verge_i18n::t!("tray.global"),
-            "direct" => clash_verge_i18n::t!("tray.direct"),
-            _ => clash_verge_i18n::t!("tray.rule"),
+            "global" => flux_i18n::t!("tray.global"),
+            "direct" => flux_i18n::t!("tray.direct"),
+            _ => flux_i18n::t!("tray.rule"),
         };
         let outbound_modes_label = format!("{} ({})", texts.outbound_modes, current_mode_text);
         Some(Submenu::with_id_and_items(
@@ -781,10 +781,10 @@ fn build_tray_menu(
         &[open_app_dir, open_core_dir, open_logs_dir, open_app_log, open_core_log],
     )?;
 
-    let restart_clash = &MenuItem::with_id(
+    let restart_flux = &MenuItem::with_id(
         app_handle,
-        MenuIds::RESTART_CLASH,
-        &texts.restart_clash,
+        MenuIds::RESTART_FLUX,
+        &texts.restart_flux,
         true,
         None::<&str>,
     )?;
@@ -793,8 +793,8 @@ fn build_tray_menu(
 
     let app_version = &MenuItem::with_id(
         app_handle,
-        MenuIds::VERGE_VERSION,
-        format!("{} {version}", texts.verge_version),
+        MenuIds::FLUX_VERSION,
+        format!("{} {version}", texts.flux_version),
         true,
         None::<&str>,
     )?;
@@ -807,7 +807,7 @@ fn build_tray_menu(
         &[
             copy_env as &dyn IsMenuItem<Wry>,
             close_all_connections,
-            restart_clash,
+            restart_flux,
             restart_app,
             app_version,
         ],
@@ -882,11 +882,11 @@ fn on_tray_icon_event(_tray_icon: &TrayIcon, tray_event: TrayIconEvent) {
         }
 
         AsyncHandler::spawn(|| async move {
-            let verge = Config::verge().await.data_arc();
-            let verge_tray_event = verge.tray_event.clone().unwrap_or_else(|| "main_window".into());
-            let verge_tray_action = TrayAction::from(verge_tray_event.as_str());
-            logging!(debug, Type::Tray, "tray event: {verge_tray_action:?}");
-            match verge_tray_action {
+            let flux = Config::flux().await.data_arc();
+            let flux_tray_event = flux.tray_event.clone().unwrap_or_else(|| "main_window".into());
+            let flux_tray_action = TrayAction::from(flux_tray_event.as_str());
+            logging!(debug, Type::Tray, "tray event: {flux_tray_action:?}");
+            match flux_tray_action {
                 TrayAction::SystemProxy => {
                     let _ = feat::toggle_system_proxy().await;
                 }
@@ -902,7 +902,7 @@ fn on_tray_icon_event(_tray_icon: &TrayIcon, tray_event: TrayIconEvent) {
                 // 左键点击事件无需额外处理
                 TrayAction::TrayMenu => {}
                 TrayAction::Unknown => {
-                    logging!(warn, Type::Tray, "invalid tray event: {}", verge_tray_event);
+                    logging!(warn, Type::Tray, "invalid tray event: {}", flux_tray_event);
                 }
             };
         });
@@ -921,7 +921,7 @@ fn on_menu_event(_: &AppHandle, event: MenuEvent) {
             mode @ (MenuIds::RULE_MODE | MenuIds::GLOBAL_MODE | MenuIds::DIRECT_MODE) => {
                 if let Some(final_mode) = mode.strip_circumfix("tray_", "_mode") {
                     logging!(info, Type::ProxyMode, "Switch Proxy Mode To: {}", final_mode);
-                    let _ = feat::change_clash_mode(final_mode.into()).await;
+                    let _ = feat::change_flux_mode(final_mode.into()).await;
                 }
             }
             MenuIds::DASHBOARD => {
@@ -937,12 +937,12 @@ fn on_menu_event(_: &AppHandle, event: MenuEvent) {
                 feat::toggle_tun_mode(None).await;
             }
             MenuIds::CLOSE_ALL_CONNECTIONS => {
-                if let Err(err) = handle::Handle::mihomo().close_all_connections().await {
+                if let Err(err) = handle::Handle::flux_core().close_all_connections().await {
                     logging!(error, Type::Tray, "Failed to close all connections from tray: {err}");
                 }
             }
             MenuIds::COPY_ENV => {
-                if let Err(err) = feat::copy_clash_env().await {
+                if let Err(err) = feat::copy_flux_env().await {
                     logging!(
                         error,
                         Type::Tray,
@@ -965,7 +965,7 @@ fn on_menu_event(_: &AppHandle, event: MenuEvent) {
             MenuIds::CORE_LOG => {
                 let _ = help::open_core_latest_log().await;
             }
-            MenuIds::RESTART_CLASH => feat::restart_clash_core().await,
+            MenuIds::RESTART_FLUX => feat::restart_flux_core().await,
             MenuIds::RESTART_APP => feat::restart_app().await,
             MenuIds::LIGHTWEIGHT_MODE => {
                 if !is_in_lightweight_mode() {

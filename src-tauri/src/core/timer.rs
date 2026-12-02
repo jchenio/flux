@@ -6,8 +6,8 @@ use crate::{
     utils::resolve::is_resolve_done,
 };
 use anyhow::{Context as _, Result};
-use clash_verge_draft::Draft;
-use clash_verge_logging::{Type, logging, logging_error};
+use flux_draft::Draft;
+use flux_logging::{Type, logging, logging_error};
 use futures::{FutureExt as _, StreamExt as _};
 use std::{collections::HashMap, panic::AssertUnwindSafe, time::Duration};
 use tokio::{

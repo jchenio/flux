@@ -50,7 +50,7 @@ body:
       required: true
 
   - type: input
-    id: verge-version
+    id: flux-version
     attributes:
       label: 软件版本 / CVR Version
       description: 请提供你使用的 CVR 具体版本 / Please provide the specific version of CVR you are using

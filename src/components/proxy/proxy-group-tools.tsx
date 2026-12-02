@@ -15,7 +15,7 @@ import { memo, useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import delayManager from '@/services/delay'
 import { showNotice } from '@/services/notice-service'
 import { isValidUrl } from '@/utils/network'
@@ -61,9 +61,9 @@ export const ProxyGroupTools = memo(function ProxyGroupTools(props: Props) {
 
   const { t } = useTranslation()
 
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const defaultLatencyUrl =
-    verge?.default_latency_test?.trim() ||
+    flux?.default_latency_test?.trim() ||
     'http://cp.cloudflare.com/generate_204'
 
   const inputRef = useRef<HTMLInputElement>(null)

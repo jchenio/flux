@@ -20,7 +20,7 @@ import { useLockFn } from 'ahooks'
 import dayjs from 'dayjs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { updateProxyProvider } from 'tauri-plugin-mihomo-api'
+import { updateProxyProvider } from 'tauri-plugin-flux-core-api'
 
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
 import { syncRuntimeProviders } from '@/services/cmds'

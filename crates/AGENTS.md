@@ -9,12 +9,12 @@
 - Keep the dependency direction from the app to the crate. Resolve app paths,
   read product settings, start app-owned tasks, and publish UI events in the app.
   Pass the values, resources, or callbacks the crate needs. For example,
-  [logging](clash-verge-logging/src/lib.rs) owns its pipeline and writers while the
+  [logging](flux-logging/src/lib.rs) owns its pipeline and writers while the
   app supplies directories and limits through `LoggerConfig`.
 - Keep framework and platform dependencies scoped to the capability that needs
   them. Runtime-independent logic should be runnable without the desktop app.
   A platform adapter can own runtime startup when its resource lifetime requires
-  it, as [signal](clash-verge-signal/src/lib.rs) does for Linux shutdown.
+  it, as [signal](flux-signal/src/lib.rs) does for Linux shutdown.
 
 ## Design the API
 
@@ -22,19 +22,19 @@
   cooperate under one contract, a closure for one supplied operation, and
   `impl Future` when the caller owns scheduling. Add type parameters and bounds
   where the contract needs them. Use dynamic dispatch when the API needs to hold
-  heterogeneous implementations, as [draft](clash-verge-draft/src/lib.rs) does
+  heterogeneous implementations, as [draft](flux-draft/src/lib.rs) does
   for the layers claimed by `DraftTransaction`.
 - Keep state and its invariants with one owner. Expose snapshots, typed
   operations, or guards. Draft owns claim, commit, and rollback of its in-memory
   layers. The caller owns persistence and the recovery of external effects.
-- Name product workspace libraries with the `clash-verge-` prefix and inherit
+- Name product workspace libraries with the `flux-` prefix and inherit
   workspace lints. Reuse workspace dependencies where available and declare
   only the features the crate needs.
 
 ## Own background work
 
 - Give ordered start, replacement, and cleanup to one task owner. Reuse
-  [`clash-verge-task`](clash-verge-task/src/lib.rs) for coalescing scheduled jobs
+  [`flux-task`](flux-task/src/lib.rs) for coalescing scheduled jobs
   and replaceable sessions. Keep domain policy, execution callbacks, and runtime
   startup at the call site. Select a driver whose delivery guarantees match the
   caller's needs.
@@ -48,4 +48,4 @@ Verify the extracted contract through its public API when practical. Use
 `cargo test -p <crate>` for focused tests and keep native behavior checks at the
 app boundary. For timing, prefer Tokio's paused clock for task drivers or a
 small clock interface where time is an input, as in
-[`clash-verge-limiter`](clash-verge-limiter/src/lib.rs).
+[`flux-limiter`](flux-limiter/src/lib.rs).

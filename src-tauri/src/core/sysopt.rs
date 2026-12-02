@@ -5,7 +5,7 @@ use crate::{
     utils::server,
 };
 use anyhow::Result;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::{
     mem::DropGuard,
     sync::atomic::{AtomicBool, Ordering},
@@ -275,9 +275,9 @@ pub(super) fn format_bypass(use_default: bool, custom_bypass: &str) -> String {
 }
 
 async fn get_bypass() -> String {
-    let verge = Config::verge().await.latest_arc();
-    let use_default = verge.use_default_bypass.unwrap_or(true);
-    let custom_bypass = verge.system_proxy_bypass.as_deref().unwrap_or("");
+    let flux = Config::flux().await.latest_arc();
+    let use_default = flux.use_default_bypass.unwrap_or(true);
+    let custom_bypass = flux.system_proxy_bypass.as_deref().unwrap_or("");
 
     format_bypass(use_default, custom_bypass)
 }
@@ -312,14 +312,14 @@ impl Sysopt {
     /// Reconcile guard state with configuration and report success.
     pub(super) async fn refresh_guard(&self) -> bool {
         logging!(info, Type::Core, "Refreshing system proxy guard...");
-        let verge = Config::verge().await.latest_arc();
+        let flux = Config::flux().await.latest_arc();
         let mut guard = self.guard.lock().await;
-        if !verge.enable_system_proxy.unwrap_or_default() {
+        if !flux.enable_system_proxy.unwrap_or_default() {
             logging!(info, Type::Core, "System proxy is disabled.");
             let _drained = Self::drain_guard(&guard).await;
             return true;
         }
-        if !verge.enable_proxy_guard.unwrap_or_default() {
+        if !flux.enable_proxy_guard.unwrap_or_default() {
             logging!(info, Type::Core, "System proxy guard is disabled.");
             let _drained = Self::drain_guard(&guard).await;
             return true;
@@ -328,9 +328,9 @@ impl Sysopt {
             info,
             Type::Core,
             "Updating system proxy with duration: {} seconds",
-            verge.proxy_guard_duration.unwrap_or(30)
+            flux.proxy_guard_duration.unwrap_or(30)
         );
-        guard.set_interval(Duration::from_secs(verge.proxy_guard_duration.unwrap_or(30)));
+        guard.set_interval(Duration::from_secs(flux.proxy_guard_duration.unwrap_or(30)));
         logging!(info, Type::Core, "Starting system proxy guard...");
         if !guard.start() {
             logging!(
@@ -381,7 +381,7 @@ impl Sysopt {
     )]
     pub(super) async fn update_sysproxy(&self) -> Result<()> {
         let mut proxy_state = self.proxy_state_lock.lock().await;
-        let verge = Config::verge().await.latest_arc();
+        let flux = Config::flux().await.latest_arc();
         // Configured, not live: this runs while the Core is being started or restarted, and
         // asking a Core that is not up yet would only fall back here anyway.
         let port = MixedPort::desired().await;
@@ -389,10 +389,10 @@ impl Sysopt {
         let bypass = get_bypass().await;
 
         let (sys_enable, pac_enable, proxy_host, proxy_guard) = (
-            verge.enable_system_proxy.unwrap_or_default(),
-            verge.proxy_auto_config.unwrap_or_default(),
-            verge.proxy_host.as_deref().unwrap_or("127.0.0.1"),
-            verge.enable_proxy_guard.unwrap_or_default(),
+            flux.enable_system_proxy.unwrap_or_default(),
+            flux.proxy_auto_config.unwrap_or_default(),
+            flux.proxy_host.as_deref().unwrap_or("127.0.0.1"),
+            flux.enable_proxy_guard.unwrap_or_default(),
         );
 
         let (sys, auto, guard_type) = {

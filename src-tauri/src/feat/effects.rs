@@ -1,11 +1,11 @@
-use crate::config::IVerge;
+use crate::config::IFlux;
 use std::collections::BTreeSet;
 
 /// Variant order defines execution dependency order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) enum Effect {
     RestartCore,
-    ClashConfig,
+    FluxConfig,
     Autostart,
     Language,
     SystemProxy,
@@ -41,17 +41,17 @@ macro_rules! select_field {
         if $field.is_some() { $effects.after_commit.insert(AfterCommit::$effect); }
     };
     ($effects:ident, $field:ident, Tun) => {
-        select_field!($effects, $field, [ClashConfig, TrayMenu, TrayTooltip, TrayIcon]);
+        select_field!($effects, $field, [FluxConfig, TrayMenu, TrayTooltip, TrayIcon]);
         #[cfg(target_os = "linux")]
         if *$field == Some(true) { $effects.before_commit.insert(Effect::RestartCore); }
     };
 }
 
-macro_rules! verge_registry {
+macro_rules! flux_registry {
     ($( $(#[$cfg:meta])* $field:ident => $rule:tt; )*) => {
-        pub(super) fn verge_effects(patch: &IVerge) -> EffectPlan {
+        pub(super) fn flux_effects(patch: &IFlux) -> EffectPlan {
             // No rest pattern: even fields omitted by serde must be classified at compile time.
-            let IVerge { $( $(#[$cfg])* $field, )* } = patch;
+            let IFlux { $( $(#[$cfg])* $field, )* } = patch;
             let mut effects = EffectPlan::default();
             $( $(#[$cfg])* { select_field!(effects, $field, $rule); } )*
             effects
@@ -59,7 +59,7 @@ macro_rules! verge_registry {
     };
 }
 
-verge_registry! {
+flux_registry! {
     app_log_level => [LogLevel];
     app_log_max_size => [LogFile];
     app_log_max_count => [LogFile];
@@ -99,7 +99,7 @@ verge_registry! {
     proxy_host => [SystemProxy];
     theme_setting => NoEffect;
     web_ui_list => NoEffect;
-    clash_core => NoEffect;
+    flux_core => NoEffect;
     hotkeys => [Hotkey, TrayMenu];
     enable_global_hotkey => NoEffect;
     home_cards => NoEffect;
@@ -118,18 +118,18 @@ verge_registry! {
     auto_backup_interval_hours => (AfterCommit BackupSettings);
     auto_backup_on_change => (AfterCommit BackupSettings);
     #[cfg(not(target_os = "windows"))]
-    verge_redir_port => [RestartCore];
+    flux_redir_port => [RestartCore];
     #[cfg(not(target_os = "windows"))]
-    verge_redir_enabled => [RestartCore];
+    flux_redir_enabled => [RestartCore];
     #[cfg(target_os = "linux")]
-    verge_tproxy_port => [RestartCore];
+    flux_tproxy_port => [RestartCore];
     #[cfg(target_os = "linux")]
-    verge_tproxy_enabled => [RestartCore];
-    verge_mixed_port => [RestartCore];
-    verge_socks_port => [RestartCore];
-    verge_socks_enabled => [RestartCore];
-    verge_port => [RestartCore];
-    verge_http_enabled => [RestartCore];
+    flux_tproxy_enabled => [RestartCore];
+    flux_mixed_port => [RestartCore];
+    flux_socks_port => [RestartCore];
+    flux_socks_enabled => [RestartCore];
+    flux_port => [RestartCore];
+    flux_http_enabled => [RestartCore];
     webdav_url => NoEffect;
     webdav_username => NoEffect;
     webdav_password => NoEffect;
@@ -144,21 +144,21 @@ verge_registry! {
     enable_external_controller => [RestartCore];
 }
 
-pub(super) fn clash_effects(patch: &serde_yaml_ng::Mapping) -> EffectPlan {
-    use clash_verge_logging::{Type, logging};
+pub(super) fn flux_effects_core(patch: &serde_yaml_ng::Mapping) -> EffectPlan {
+    use flux_logging::{Type, logging};
     let mut effects = Effects::new();
     for key in patch.keys() {
         effects.extend(match key.as_str() {
             Some("secret" | "external-controller") => &[Effect::RestartCore][..],
-            Some("allow-lan") => &[Effect::ClashConfig][..],
-            Some("mode") => &[Effect::ClashConfig, Effect::TrayMenu, Effect::TrayIcon][..],
+            Some("allow-lan") => &[Effect::FluxConfig][..],
+            Some("mode") => &[Effect::FluxConfig, Effect::TrayMenu, Effect::TrayIcon][..],
             _ => {
                 logging!(
                     warn,
                     Type::Config,
-                    "Unregistered Clash configuration key {key:?}; reloading configuration"
+                    "Unregistered Flux configuration key {key:?}; reloading configuration"
                 );
-                &[Effect::ClashConfig][..]
+                &[Effect::FluxConfig][..]
             }
         });
     }
@@ -166,10 +166,10 @@ pub(super) fn clash_effects(patch: &serde_yaml_ng::Mapping) -> EffectPlan {
     if effects.contains(&Effect::RestartCore) {
         effects.retain(|effect| *effect == Effect::RestartCore);
     } else if patch.contains_key("allow-lan") {
-        effects.retain(|effect| *effect == Effect::ClashConfig);
+        effects.retain(|effect| *effect == Effect::FluxConfig);
     }
     if patch.is_empty() {
-        effects.insert(Effect::ClashConfig);
+        effects.insert(Effect::FluxConfig);
     }
     EffectPlan {
         before_commit: effects,
@@ -181,31 +181,31 @@ pub(super) fn clash_effects(patch: &serde_yaml_ng::Mapping) -> EffectPlan {
 mod tests {
     use super::*;
 
-    fn verge_patch(mutate: impl FnOnce(&mut IVerge)) -> IVerge {
-        let mut patch = IVerge::default();
+    fn flux_patch(mutate: impl FnOnce(&mut IFlux)) -> IFlux {
+        let mut patch = IFlux::default();
         mutate(&mut patch);
         patch
     }
 
     #[test]
-    fn representative_verge_patches_map_to_frozen_effects() {
-        assert_eq!(verge_effects(&IVerge::default()).before_commit, Effects::new());
+    fn representative_flux_patches_map_to_frozen_effects() {
+        assert_eq!(flux_effects(&IFlux::default()).before_commit, Effects::new());
 
-        let cases: [(IVerge, &[Effect]); 9] = [
+        let cases: [(IFlux, &[Effect]); 9] = [
             (
-                verge_patch(|p| p.verge_mixed_port = Some(27899)),
+                flux_patch(|p| p.flux_mixed_port = Some(27899)),
                 &[Effect::RestartCore],
             ),
             (
-                verge_patch(|p| p.language = Some("zh".into())),
+                flux_patch(|p| p.language = Some("zh".into())),
                 &[Effect::TrayMenu, Effect::TrayTooltip, Effect::Language],
             ),
             (
-                verge_patch(|p| p.hotkeys = Some(vec!["CmdOrCtrl+K".into()])),
+                flux_patch(|p| p.hotkeys = Some(vec!["CmdOrCtrl+K".into()])),
                 &[Effect::Hotkey, Effect::TrayMenu],
             ),
             (
-                verge_patch(|p| p.enable_system_proxy = Some(true)),
+                flux_patch(|p| p.enable_system_proxy = Some(true)),
                 &[
                     Effect::SystemProxy,
                     Effect::TrayIcon,
@@ -214,38 +214,38 @@ mod tests {
                 ],
             ),
             (
-                verge_patch(|p| p.system_proxy_bypass = Some("localhost".into())),
+                flux_patch(|p| p.system_proxy_bypass = Some("localhost".into())),
                 &[Effect::SystemProxy],
             ),
             (
-                verge_patch(|p| p.use_default_bypass = Some(false)),
+                flux_patch(|p| p.use_default_bypass = Some(false)),
                 &[Effect::SystemProxy],
             ),
             (
-                verge_patch(|p| p.proxy_host = Some("localhost".into())),
+                flux_patch(|p| p.proxy_host = Some("localhost".into())),
                 &[Effect::SystemProxy],
             ),
             (
-                verge_patch(|p| p.tray_event = Some("show_main_window".into())),
+                flux_patch(|p| p.tray_event = Some("show_main_window".into())),
                 &[Effect::TrayClick],
             ),
-            (verge_patch(|p| p.theme_mode = Some("dark".into())), &[]),
+            (flux_patch(|p| p.theme_mode = Some("dark".into())), &[]),
         ];
         for (patch, expected) in cases {
             assert_eq!(
-                verge_effects(&patch).before_commit,
+                flux_effects(&patch).before_commit,
                 expected.iter().copied().collect::<Effects>(),
                 "patch mapping drifted for {expected:?}"
             );
         }
 
-        let tun = verge_patch(|p| p.enable_tun_mode = Some(true));
+        let tun = flux_patch(|p| p.enable_tun_mode = Some(true));
         #[cfg(target_os = "linux")]
         assert_eq!(
-            verge_effects(&tun).before_commit,
+            flux_effects(&tun).before_commit,
             [
                 Effect::RestartCore,
-                Effect::ClashConfig,
+                Effect::FluxConfig,
                 Effect::TrayIcon,
                 Effect::TrayMenu,
                 Effect::TrayTooltip,
@@ -255,9 +255,9 @@ mod tests {
         );
         #[cfg(not(target_os = "linux"))]
         assert_eq!(
-            verge_effects(&tun).before_commit,
+            flux_effects(&tun).before_commit,
             [
-                Effect::ClashConfig,
+                Effect::FluxConfig,
                 Effect::TrayIcon,
                 Effect::TrayMenu,
                 Effect::TrayTooltip,
@@ -267,7 +267,7 @@ mod tests {
         );
     }
 
-    fn clash_mapping(pairs: &[(&str, &str)]) -> serde_yaml_ng::Mapping {
+    fn flux_mapping(pairs: &[(&str, &str)]) -> serde_yaml_ng::Mapping {
         let mut mapping = serde_yaml_ng::Mapping::new();
         for (key, value) in pairs {
             mapping.insert((*key).into(), (*value).into());
@@ -276,31 +276,31 @@ mod tests {
     }
 
     #[test]
-    fn clash_keys_map_to_frozen_effects() {
+    fn flux_keys_map_to_frozen_effects() {
         let cases: [(serde_yaml_ng::Mapping, &[Effect]); 7] = [
-            (clash_mapping(&[]), &[Effect::ClashConfig]),
-            (clash_mapping(&[("secret", "s")]), &[Effect::RestartCore]),
+            (flux_mapping(&[]), &[Effect::FluxConfig]),
+            (flux_mapping(&[("secret", "s")]), &[Effect::RestartCore]),
             (
-                clash_mapping(&[("mode", "rule")]),
-                &[Effect::ClashConfig, Effect::TrayIcon, Effect::TrayMenu],
+                flux_mapping(&[("mode", "rule")]),
+                &[Effect::FluxConfig, Effect::TrayIcon, Effect::TrayMenu],
             ),
-            (clash_mapping(&[("allow-lan", "true")]), &[Effect::ClashConfig]),
-            (clash_mapping(&[("not-a-known-key", "1")]), &[Effect::ClashConfig]),
+            (flux_mapping(&[("allow-lan", "true")]), &[Effect::FluxConfig]),
+            (flux_mapping(&[("not-a-known-key", "1")]), &[Effect::FluxConfig]),
             // Restart supersedes reload; allow-lan precedes mode.
             (
-                clash_mapping(&[("secret", "s"), ("mode", "rule")]),
+                flux_mapping(&[("secret", "s"), ("mode", "rule")]),
                 &[Effect::RestartCore],
             ),
             (
-                clash_mapping(&[("allow-lan", "true"), ("mode", "rule")]),
-                &[Effect::ClashConfig],
+                flux_mapping(&[("allow-lan", "true"), ("mode", "rule")]),
+                &[Effect::FluxConfig],
             ),
         ];
         for (patch, expected) in cases {
             assert_eq!(
-                clash_effects(&patch).before_commit,
+                flux_effects(&patch).before_commit,
                 expected.iter().copied().collect::<Effects>(),
-                "clash mapping drifted for {expected:?}"
+                "flux mapping drifted for {expected:?}"
             );
         }
     }

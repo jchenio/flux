@@ -1,14 +1,14 @@
 use super::{CoreManager, RunningMode};
-use crate::config::{Config, IVerge};
+use crate::config::{Config, IFlux};
 use crate::core::handle::Handle;
-use crate::core::manager::CLASH_LOGGER;
+use crate::core::manager::FLUX_LOGGER;
 use crate::core::proxy_control::{self, SysproxyFailure};
 use crate::core::service::{SERVICE_MANAGER, ServiceStatus};
 use anyhow::Result;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::{mem::DropGuard, path::Path};
 #[cfg(target_os = "windows")]
-use tauri_plugin_clash_verge_sysinfo::is_current_app_handle_admin;
+use tauri_plugin_flux_sysinfo::is_current_app_handle_admin;
 use tristr::alias::String;
 
 #[cfg(any(target_os = "windows", test))]
@@ -208,7 +208,7 @@ where
     };
     let refusal = error.downcast_ref::<crate::core::service::ServiceStartRefusal>();
     let location_refused = refusal.is_some_and(|refusal| {
-        refusal.code == clash_verge_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16
+        refusal.code == flux_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16
     });
     if refusal.is_some() && !location_refused {
         return Err(error);
@@ -378,7 +378,7 @@ impl CoreManager {
         let _config_update = DropGuard::new((), |()| {
             self.finish_config_update();
         });
-        // Lock order is config then lifecycle. disable_tun_and_persist commits the shared Verge
+        // Lock order is config then lifecycle. disable_tun_and_persist commits the shared Flux
         // draft without claiming it, so without this it can commit another transaction's staged patch.
         let config_write = Config::lock_config_write().await;
         let _life = self.lifecycle_lock.lock().await;
@@ -392,7 +392,7 @@ impl CoreManager {
             }
             #[cfg(target_os = "windows")]
             if matches!(*mode, RunningMode::NotRunning) {
-                clash_verge_service_ipc::execution::check_sidecar_available()
+                flux_service_ipc::execution::check_sidecar_available()
                     .await
                     .map_err(super::state::explain_core_occupancy)?;
             }
@@ -402,7 +402,7 @@ impl CoreManager {
             // Settling on Sidecar is what makes the verdict final, so ask only once it is recorded.
             // Elevation alone carries TUN on Sidecar; a Sidecar that cannot must write it off.
             let prepared = async {
-                let tun_enabled = Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false);
+                let tun_enabled = Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false);
                 if crate::core::runstate::RUN_STATE
                     .state()
                     .tun_should_be_disabled(tun_enabled)
@@ -472,7 +472,7 @@ impl CoreManager {
             },
             || async {
                 // Must be asked after the uninstall: until then the Service still makes TUN capable.
-                let tun_enabled = Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false);
+                let tun_enabled = Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false);
                 if crate::core::runstate::RUN_STATE
                     .state()
                     .tun_should_be_disabled(tun_enabled)
@@ -558,7 +558,7 @@ impl CoreManager {
                 == crate::core::notification::FailedOperation::SystemProxyRestore;
         #[cfg(target_os = "macos")]
         if defer_until_network
-            && Config::verge()
+            && Config::flux()
                 .await
                 .latest_arc()
                 .enable_system_proxy
@@ -612,7 +612,7 @@ impl CoreManager {
             );
         }
         // tell the window when a background apply lands
-        Handle::refresh_verge();
+        Handle::refresh_app();
         crate::core::notification::retire_sidecar_failure();
         Ok(())
     }
@@ -654,7 +654,7 @@ impl CoreManager {
                     run_service_start_with_sidecar_fallback(
                         || self.start_core_by_service(),
                         || async {
-                            clash_verge_service_ipc::execution::check_sidecar_available()
+                            flux_service_ipc::execution::check_sidecar_available()
                                 .await
                                 .map_err(super::state::explain_core_occupancy)
                         },
@@ -697,7 +697,7 @@ impl CoreManager {
             ServiceHealth::VersionMismatch => "registered service is unavailable or incompatible".to_owned(),
             _ => return Ok(()),
         };
-        if let Err(error) = clash_verge_service_ipc::execution::check_sidecar_available()
+        if let Err(error) = flux_service_ipc::execution::check_sidecar_available()
             .await
             .map_err(super::state::explain_core_occupancy)
         {
@@ -763,7 +763,7 @@ impl CoreManager {
     }
 
     async fn stop_core_unprepared_inner(&self) -> Result<()> {
-        CLASH_LOGGER.clear_logs();
+        FLUX_LOGGER.clear_logs();
         let result = match *self.get_running_mode() {
             RunningMode::Service => self.stop_core_by_service().await,
             RunningMode::Sidecar => self.stop_core_by_sidecar_unprepared().await,
@@ -807,19 +807,19 @@ impl CoreManager {
         .await
     }
 
-    #[tracing::instrument(skip_all, level = "info", fields(core = %clash_core))]
-    pub async fn change_core(&self, clash_core: &String) -> Result<()> {
-        if !IVerge::VALID_CLASH_CORES.contains(&clash_core.as_str()) {
-            anyhow::bail!("invalid clash core: {clash_core}");
+    #[tracing::instrument(skip_all, level = "info", fields(core = %flux_core))]
+    pub async fn change_core(&self, flux_core: &String) -> Result<()> {
+        if !IFlux::VALID_FLUX_CORES.contains(&flux_core.as_str()) {
+            anyhow::bail!("invalid flux core: {flux_core}");
         }
 
-        Config::verge().await.edit_draft(|d| {
-            d.clash_core = Some(clash_core.to_owned());
+        Config::flux().await.edit_draft(|d| {
+            d.flux_core = Some(flux_core.to_owned());
         });
-        Config::verge().await.apply();
+        Config::flux().await.apply();
 
-        let verge_data = Config::verge().await.latest_arc();
-        verge_data.save_file().await?;
+        let flux_data = Config::flux().await.latest_arc();
+        flux_data.save_file().await?;
         self.update_config_checked().await
     }
 
@@ -827,7 +827,7 @@ impl CoreManager {
         #[cfg(target_os = "windows")]
         self.wait_for_service_if_needed().await;
 
-        let service_required = Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false);
+        let service_required = Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false);
         if service_required
             && matches!(SERVICE_MANAGER.current().await, ServiceStatus::NotInstalled)
             && SERVICE_MANAGER.require_install_for_session().is_err()
@@ -841,7 +841,7 @@ impl CoreManager {
     async fn wait_for_service_if_needed(&self) {
         use crate::{config::Config, constants::timing};
 
-        let tun_enabled = Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false);
+        let tun_enabled = Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false);
         let service_ready = matches!(SERVICE_MANAGER.current().await, ServiceStatus::Ready);
         let is_admin = is_current_app_handle_admin(Handle::app_handle());
 
@@ -1421,8 +1421,8 @@ mod tests {
             let result = super::run_service_start_with_sidecar_fallback(
                 || async {
                     Err(crate::core::service::ServiceStartRefusal {
-                        code: clash_verge_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16,
-                        core_path: "verge-mihomo.exe".into(),
+                        code: flux_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16,
+                        core_path: "flux-core.exe".into(),
                         message: "no administrator-approved copy is installed".into(),
                     }
                     .into())

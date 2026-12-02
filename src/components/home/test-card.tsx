@@ -18,7 +18,7 @@ import youtube from '@/assets/image/test/youtube.svg?raw'
 import { SortableItem } from '@/components/base'
 import { TestItem } from '@/components/test/test-item'
 import { TestViewer, type TestViewerRef } from '@/components/test/test-viewer'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { emitTestAll } from '@/services/bus'
 
 import { EnhancedCard } from './enhanced-card'
@@ -69,19 +69,19 @@ const DEFAULT_TEST_LIST = [
 
 export const TestCard = () => {
   const { t } = useTranslation()
-  const { verge, mutateVerge, patchVerge } = useVerge()
+  const { flux, mutateFlux, patchFlux } = useFlux()
   const viewerRef = useRef<TestViewerRef>(null)
 
   // 使用useMemo优化测试列表，避免每次渲染重新计算
   const testList = useMemo(() => {
-    return verge?.test_list ?? DEFAULT_TEST_LIST
-  }, [verge?.test_list])
+    return flux?.test_list ?? DEFAULT_TEST_LIST
+  }, [flux?.test_list])
 
   // 使用useCallback优化函数引用，避免不必要的重新渲染
   const onTestListItemChange = useCallback(
-    (uid: string, patch?: Partial<IVergeTestItem>) => {
+    (uid: string, patch?: Partial<IFluxTestItem>) => {
       if (!patch) {
-        mutateVerge()
+        mutateFlux()
         return
       }
 
@@ -89,18 +89,18 @@ export const TestCard = () => {
         x.uid === uid ? { ...x, ...patch } : x,
       )
 
-      mutateVerge((prev) => ({ ...prev, test_list: newList }))
+      mutateFlux((prev) => ({ ...prev, test_list: newList }))
     },
-    [testList, mutateVerge],
+    [testList, mutateFlux],
   )
 
   const onDeleteTestListItem = useCallback(
     (uid: string) => {
       const newList = testList.filter((x) => x.uid !== uid)
-      patchVerge({ test_list: newList })
-      mutateVerge((prev) => ({ ...prev, test_list: newList }))
+      patchFlux({ test_list: newList })
+      mutateFlux((prev) => ({ ...prev, test_list: newList }))
     },
-    [testList, patchVerge, mutateVerge],
+    [testList, patchFlux, mutateFlux],
   )
 
   const onDragEnd = useCallback(
@@ -131,10 +131,10 @@ export const TestCard = () => {
       newList.splice(newIndex, 0, removed)
 
       // 优化：先本地更新，再异步 patch，避免UI卡死
-      mutateVerge((prev) => ({ ...prev, test_list: newList }))
+      mutateFlux((prev) => ({ ...prev, test_list: newList }))
       const patchFn = () => {
         try {
-          patchVerge({ test_list: newList })
+          patchFlux({ test_list: newList })
         } catch {}
       }
       if (window.requestIdleCallback) {
@@ -143,15 +143,15 @@ export const TestCard = () => {
         setTimeout(patchFn, 0)
       }
     },
-    [testList, mutateVerge, patchVerge],
+    [testList, mutateFlux, patchFlux],
   )
 
-  // 仅在verge首次加载时初始化测试列表
+  // 仅在flux首次加载时初始化测试列表
   useEffect(() => {
-    if (verge && !verge.test_list) {
-      patchVerge({ test_list: DEFAULT_TEST_LIST })
+    if (flux && !flux.test_list) {
+      patchFlux({ test_list: DEFAULT_TEST_LIST })
     }
-  }, [verge, patchVerge])
+  }, [flux, patchFlux])
 
   // 使用useMemo优化UI内容，减少渲染计算
   const renderTestItems = useMemo(

@@ -5,7 +5,7 @@ mod state;
 
 use anyhow::Result;
 use arc_swap::ArcSwapOption;
-use clash_verge_logging::{LogRing, Type, logging};
+use flux_logging::{LogRing, Type, logging};
 use std::{
     fmt,
     sync::{
@@ -18,7 +18,7 @@ use std::{
 use crate::core::runstate::{RUN_STATE, RealEnv, RunStateStore};
 use crate::singleton;
 
-pub(crate) static CLASH_LOGGER: LazyLock<Arc<LogRing>> = LazyLock::new(|| Arc::new(LogRing::new()));
+pub(crate) static FLUX_LOGGER: LazyLock<Arc<LogRing>> = LazyLock::new(|| Arc::new(LogRing::new()));
 
 tokio::task_local! {
     static PROFILE_SELECTIONS_PENDING_COMMIT: bool;

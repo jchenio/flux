@@ -1,5 +1,5 @@
 import { Context, createContext, use } from 'react'
-import { BaseConfig, Rule, RuleProvider } from 'tauri-plugin-mihomo-api'
+import { BaseConfig, Rule, RuleProvider } from 'tauri-plugin-flux-core-api'
 
 import type { ProxyViewV1 } from '@/types/proxy-view'
 
@@ -14,9 +14,9 @@ export interface RulesContextType {
   ruleProviders: Record<string, RuleProvider | undefined>
 }
 
-export interface ClashConfigContextType {
-  clashConfig: BaseConfig | undefined
-  isClashConfigPending: boolean
+export interface FluxConfigContextType {
+  fluxConfig: BaseConfig | undefined
+  isFluxConfigPending: boolean
 }
 
 export interface SystemContextType {
@@ -32,7 +32,7 @@ export interface CoreDataStatusContextType {
 
 export interface RefreshersContextType {
   refreshProxy: () => Promise<unknown>
-  refreshClashConfig: () => Promise<unknown>
+  refreshFluxConfig: () => Promise<unknown>
   refreshRules: () => Promise<unknown>
   refreshSysproxy: () => Promise<unknown>
   refreshRuleProviders: () => Promise<unknown>
@@ -41,7 +41,7 @@ export interface RefreshersContextType {
 
 export const ProxiesContext = createContext<ProxiesContextType | null>(null)
 export const RulesContext = createContext<RulesContextType | null>(null)
-export const ClashConfigContext = createContext<ClashConfigContextType | null>(
+export const FluxConfigContext = createContext<FluxConfigContextType | null>(
   null,
 )
 export const SystemContext = createContext<SystemContextType | null>(null)
@@ -69,8 +69,8 @@ export const useRulesData = () => {
   }
 }
 
-export const useClashConfigData = (): ClashConfigContextType =>
-  useCtx(ClashConfigContext, 'useClashConfigData')
+export const useFluxConfigData = (): FluxConfigContextType =>
+  useCtx(FluxConfigContext, 'useFluxConfigData')
 
 export const useSystemData = (): SystemContextType =>
   useCtx(SystemContext, 'useSystemData')

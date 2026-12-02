@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
-import { MihomoWebSocket } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
 
 const MAX_CLOSED_CONNS_NUM = 500
 const CONNECTION_UPDATE_THROTTLE_MS = 500
@@ -288,14 +288,14 @@ interface SocketSupervisor {
 
 const createSocketSupervisor = (options: {
   listeners: Set<ConnectionListener>
-  connectSocket: () => Promise<MihomoWebSocket>
+  connectSocket: () => Promise<FluxCoreWebSocket>
   onText: (data: string) => void
   closeLogLabel: string
   onIdle?: () => void
 }): SocketSupervisor => {
   const { listeners, connectSocket, onText, closeLogLabel, onIdle } = options
   const hasSubscribers = () => listeners.size > 0
-  let socket: MihomoWebSocket | null = null
+  let socket: FluxCoreWebSocket | null = null
   let connecting = false
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null
 
@@ -397,7 +397,7 @@ const handleSummaryText = (messageData: string) => {
 
 const connectionSupervisor = createSocketSupervisor({
   listeners: connectionListeners,
-  connectSocket: () => MihomoWebSocket.connect_connections(),
+  connectSocket: () => FluxCoreWebSocket.connect_connections(),
   onText: enqueueConnectionMessage,
   closeLogLabel: 'connection',
   onIdle: clearPendingMessage,
@@ -405,7 +405,7 @@ const connectionSupervisor = createSocketSupervisor({
 
 const summarySupervisor = createSocketSupervisor({
   listeners: summaryListeners,
-  connectSocket: () => MihomoWebSocket.connect_connections_count(),
+  connectSocket: () => FluxCoreWebSocket.connect_connections_count(),
   onText: handleSummaryText,
   closeLogLabel: 'connections count',
 })

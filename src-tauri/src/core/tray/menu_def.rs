@@ -1,4 +1,4 @@
-use clash_verge_i18n::t;
+use flux_i18n::t;
 use std::borrow::Cow;
 
 macro_rules! define_menu {
@@ -43,9 +43,9 @@ define_menu! {
     open_dir => OPEN_DIR, "tray_open_dir", "tray.openDir",
     app_log => APP_LOG, "tray_app_log", "tray.appLog",
     core_log => CORE_LOG, "tray_core_log", "tray.coreLog",
-    restart_clash => RESTART_CLASH, "tray_restart_clash", "tray.restartClash",
+    restart_flux => RESTART_FLUX, "tray_restart_flux", "tray.restartFlux",
     restart_app => RESTART_APP, "tray_restart_app", "tray.restartApp",
-    verge_version => VERGE_VERSION, "tray_verge_version", "tray.vergeVersion",
+    flux_version => FLUX_VERSION, "tray_flux_version", "tray.fluxVersion",
     more => MORE, "tray_more", "tray.more",
     exit => EXIT, "tray_exit", "tray.exit",
 }

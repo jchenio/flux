@@ -1,4 +1,4 @@
-import { MihomoWebSocket } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
 
 import { subscribe, scenario } from './replay'
 
@@ -39,14 +39,14 @@ export function installAdapter() {
         callbacks.clear()
         data.perfSubscriptions = String(Number(data.perfSubscriptions) - 1)
       },
-    } as unknown as MihomoWebSocket
+    } as unknown as FluxCoreWebSocket
   }
-  MihomoWebSocket.connect_logs = async () => connect('logs')
-  MihomoWebSocket.connect_connections = async () => connect('connections')
-  MihomoWebSocket.connect_traffic = async () => connect('traffic')
+  FluxCoreWebSocket.connect_logs = async () => connect('logs')
+  FluxCoreWebSocket.connect_connections = async () => connect('connections')
+  FluxCoreWebSocket.connect_traffic = async () => connect('traffic')
   if (scenario === 'logs')
     localStorage.setItem(
-      'clash-log',
+      'flux-log',
       JSON.stringify({
         enable: true,
         logLevel: 'INFO',

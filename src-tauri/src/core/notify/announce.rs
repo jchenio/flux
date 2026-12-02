@@ -4,8 +4,8 @@ use std::time::Duration;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refresh {
-    Clash,
-    Verge,
+    Core,
+    App,
     Profiles,
     Proxies,
 }
@@ -44,8 +44,8 @@ pub fn announce(refresh: Refresh) {
 
 fn emit(refresh: Refresh) {
     Handle::send_event(match refresh {
-        Refresh::Clash => FrontendEvent::RefreshClash,
-        Refresh::Verge => FrontendEvent::RefreshVerge,
+        Refresh::Core => FrontendEvent::RefreshCore,
+        Refresh::App => FrontendEvent::RefreshApp,
         Refresh::Profiles => FrontendEvent::RefreshProfiles,
         Refresh::Proxies => FrontendEvent::RefreshProxyConfig,
     });
@@ -59,17 +59,17 @@ mod tests {
     async fn bursts_keep_each_refresh_kind_and_rearm_during_delivery() -> anyhow::Result<()> {
         let batch = RefreshBatch::default();
         let delivered = Mutex::new(Vec::new());
-        assert!(batch.enqueue(Refresh::Clash));
-        for refresh in [Refresh::Verge, Refresh::Clash, Refresh::Profiles, Refresh::Proxies] {
+        assert!(batch.enqueue(Refresh::Core));
+        for refresh in [Refresh::Core, Refresh::App, Refresh::Profiles, Refresh::Proxies] {
             assert!(!batch.enqueue(refresh));
         }
         tokio::time::timeout(Duration::from_secs(1), async {
             batch
                 .flush(|refresh| {
                     delivered.lock().push(refresh);
-                    if refresh == Refresh::Clash {
-                        assert!(batch.enqueue(Refresh::Clash));
-                        assert!(!batch.enqueue(Refresh::Clash));
+                    if refresh == Refresh::Core {
+                        assert!(batch.enqueue(Refresh::Core));
+                        assert!(!batch.enqueue(Refresh::Core));
                     }
                 })
                 .await;
@@ -79,14 +79,14 @@ mod tests {
         assert_eq!(
             *delivered.lock(),
             [
-                Refresh::Clash,
-                Refresh::Verge,
+                Refresh::Core,
+                Refresh::App,
                 Refresh::Profiles,
                 Refresh::Proxies,
-                Refresh::Clash
+                Refresh::Core
             ]
         );
-        assert!(batch.enqueue(Refresh::Verge));
+        assert!(batch.enqueue(Refresh::Core));
         Ok(())
     }
 }

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import { Switch, TooltipIcon, switchChangeValue } from '@/components/base'
 import ProxyControlSwitches from '@/components/shared/proxy-control-switches'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 
 import { GuardState } from './mods/guard-state'
 import { SettingList, SettingItem } from './mods/setting-comp'
@@ -15,12 +15,12 @@ interface Props {
 const SettingSystem = ({ onError }: Props) => {
   const { t } = useTranslation()
 
-  const { verge, mutateVerge, patchVerge } = useVerge()
+  const { flux, mutateFlux, patchFlux } = useFlux()
 
-  const { enable_auto_launch, enable_silent_start } = verge ?? {}
+  const { enable_auto_launch, enable_silent_start } = flux ?? {}
 
-  const onChangeData = (patch: Partial<IVergeConfig>) => {
-    mutateVerge((prev) => ({ ...prev, ...patch }))
+  const onChangeData = (patch: Partial<IFluxConfig>) => {
+    mutateFlux((prev) => ({ ...prev, ...patch }))
   }
 
   return (
@@ -53,7 +53,7 @@ const SettingSystem = ({ onError }: Props) => {
           }}
           onGuard={async (e) => {
             try {
-              await patchVerge({ enable_auto_launch: e })
+              await patchFlux({ enable_auto_launch: e })
               return Promise.resolve()
             } catch (error) {
               // 如果出错，恢复原始状态
@@ -82,7 +82,7 @@ const SettingSystem = ({ onError }: Props) => {
           onCatch={onError}
           onFormat={switchChangeValue}
           onChange={(e) => onChangeData({ enable_silent_start: e })}
-          onGuard={(e) => patchVerge({ enable_silent_start: e })}
+          onGuard={(e) => patchFlux({ enable_silent_start: e })}
         >
           <Switch edge="end" />
         </GuardState>

@@ -4,10 +4,10 @@ import { useLockFn } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
-import SettingClash from '@/components/setting/setting-clash'
+import SettingFlux from '@/components/setting/setting-flux'
 import SettingSystem from '@/components/setting/setting-system'
-import SettingVergeAdvanced from '@/components/setting/setting-verge-advanced'
-import SettingVergeBasic from '@/components/setting/setting-verge-basic'
+import SettingFluxAdvanced from '@/components/setting/setting-flux-advanced'
+import SettingFluxBasic from '@/components/setting/setting-flux-basic'
 import { SettingsSearch } from '@/components/setting/settings-search'
 import { showNotice } from '@/services/notice-service'
 import { useThemeMode } from '@/services/states'
@@ -21,19 +21,19 @@ const SettingPage = () => {
   }
 
   const toGithubRepo = useLockFn(() =>
-    openExternalUrl('https://github.com/clash-verge-rev/clash-verge-rev').catch(
+    openExternalUrl('https://github.com/jchenio/flux').catch(
       onError,
     ),
   )
 
   const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://clash-verge-rev.github.io/index.html').catch(
+    openExternalUrl('https://flux.github.io/index.html').catch(
       onError,
     ),
   )
 
   const toTelegramChannel = useLockFn(() =>
-    openExternalUrl('https://t.me/clash_verge_re').catch(onError),
+    openExternalUrl('https://t.me/flux_re').catch(onError),
   )
 
   const mode = useThemeMode()
@@ -110,7 +110,7 @@ const SettingPage = () => {
                   backgroundColor: isDark ? '#282a36' : '#ffffff',
                 }}
               >
-                <SettingClash onError={onError} />
+                <SettingFlux onError={onError} />
               </Box>
             </Grid>
             <Grid size={6}>
@@ -121,7 +121,7 @@ const SettingPage = () => {
                   backgroundColor: isDark ? '#282a36' : '#ffffff',
                 }}
               >
-                <SettingVergeBasic onError={onError} />
+                <SettingFluxBasic onError={onError} />
               </Box>
               <Box
                 sx={{
@@ -129,7 +129,7 @@ const SettingPage = () => {
                   backgroundColor: isDark ? '#282a36' : '#ffffff',
                 }}
               >
-                <SettingVergeAdvanced onError={onError} />
+                <SettingFluxAdvanced onError={onError} />
               </Box>
             </Grid>
           </Grid>

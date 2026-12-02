@@ -1,12 +1,12 @@
 use crate::process::AsyncHandler;
 use crate::{
-    config::{Config, IVerge},
+    config::{Config, IFlux},
     feat::create_local_backup_with_namer,
     utils::dirs::local_backup_dir,
 };
 use anyhow::Result;
-use clash_verge_logging::{Type, logging};
-use clash_verge_task::scheduled_task::{self, Mailbox, Next, ScheduledTask};
+use flux_logging::{Type, logging};
+use flux_task::scheduled_task::{self, Mailbox, Next, ScheduledTask};
 use std::{
     path::PathBuf,
     sync::{Arc, LazyLock},
@@ -51,16 +51,16 @@ impl AutoBackupSettings {
             .then(|| Duration::from_secs(self.interval_hours * 3600))
     }
 
-    fn from_verge(verge: &IVerge) -> Self {
-        let interval = verge
+    fn from_flux(flux: &IFlux) -> Self {
+        let interval = flux
             .auto_backup_interval_hours
             .unwrap_or(DEFAULT_INTERVAL_HOURS)
             .clamp(MIN_INTERVAL_HOURS, MAX_INTERVAL_HOURS);
 
         Self {
-            schedule_enabled: verge.enable_auto_backup_schedule.unwrap_or(false),
+            schedule_enabled: flux.enable_auto_backup_schedule.unwrap_or(false),
             interval_hours: interval,
-            change_enabled: verge.auto_backup_on_change.unwrap_or(true),
+            change_enabled: flux.auto_backup_on_change.unwrap_or(true),
         }
     }
 }
@@ -121,11 +121,11 @@ static BACKUP_REQUESTS: LazyLock<Arc<Mailbox<BackupInput>>> =
 
 pub(crate) async fn init() {
     let _write = Config::lock_config_write().await;
-    publish_settings(&Config::verge().await.data_arc());
+    publish_settings(&Config::flux().await.data_arc());
 }
 
-pub(crate) fn publish_settings(verge: &IVerge) {
-    let settings = AutoBackupSettings::from_verge(verge);
+pub(crate) fn publish_settings(flux: &IFlux) {
+    let settings = AutoBackupSettings::from_flux(flux);
     BACKUP_REQUESTS.update(|pending| pending.update_settings(settings));
 }
 

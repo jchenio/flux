@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef } from '@/components/base'
 import { EditorViewer } from '@/components/profile/editor-viewer'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { defaultDarkTheme, defaultTheme } from '@/pages/_theme'
 import { showNotice } from '@/services/notice-service'
 
@@ -34,8 +34,8 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
   const [editorOpen, setEditorOpen] = useState(false)
   const [cssEditorValue, setCssEditorValue] = useState('')
   const [cssEditorSavedValue, setCssEditorSavedValue] = useState('')
-  const { verge, patchVerge } = useVerge()
-  const { theme_setting } = verge ?? {}
+  const { flux, patchFlux } = useFlux()
+  const { theme_setting } = flux ?? {}
   const [theme, setTheme] = useState(theme_setting || {})
   // Latest theme ref to avoid stale closures when saving CSS
   const themeRef = useRef(theme)
@@ -57,7 +57,7 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
 
   const onSave = useLockFn(async () => {
     try {
-      await patchVerge({ theme_setting: theme })
+      await patchFlux({ theme_setting: theme })
       setOpen(false)
     } catch (err) {
       showNotice.error(err)
@@ -73,35 +73,35 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
   const fieldDefinitions: Array<{ labelKey: string; key: ThemeKey }> = useMemo(
     () => [
       {
-        labelKey: 'settings.components.verge.theme.fields.primaryColor',
+        labelKey: 'settings.components.flux.theme.fields.primaryColor',
         key: 'primary_color',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.secondaryColor',
+        labelKey: 'settings.components.flux.theme.fields.secondaryColor',
         key: 'secondary_color',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.primaryText',
+        labelKey: 'settings.components.flux.theme.fields.primaryText',
         key: 'primary_text',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.secondaryText',
+        labelKey: 'settings.components.flux.theme.fields.secondaryText',
         key: 'secondary_text',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.infoColor',
+        labelKey: 'settings.components.flux.theme.fields.infoColor',
         key: 'info_color',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.warningColor',
+        labelKey: 'settings.components.flux.theme.fields.warningColor',
         key: 'warning_color',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.errorColor',
+        labelKey: 'settings.components.flux.theme.fields.errorColor',
         key: 'error_color',
       },
       {
-        labelKey: 'settings.components.verge.theme.fields.successColor',
+        labelKey: 'settings.components.flux.theme.fields.successColor',
         key: 'success_color',
       },
     ],
@@ -141,7 +141,7 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
   return (
     <BaseDialog
       open={open}
-      title={t('settings.components.verge.theme.title')}
+      title={t('settings.components.flux.theme.title')}
       okBtn={t('shared.actions.save')}
       cancelBtn={t('shared.actions.cancel')}
       contentSx={{ width: 400, maxHeight: 505, overflow: 'auto', pb: 0 }}
@@ -153,9 +153,9 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
       <List sx={{ pt: 0 }}>
         {fieldDefinitions.map((field) => renderItem(field.labelKey, field.key))}
 
-        <Item data-setting-target="settings.components.verge.theme.fields.fontFamily">
+        <Item data-setting-target="settings.components.flux.theme.fields.fontFamily">
           <ListItemText
-            primary={t('settings.components.verge.theme.fields.fontFamily')}
+            primary={t('settings.components.flux.theme.fields.fontFamily')}
           />
           <TextField
             {...textProps}
@@ -164,22 +164,22 @@ export function ThemeViewer(props: { ref?: React.Ref<DialogRef> }) {
             onKeyDown={(e) => e.key === 'Enter' && onSave()}
           />
         </Item>
-        <Item data-setting-target="settings.components.verge.theme.fields.cssInjection">
+        <Item data-setting-target="settings.components.flux.theme.fields.cssInjection">
           <ListItemText
-            primary={t('settings.components.verge.theme.fields.cssInjection')}
+            primary={t('settings.components.flux.theme.fields.cssInjection')}
           />
           <Button
-            data-setting-target="settings.components.verge.theme.actions.editCss"
+            data-setting-target="settings.components.flux.theme.actions.editCss"
             startIcon={<EditRounded />}
             variant="outlined"
             onClick={openCssEditor}
           >
-            {t('settings.components.verge.theme.actions.editCss')}
+            {t('settings.components.flux.theme.actions.editCss')}
           </Button>
           {editorOpen && (
             <EditorViewer
               open={true}
-              title={t('settings.components.verge.theme.dialogs.editCssTitle')}
+              title={t('settings.components.flux.theme.dialogs.editCssTitle')}
               value={cssEditorValue}
               language="css"
               path="theme-css.css"

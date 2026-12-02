@@ -1,5 +1,5 @@
 use anyhow::{Context as _, Result, anyhow, bail};
-use clash_verge_logging::{Type as LogType, logging};
+use flux_logging::{Type as LogType, logging};
 #[cfg(target_os = "macos")]
 use network_interface::{NetworkInterface, NetworkInterfaceConfig as _};
 use serde::{Deserialize, Serialize};
@@ -843,7 +843,7 @@ mod tests {
     }
 
     #[test]
-    fn localhost_matches_mihomo_ipv4_resolution() -> anyhow::Result<()> {
+    fn localhost_matches_flux_core_ipv4_resolution() -> anyhow::Result<()> {
         let (addresses, port) = super::parse_listener_address("localhost:7890")?;
         assert_eq!(addresses, vec![std::net::IpAddr::V4(Ipv4Addr::LOCALHOST)]);
         assert_eq!(port, 7890);

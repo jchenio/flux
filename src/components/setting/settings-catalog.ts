@@ -55,20 +55,20 @@ const sysproxy = {
   aliases: '代理 PAC bypass 绕过',
 } satisfies GroupDefaults
 
-const clash = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.title',
+const flux = {
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.title',
 } satisfies GroupDefaults
 
 const networkInterface = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.title',
   dialog: 'network-interface-viewer',
   aliases: 'network interface viewer',
 } satisfies GroupDefaults
 
 const dns = {
-  section: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
   path: 'settings.modals.dns.dialog.title',
   dialog: 'dns-viewer',
   fallback: 'dns-mode',
@@ -76,131 +76,131 @@ const dns = {
 } satisfies GroupDefaults
 
 const dnsReset = {
-  section: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
   path: 'settings.modals.dns.dialog.title',
   dialog: 'dns-viewer',
   aliases: 'dns viewer reset DNS 域名解析',
 } satisfies GroupDefaults
 
-const clashPort = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.modals.clashPort.title',
-  dialog: 'clash-port-viewer',
+const fluxPort = {
+  section: 'settings.sections.flux.title',
+  path: 'settings.modals.fluxPort.title',
+  dialog: 'flux-port-viewer',
 } satisfies GroupDefaults
 
 const controller = {
-  section: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
   path: 'settings.sections.externalController.title',
   dialog: 'controller-viewer',
 } satisfies GroupDefaults
 
 const externalControllerCors = {
-  section: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
   path: 'settings.sections.externalCors.title',
   dialog: 'external-controller-cors',
 } satisfies GroupDefaults
 
 const webUi = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.title',
   dialog: 'web-ui-viewer',
   aliases: 'web ui viewer',
 } satisfies GroupDefaults
 
 const webUiActions = {
-  section: 'settings.sections.clash.title',
+  section: 'settings.sections.flux.title',
   path: 'settings.modals.webUI.title',
   dialog: 'web-ui-viewer',
   fallback: 'web-ui-viewer',
 } satisfies GroupDefaults
 
-const clashCore = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.form.fields.clashCore',
-  dialog: 'clash-core-viewer',
+const fluxCore = {
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.form.fields.fluxCore',
+  dialog: 'flux-core-viewer',
   fallback: 'core-variants',
 } satisfies GroupDefaults
 
 const coreVariants = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.title',
-  dialog: 'clash-core-viewer',
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.title',
+  dialog: 'flux-core-viewer',
   aliases: 'core variants',
 } satisfies GroupDefaults
 
 const tunnels = {
-  section: 'settings.sections.clash.title',
-  path: 'settings.sections.clash.form.fields.tunnels.title',
+  section: 'settings.sections.flux.title',
+  path: 'settings.sections.flux.form.fields.tunnels.title',
   dialog: 'tunnels-viewer',
   fallback: 'tunnels-expand',
 } satisfies GroupDefaults
 
 const basic = {
-  section: 'settings.components.verge.basic.title',
-  path: 'settings.components.verge.basic.title',
+  section: 'settings.components.flux.basic.title',
+  path: 'settings.components.flux.basic.title',
 } satisfies GroupDefaults
 
 const theme = {
-  section: 'settings.components.verge.basic.title',
-  path: 'settings.components.verge.theme.title',
+  section: 'settings.components.flux.basic.title',
+  path: 'settings.components.flux.theme.title',
   dialog: 'theme-viewer',
 } satisfies GroupDefaults
 
 const layout = {
-  section: 'settings.components.verge.basic.title',
-  path: 'settings.components.verge.layout.title',
+  section: 'settings.components.flux.basic.title',
+  path: 'settings.components.flux.layout.title',
   dialog: 'layout-viewer',
   aliases: 'browse layout 布局 托盘',
 } satisfies GroupDefaults
 
 const layoutFields = {
-  section: 'settings.components.verge.basic.title',
-  path: 'settings.components.verge.basic.fields.layoutSetting',
+  section: 'settings.components.flux.basic.title',
+  path: 'settings.components.flux.basic.fields.layoutSetting',
   dialog: 'layout-viewer',
   aliases: 'layout 布局 托盘',
 } satisfies GroupDefaults
 
 const misc = {
-  section: 'settings.components.verge.basic.title',
+  section: 'settings.components.flux.basic.title',
   path: 'settings.modals.misc.title',
   dialog: 'misc-viewer',
   aliases: 'misc 杂项',
 } satisfies GroupDefaults
 
 const hotkey = {
-  section: 'settings.components.verge.basic.title',
+  section: 'settings.components.flux.basic.title',
   path: 'settings.modals.hotkey.title',
   dialog: 'hotkey-viewer',
 } satisfies GroupDefaults
 
 const advanced = {
-  section: 'settings.components.verge.advanced.title',
-  path: 'settings.components.verge.advanced.title',
+  section: 'settings.components.flux.advanced.title',
+  path: 'settings.components.flux.advanced.title',
 } satisfies GroupDefaults
 
 const backup = {
-  section: 'settings.components.verge.advanced.title',
+  section: 'settings.components.flux.advanced.title',
   path: 'settings.modals.backup.title',
   dialog: 'backup-viewer',
   aliases: 'backup 备份',
 } satisfies GroupDefaults
 
 const backupHistory = {
-  section: 'settings.components.verge.advanced.title',
+  section: 'settings.components.flux.advanced.title',
   path: 'settings.modals.backup.title',
   dialog: 'backup-history',
   fallback: 'backup-history',
 } satisfies GroupDefaults
 
 const backupWebdav = {
-  section: 'settings.components.verge.advanced.title',
+  section: 'settings.components.flux.advanced.title',
   path: 'settings.modals.backup.webdav.title',
   dialog: 'backup-webdav',
   fallback: 'webdav-state',
 } satisfies GroupDefaults
 
 const liteMode = {
-  section: 'settings.components.verge.advanced.title',
+  section: 'settings.components.flux.advanced.title',
   path: 'settings.modals.liteMode.title',
   dialog: 'lite-mode-viewer',
 } satisfies GroupDefaults
@@ -257,16 +257,16 @@ const settingsCatalog: readonly SettingEntry[] = [
     'settings.sections.system.fields.autoLaunch': 'auto launch ',
     'settings.sections.system.fields.silentStart': 'silent start ',
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.allowLan': 'allow lan ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.allowLan': 'allow lan ',
   }),
   ...group(networkInterface, {
     'settings.modals.networkInterface.title': {
       id: 'network-interface-viewer',
     },
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.dnsOverwrite': 'dns overwrite ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.dnsOverwrite': 'dns overwrite ',
   }),
   ...group(dns, {
     'settings.modals.dns.fields.enable': 'enable',
@@ -299,31 +299,31 @@ const settingsCatalog: readonly SettingEntry[] = [
       id: 'dns-viewer-reset',
     },
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.ipv6': 'ipv6 ',
-    'settings.sections.clash.form.fields.unifiedDelay': 'unified delay ',
-    'settings.sections.clash.form.fields.logLevel': 'log level ',
-    'settings.sections.clash.form.fields.portConfig': 'port config ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.ipv6': 'ipv6 ',
+    'settings.sections.flux.form.fields.unifiedDelay': 'unified delay ',
+    'settings.sections.flux.form.fields.logLevel': 'log level ',
+    'settings.sections.flux.form.fields.portConfig': 'port config ',
   }),
-  ...group(clashPort, {
-    'settings.modals.clashPort.fields.socks': 'clash port viewer',
-    'settings.modals.clashPort.fields.http': 'clash port viewer',
-    'settings.modals.clashPort.fields.redir': {
-      aliases: 'clash port viewer',
+  ...group(fluxPort, {
+    'settings.modals.fluxPort.fields.socks': 'flux port viewer',
+    'settings.modals.fluxPort.fields.http': 'flux port viewer',
+    'settings.modals.fluxPort.fields.redir': {
+      aliases: 'flux port viewer',
       platforms: ['macos', 'linux'],
     },
-    'settings.modals.clashPort.fields.tproxy': {
-      aliases: 'clash port viewer',
+    'settings.modals.fluxPort.fields.tproxy': {
+      aliases: 'flux port viewer',
       platforms: ['linux'],
     },
-    'settings.modals.clashPort.fields.mixed': 'clash port viewer',
-    'settings.modals.clashPort.actions.random': {
+    'settings.modals.fluxPort.fields.mixed': 'flux port viewer',
+    'settings.modals.fluxPort.actions.random': {
       id: 'port-random',
       aliases: 'port random',
     },
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.external': 'external ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.external': 'external ',
   }),
   ...group(controller, {
     'settings.sections.externalController.fields.enable': 'enable ',
@@ -342,8 +342,8 @@ const settingsCatalog: readonly SettingEntry[] = [
     'settings.sections.externalCors.fields.allowedOrigins': 'allowed origins ',
     'settings.sections.externalCors.actions.add': 'add ',
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.webUI': 'web ui ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.webUI': 'web ui ',
   }),
   ...group(webUi, {
     'settings.modals.webUI.title': {
@@ -368,10 +368,10 @@ const settingsCatalog: readonly SettingEntry[] = [
       aliases: 'web ui open',
     },
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.clashCore': 'clash core ',
+  ...group(flux, {
+    'settings.sections.flux.form.fields.fluxCore': 'flux core ',
   }),
-  ...group(clashCore, {
+  ...group(fluxCore, {
     'shared.actions.upgrade': {
       id: 'core-upgrade',
       aliases: 'core upgrade',
@@ -382,97 +382,97 @@ const settingsCatalog: readonly SettingEntry[] = [
     },
   }),
   ...group(coreVariants, {
-    'settings.sections.clash.form.fields.clashCore': {
+    'settings.sections.flux.form.fields.fluxCore': {
       id: 'core-variants',
     },
   }),
-  ...group(clash, {
-    'settings.sections.clash.form.fields.openUwpTool': {
+  ...group(flux, {
+    'settings.sections.flux.form.fields.openUwpTool': {
       aliases: 'open uwp tool ',
       platforms: ['windows'],
     },
-    'settings.sections.clash.form.fields.updateGeoData': 'update geo data ',
-    'settings.sections.clash.form.fields.tunnels.title': 'title ',
+    'settings.sections.flux.form.fields.updateGeoData': 'update geo data ',
+    'settings.sections.flux.form.fields.tunnels.title': 'title ',
   }),
   ...group(tunnels, {
-    'settings.sections.clash.form.fields.tunnels.existing': 'existing ',
-    'settings.sections.clash.form.fields.tunnels.default': 'default ',
-    'settings.sections.clash.form.fields.tunnels.protocols': 'protocols ',
-    'settings.sections.clash.form.fields.tunnels.localAddr': 'local addr ',
-    'settings.sections.clash.form.fields.tunnels.localPort': 'local port ',
-    'settings.sections.clash.form.fields.tunnels.targetAddr': 'target addr ',
-    'settings.sections.clash.form.fields.tunnels.targetPort': 'target port ',
-    'settings.sections.clash.form.fields.tunnels.proxyGroup': 'proxy group ',
-    'settings.sections.clash.form.fields.tunnels.proxyNode': 'proxy node ',
-    'settings.sections.clash.form.fields.tunnels.actions.add': 'add ',
+    'settings.sections.flux.form.fields.tunnels.existing': 'existing ',
+    'settings.sections.flux.form.fields.tunnels.default': 'default ',
+    'settings.sections.flux.form.fields.tunnels.protocols': 'protocols ',
+    'settings.sections.flux.form.fields.tunnels.localAddr': 'local addr ',
+    'settings.sections.flux.form.fields.tunnels.localPort': 'local port ',
+    'settings.sections.flux.form.fields.tunnels.targetAddr': 'target addr ',
+    'settings.sections.flux.form.fields.tunnels.targetPort': 'target port ',
+    'settings.sections.flux.form.fields.tunnels.proxyGroup': 'proxy group ',
+    'settings.sections.flux.form.fields.tunnels.proxyNode': 'proxy node ',
+    'settings.sections.flux.form.fields.tunnels.actions.add': 'add ',
   }),
   ...group(basic, {
-    'settings.components.verge.basic.fields.language': 'language ',
-    'settings.components.verge.basic.fields.themeMode': 'theme mode ',
-    'settings.components.verge.basic.fields.trayClickEvent': {
+    'settings.components.flux.basic.fields.language': 'language ',
+    'settings.components.flux.basic.fields.themeMode': 'theme mode ',
+    'settings.components.flux.basic.fields.trayClickEvent': {
       aliases: 'tray click event ',
       platforms: ['windows', 'macos'],
     },
-    'settings.components.verge.basic.fields.copyEnvType': 'copy env type ',
-    'settings.components.verge.basic.fields.startPage': 'start page ',
-    'settings.components.verge.basic.fields.startupScript': 'startup script ',
-    'settings.components.verge.basic.fields.themeSetting': 'theme setting ',
+    'settings.components.flux.basic.fields.copyEnvType': 'copy env type ',
+    'settings.components.flux.basic.fields.startPage': 'start page ',
+    'settings.components.flux.basic.fields.startupScript': 'startup script ',
+    'settings.components.flux.basic.fields.themeSetting': 'theme setting ',
   }),
   ...group(theme, {
-    'settings.components.verge.theme.actions.editCss':
+    'settings.components.flux.theme.actions.editCss':
       'edit css theme 主题 外观',
-    'settings.components.verge.theme.fields.fontFamily':
+    'settings.components.flux.theme.fields.fontFamily':
       'fontFamily theme 主题 外观',
-    'settings.components.verge.theme.fields.cssInjection':
+    'settings.components.flux.theme.fields.cssInjection':
       'cssInjection theme 主题 外观',
-    'settings.components.verge.theme.fields.primaryColor': 'theme viewer',
-    'settings.components.verge.theme.fields.secondaryColor': 'theme viewer',
-    'settings.components.verge.theme.fields.primaryText': 'theme viewer',
-    'settings.components.verge.theme.fields.secondaryText': 'theme viewer',
-    'settings.components.verge.theme.fields.infoColor': 'theme viewer',
-    'settings.components.verge.theme.fields.warningColor': 'theme viewer',
-    'settings.components.verge.theme.fields.errorColor': 'theme viewer',
-    'settings.components.verge.theme.fields.successColor': 'theme viewer',
+    'settings.components.flux.theme.fields.primaryColor': 'theme viewer',
+    'settings.components.flux.theme.fields.secondaryColor': 'theme viewer',
+    'settings.components.flux.theme.fields.primaryText': 'theme viewer',
+    'settings.components.flux.theme.fields.secondaryText': 'theme viewer',
+    'settings.components.flux.theme.fields.infoColor': 'theme viewer',
+    'settings.components.flux.theme.fields.warningColor': 'theme viewer',
+    'settings.components.flux.theme.fields.errorColor': 'theme viewer',
+    'settings.components.flux.theme.fields.successColor': 'theme viewer',
   }),
   ...group(basic, {
-    'settings.components.verge.basic.fields.layoutSetting': 'layout setting ',
+    'settings.components.flux.basic.fields.layoutSetting': 'layout setting ',
   }),
   ...group(layout, {
-    'settings.components.verge.basic.actions.browse': '',
+    'settings.components.flux.basic.actions.browse': '',
   }),
   ...group(layoutFields, {
-    'settings.components.verge.layout.fields.preferSystemTitlebar':
+    'settings.components.flux.layout.fields.preferSystemTitlebar':
       'preferSystemTitlebar',
-    'settings.components.verge.layout.fields.trafficGraph': 'trafficGraph',
-    'settings.components.verge.layout.fields.memoryUsage': 'memoryUsage',
-    'settings.components.verge.layout.fields.proxyGroupIcon': 'proxyGroupIcon',
-    'settings.components.verge.layout.fields.pauseRenderTrafficStatsOnBlur':
+    'settings.components.flux.layout.fields.trafficGraph': 'trafficGraph',
+    'settings.components.flux.layout.fields.memoryUsage': 'memoryUsage',
+    'settings.components.flux.layout.fields.proxyGroupIcon': 'proxyGroupIcon',
+    'settings.components.flux.layout.fields.pauseRenderTrafficStatsOnBlur':
       'pauseRenderTrafficStatsOnBlur',
-    'settings.components.verge.layout.fields.toastPosition': 'toastPosition',
-    'settings.components.verge.layout.fields.hoverNavigator': 'hoverNavigator',
-    'settings.components.verge.layout.fields.hoverNavigatorDelay':
+    'settings.components.flux.layout.fields.toastPosition': 'toastPosition',
+    'settings.components.flux.layout.fields.hoverNavigator': 'hoverNavigator',
+    'settings.components.flux.layout.fields.hoverNavigatorDelay':
       'hoverNavigatorDelay',
-    'settings.components.verge.layout.fields.navIcon': 'navIcon',
-    'settings.components.verge.layout.fields.collapseNavBar': 'collapseNavBar',
-    'settings.components.verge.layout.fields.trayIcon': {
+    'settings.components.flux.layout.fields.navIcon': 'navIcon',
+    'settings.components.flux.layout.fields.collapseNavBar': 'collapseNavBar',
+    'settings.components.flux.layout.fields.trayIcon': {
       aliases: 'trayIcon',
       platforms: ['macos'],
     },
-    'settings.components.verge.layout.fields.enableTraySpeed': {
+    'settings.components.flux.layout.fields.enableTraySpeed': {
       aliases: 'enableTraySpeed',
       platforms: ['macos'],
     },
-    'settings.components.verge.layout.fields.proxyGroupsDisplayMode':
+    'settings.components.flux.layout.fields.proxyGroupsDisplayMode':
       'proxyGroupsDisplayMode',
-    'settings.components.verge.layout.fields.showOutboundModesInline':
+    'settings.components.flux.layout.fields.showOutboundModesInline':
       'showOutboundModesInline',
-    'settings.components.verge.layout.fields.commonTrayIcon': 'commonTrayIcon',
-    'settings.components.verge.layout.fields.systemProxyTrayIcon':
+    'settings.components.flux.layout.fields.commonTrayIcon': 'commonTrayIcon',
+    'settings.components.flux.layout.fields.systemProxyTrayIcon':
       'systemProxyTrayIcon',
-    'settings.components.verge.layout.fields.tunTrayIcon': 'tunTrayIcon',
+    'settings.components.flux.layout.fields.tunTrayIcon': 'tunTrayIcon',
   }),
   ...group(basic, {
-    'settings.components.verge.basic.fields.misc': 'misc ',
+    'settings.components.flux.basic.fields.misc': 'misc ',
   }),
   ...group(misc, {
     'settings.modals.misc.fields.appLogLevel': 'app log level',
@@ -497,7 +497,7 @@ const settingsCatalog: readonly SettingEntry[] = [
       'default latency timeout',
   }),
   ...group(basic, {
-    'settings.components.verge.basic.fields.hotkeySetting': 'hotkey setting ',
+    'settings.components.flux.basic.fields.hotkeySetting': 'hotkey setting ',
   }),
   ...group(hotkey, {
     'settings.modals.hotkey.functions.openOrCloseDashboard': 'hotkey viewer',
@@ -512,7 +512,7 @@ const settingsCatalog: readonly SettingEntry[] = [
       'settings.modals.hotkey.toggles.enableGlobal',
   }),
   ...group(advanced, {
-    'settings.components.verge.advanced.fields.backupSetting':
+    'settings.components.flux.advanced.fields.backupSetting':
       'backup setting ',
   }),
   ...group(backup, {
@@ -581,14 +581,14 @@ const settingsCatalog: readonly SettingEntry[] = [
     },
   }),
   ...group(advanced, {
-    'settings.components.verge.advanced.fields.runtimeConfig':
+    'settings.components.flux.advanced.fields.runtimeConfig':
       'runtime config ',
-    'settings.components.verge.advanced.fields.openConfDir': 'open conf dir ',
-    'settings.components.verge.advanced.fields.openCoreDir': 'open core dir ',
-    'settings.components.verge.advanced.fields.openLogsDir': 'open logs dir ',
-    'settings.components.verge.advanced.fields.checkUpdates': 'check updates ',
-    'settings.components.verge.advanced.fields.openDevTools': 'open dev tools ',
-    'settings.components.verge.advanced.fields.liteModeSettings':
+    'settings.components.flux.advanced.fields.openConfDir': 'open conf dir ',
+    'settings.components.flux.advanced.fields.openCoreDir': 'open core dir ',
+    'settings.components.flux.advanced.fields.openLogsDir': 'open logs dir ',
+    'settings.components.flux.advanced.fields.checkUpdates': 'check updates ',
+    'settings.components.flux.advanced.fields.openDevTools': 'open dev tools ',
+    'settings.components.flux.advanced.fields.liteModeSettings':
       'lite mode settings ',
   }),
   ...group(liteMode, {
@@ -600,10 +600,10 @@ const settingsCatalog: readonly SettingEntry[] = [
     },
   }),
   ...group(advanced, {
-    'settings.components.verge.advanced.fields.exit': 'exit ',
-    'settings.components.verge.advanced.fields.exportDiagnostics':
+    'settings.components.flux.advanced.fields.exit': 'exit ',
+    'settings.components.flux.advanced.fields.exportDiagnostics':
       'export diagnostics ',
-    'settings.components.verge.advanced.fields.vergeVersion': 'verge version ',
+    'settings.components.flux.advanced.fields.fluxVersion': 'flux version ',
   }),
 ]
 

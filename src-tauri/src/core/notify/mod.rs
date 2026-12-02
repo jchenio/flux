@@ -34,10 +34,10 @@ pub enum NoticeStatus {
     AppRestartCoreStopFailed,
     #[serde(rename = "app_quit::core_stop_failed")]
     AppQuitCoreStopFailed,
-    #[serde(rename = "update_with_clash_proxy")]
-    UpdateWithClashProxy,
-    #[serde(rename = "update_failed_even_with_clash")]
-    UpdateFailedEvenWithClash,
+    #[serde(rename = "update_with_flux_proxy")]
+    UpdateWithFluxProxy,
+    #[serde(rename = "update_failed_even_with_flux")]
+    UpdateFailedEvenWithFlux,
     #[serde(rename = "reactivate_profiles::error")]
     ReactivateProfilesError,
     #[serde(rename = "update_failed")]
@@ -95,8 +95,8 @@ impl NoticeStatus {
         Self::TunModeAutoDisableFailed,
         Self::AppRestartCoreStopFailed,
         Self::AppQuitCoreStopFailed,
-        Self::UpdateWithClashProxy,
-        Self::UpdateFailedEvenWithClash,
+        Self::UpdateWithFluxProxy,
+        Self::UpdateFailedEvenWithFlux,
         Self::ReactivateProfilesError,
         Self::UpdateFailed,
         Self::ConfigValidateBootError,
@@ -139,8 +139,8 @@ mod tests {
             "tun_mode::auto_disable_failed",
             "app_restart::core_stop_failed",
             "app_quit::core_stop_failed",
-            "update_with_clash_proxy",
-            "update_failed_even_with_clash",
+            "update_with_flux_proxy",
+            "update_failed_even_with_flux",
             "reactivate_profiles::error",
             "update_failed",
             "config_validate::boot_error",

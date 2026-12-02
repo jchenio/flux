@@ -5,12 +5,12 @@ use crate::utils::retry::{RetryError, RetryPolicy, retry};
 use crate::{
     AsyncHandler,
     config::Config,
-    core::{handle, logger::Logger, manager::CLASH_LOGGER, proxy_control, service},
+    core::{handle, logger::Logger, manager::FLUX_LOGGER, proxy_control, service},
     logging,
     utils::dirs,
 };
 use anyhow::{Context as _, Result};
-use clash_verge_logging::Type;
+use flux_logging::Type;
 use futures::{
     FutureExt as _,
     future::{Map, Shared},
@@ -19,15 +19,15 @@ use log::Level;
 use std::num::NonZeroUsize;
 use std::path::Path;
 use std::sync::Arc;
-use tauri_plugin_mihomo::MihomoExt as _;
+use tauri_plugin_flux_core::FluxCoreExt as _;
 use tauri_plugin_shell::ShellExt as _;
 use tauri_plugin_shell::process::CommandChild;
 use tokio::task::{JoinError, JoinHandle};
 
 pub(super) fn explain_core_occupancy(error: anyhow::Error) -> anyhow::Error {
     let detail = error.to_string();
-    if detail.starts_with("process verge-mihomo") && detail.ends_with("; refusing a second core") {
-        error.context(clash_verge_i18n::t!("core.alreadyRunning").into_owned())
+    if detail.starts_with("process flux-core") && detail.ends_with("; refusing a second core") {
+        error.context(flux_i18n::t!("core.alreadyRunning").into_owned())
     } else {
         error
     }
@@ -117,7 +117,7 @@ where
 {
     let attempts = NonZeroUsize::new(max_attempts)
         .context("sidecar readiness was configured with no attempts")
-        .context("Mihomo API did not become ready")?;
+        .context("FluxCore API did not become ready")?;
     retry(RetryPolicy::fixed(attempts, retry_delay), |attempt| {
         let future = probe();
         async move {
@@ -134,7 +134,7 @@ where
         }
     })
     .await
-    .context("Mihomo API did not become ready")
+    .context("FluxCore API did not become ready")
 }
 
 fn should_clear_terminated_sidecar(
@@ -183,10 +183,10 @@ use {
 };
 
 impl CoreManager {
-    pub async fn get_clash_logs(&self) -> Result<Vec<String>> {
+    pub async fn get_flux_logs(&self) -> Result<Vec<String>> {
         match *self.get_running_mode() {
-            RunningMode::Service => service::get_clash_logs_by_service().await,
-            RunningMode::Sidecar => Ok(CLASH_LOGGER.get_logs()),
+            RunningMode::Service => service::get_flux_logs_by_service().await,
+            RunningMode::Sidecar => Ok(FLUX_LOGGER.get_logs()),
             RunningMode::NotRunning => Ok(Vec::new()),
         }
     }
@@ -194,7 +194,7 @@ impl CoreManager {
     #[tracing::instrument(skip_all, level = "info", fields(pid = tracing::field::Empty))]
     pub(super) async fn start_core_by_sidecar(&self) -> Result<()> {
         self.wait_for_sidecar_exit().await?;
-        let execution = clash_verge_service_ipc::execution::reserve_sidecar()
+        let execution = flux_service_ipc::execution::reserve_sidecar()
             .await
             .inspect_err(service::record_residual_service)
             .map_err(explain_core_occupancy)?;
@@ -202,7 +202,7 @@ impl CoreManager {
 
         let sidecar_ipc = dirs::sidecar_ipc_path()?;
         handle::Handle::app_handle()
-            .mihomo()
+            .flux_core()
             .update_socket_path(dirs::path_to_str(&sidecar_ipc)?.to_owned())?;
         #[cfg(target_os = "windows")]
         let config_file = if crate::core::runstate::RUN_STATE.state().is_admin {
@@ -215,17 +215,17 @@ impl CoreManager {
         #[cfg(not(target_os = "windows"))]
         let config_file = Config::generate_file().await?;
         let app_handle = handle::Handle::app_handle();
-        let clash_core = Config::verge().await.latest_arc().get_valid_clash_core();
+        let flux_core = Config::flux().await.latest_arc().get_valid_flux_core();
         let config_dir = dirs::app_home_dir()?;
         #[cfg(unix)]
         discard_unwritable_core_cache(&config_dir);
 
         #[cfg(unix)]
-        let previous_mask = unsafe { tauri_plugin_clash_verge_sysinfo::libc::umask(0o077) };
+        let previous_mask = unsafe { tauri_plugin_flux_sysinfo::libc::umask(0o077) };
         let command = app_handle
             .shell()
-            .sidecar(clash_core.as_str())
-            .map_err(|error| anyhow::anyhow!("failed to build sidecar command for core {clash_core:?}: {error:#}"))?;
+            .sidecar(flux_core.as_str())
+            .map_err(|error| anyhow::anyhow!("failed to build sidecar command for core {flux_core:?}: {error:#}"))?;
         let command = command.args([
             "-d",
             dirs::path_to_str(&config_dir)?,
@@ -245,7 +245,7 @@ impl CoreManager {
         );
         let (mut rx, child) = command.spawn().map_err(|error| {
             anyhow::anyhow!(
-                "failed to start sidecar core {clash_core:?} with config {} and data directory {}: {error:#}",
+                "failed to start sidecar core {flux_core:?} with config {} and data directory {}: {error:#}",
                 config_file.display(),
                 config_dir.display()
             )
@@ -276,7 +276,7 @@ impl CoreManager {
 
         #[cfg(unix)]
         unsafe {
-            tauri_plugin_clash_verge_sysinfo::libc::umask(previous_mask)
+            tauri_plugin_flux_sysinfo::libc::umask(previous_mask)
         };
 
         let pid = child.pid();
@@ -293,7 +293,7 @@ impl CoreManager {
                     | tauri_plugin_shell::process::CommandEvent::Stderr(line) => {
                         let message = String::from_utf8_lossy_owned(line);
                         Logger::global().writer_sidecar_log(Level::Error, &message);
-                        CLASH_LOGGER.append_log(message);
+                        FLUX_LOGGER.append_log(message);
                     }
                     tauri_plugin_shell::process::CommandEvent::Terminated(term) => {
                         let _ = terminated.send(());
@@ -307,7 +307,7 @@ impl CoreManager {
                             String::from("Process terminated")
                         };
                         Logger::global().writer_sidecar_log(Level::Info, &message);
-                        CLASH_LOGGER.clear_logs();
+                        FLUX_LOGGER.clear_logs();
                         manager.clear_terminated_sidecar(core_readiness_generation).await;
                         break;
                     }
@@ -318,10 +318,10 @@ impl CoreManager {
 
         let readiness = poll_sidecar_readiness(SIDECAR_READINESS_ATTEMPTS, SIDECAR_READINESS_INTERVAL, || async {
             tokio::time::timeout(SIDECAR_READINESS_PROBE_TIMEOUT, async {
-                handle::Handle::mihomo().get_version().await
+                handle::Handle::flux_core().get_version().await
             })
             .await
-            .context("Mihomo readiness probe timed out")??;
+            .context("FluxCore readiness probe timed out")??;
             Ok(())
         })
         .await;
@@ -384,7 +384,7 @@ impl CoreManager {
         let service_ipc = dirs::ipc_path()?;
         let config_file = Config::generate_file().await?;
         handle::Handle::app_handle()
-            .mihomo()
+            .flux_core()
             .update_socket_path(dirs::path_to_str(&service_ipc)?.to_owned())?;
 
         self.start_core_by_service_with_config(&config_file).await
@@ -444,7 +444,7 @@ impl CoreManager {
 
 /// Drops a `cache.db` the current user cannot write before handing the directory to the core.
 ///
-/// mihomo keeps `profile.store-selected` in `cache.db` inside its data directory. Service builds
+/// flux_core keeps `profile.store-selected` in `cache.db` inside its data directory. Service builds
 /// before the runtime staging rework ran the core as root against this same directory without a
 /// umask, leaving the file as `root:staff 0644`: still readable, so the core loads stale
 /// selections, but never writable again, so it silently stops recording new ones. Nothing
@@ -490,7 +490,7 @@ mod core_cache_tests {
     use std::os::unix::fs::PermissionsExt as _;
 
     fn scratch(name: &str) -> anyhow::Result<std::path::PathBuf> {
-        let root = std::env::temp_dir().join(format!("clash-verge-core-cache-{name}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-core-cache-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root)?;
         Ok(root)
@@ -499,7 +499,7 @@ mod core_cache_tests {
     #[test]
     fn an_unwritable_cache_is_discarded() -> anyhow::Result<()> {
         // root ignores the permission bits, so the probe cannot fail there.
-        if unsafe { tauri_plugin_clash_verge_sysinfo::libc::geteuid() } == 0 {
+        if unsafe { tauri_plugin_flux_sysinfo::libc::geteuid() } == 0 {
             return Ok(());
         }
         let root = scratch("unwritable")?;
@@ -558,11 +558,11 @@ mod readiness_tests {
     #[test]
     fn core_occupancy_explanation_preserves_the_original_error() {
         for detail in [
-            "process verge-mihomo remains after IPC failure; refusing a second core",
-            "process verge-mihomo-alpha.exe (PID 123) is still running; refusing a second core",
+            "process flux-core remains after IPC failure; refusing a second core",
+            "process flux-core-alpha.exe (PID 123) is still running; refusing a second core",
         ] {
             let error = super::explain_core_occupancy(anyhow::anyhow!(detail));
-            assert_eq!(error.to_string(), clash_verge_i18n::t!("core.alreadyRunning"));
+            assert_eq!(error.to_string(), flux_i18n::t!("core.alreadyRunning"));
             assert_eq!(error.root_cause().to_string(), detail);
         }
         let error = super::explain_core_occupancy(anyhow::anyhow!("could not inspect remaining cores"));

@@ -75,7 +75,7 @@ export interface TranslationResources {
     }
     home: {
       components: {
-        clashInfo: {
+        fluxInfo: {
           fields: {
             coreVersion: string
             mixedPort: string
@@ -85,7 +85,7 @@ export interface TranslationResources {
           }
           title: string
         }
-        clashMode: {
+        fluxMode: {
           descriptions: {
             direct: string
             global: string
@@ -175,7 +175,7 @@ export interface TranslationResources {
             lastCheckUpdate: string
             osInfo: string
             runningMode: string
-            vergeVersion: string
+            fluxVersion: string
           }
           title: string
         }
@@ -212,7 +212,7 @@ export interface TranslationResources {
         }
         settings: {
           cards: {
-            clashInfo: string
+            fluxInfo: string
             currentProxy: string
             ip: string
             network: string
@@ -431,7 +431,7 @@ export interface TranslationResources {
             subscriptionUrl: string
             type: string
             updateInterval: string
-            useClashProxy: string
+            useFluxProxy: string
             userAgent: string
             useSystemProxy: string
           }
@@ -731,7 +731,7 @@ export interface TranslationResources {
     }
     settings: {
       components: {
-        verge: {
+        flux: {
           advanced: {
             actions: {
               copyVersion: string
@@ -747,7 +747,7 @@ export interface TranslationResources {
               openDevTools: string
               openLogsDir: string
               runtimeConfig: string
-              vergeVersion: string
+              fluxVersion: string
             }
             notifications: {
               latestVersion: string
@@ -853,7 +853,7 @@ export interface TranslationResources {
       }
       feedback: {
         errors: {
-          clash: {
+          flux: {
             configUpdateFailed: string
             modeUpdateFailed: string
             restartFailed: string
@@ -861,7 +861,7 @@ export interface TranslationResources {
             startFailed: string
             stopFailed: string
           }
-          clashService: {
+          fluxService: {
             coreAlreadyRunning: string
             installFailed: string
             reinstallFailed: string
@@ -879,7 +879,7 @@ export interface TranslationResources {
           }
         }
         notifications: {
-          clash: {
+          flux: {
             alreadyLatestVersion: string
             changeFailed: string
             changeSuccess: string
@@ -887,7 +887,7 @@ export interface TranslationResources {
             restartSuccess: string
             versionUpdated: string
           }
-          clashService: {
+          fluxService: {
             appDataNotOwned: string
             installSuccess: string
             permissionFallback: string
@@ -898,8 +898,8 @@ export interface TranslationResources {
             uninstallSuccess: string
           }
           updater: {
-            withClashProxyFailed: string
-            withClashProxySuccess: string
+            withFluxProxyFailed: string
+            withFluxProxySuccess: string
           }
         }
       }
@@ -983,13 +983,13 @@ export interface TranslationResources {
             title: string
           }
         }
-        clashCore: {
+        fluxCore: {
           variants: {
             alpha: string
             release: string
           }
         }
-        clashPort: {
+        fluxPort: {
           actions: {
             random: string
           }
@@ -1271,7 +1271,7 @@ export interface TranslationResources {
             openUrl: string
           }
           errors: {
-            clashInfoUnavailable: string
+            fluxInfoUnavailable: string
             invalidServer: string
             openFailed: string
           }
@@ -1304,11 +1304,11 @@ export interface TranslationResources {
           light: string
           system: string
         }
-        clash: {
+        flux: {
           form: {
             fields: {
               allowLan: string
-              clashCore: string
+              fluxCore: string
               dnsOverwrite: string
               external: string
               ipv6: string
@@ -1445,11 +1445,11 @@ export interface TranslationResources {
         }
       }
       statuses: {
-        clash: {
+        flux: {
           restarting: string
           stopping: string
         }
-        clashService: {
+        fluxService: {
           installing: string
           uninstalling: string
         }
@@ -1513,7 +1513,7 @@ export interface TranslationResources {
           }
           importSubscriptionSuccess: string
           importSuccess: string
-          importWithClashProxy: string
+          importWithFluxProxy: string
           saved: string
           updateAvailable: string
         }

@@ -5,8 +5,8 @@ use tauri::{Theme, WebviewWindow};
 
 use crate::{config::Config, core::handle, utils::resolve::window_script::build_window_initial_script};
 #[cfg(target_os = "macos")]
-use clash_verge_logging::logging;
-use clash_verge_logging::{Type, logging_error};
+use flux_logging::logging;
+use flux_logging::{Type, logging_error};
 
 const DARK_BACKGROUND_COLOR: Color = Color(46, 48, 61, 255); // #2E303D
 const LIGHT_BACKGROUND_COLOR: Color = Color(245, 245, 245, 255); // #F5F5F5
@@ -47,7 +47,7 @@ fn restore_default_size_if_needed(window: &WebviewWindow) {
 pub async fn build_new_window() -> Result<WebviewWindow, String> {
     let app_handle = handle::Handle::app_handle();
 
-    let config = Config::verge().await;
+    let config = Config::flux().await;
     let latest = config.latest_arc();
     let start_page = latest.start_page.as_deref().unwrap_or("/");
     let initial_theme_mode = match latest.theme_mode.as_deref() {
@@ -81,7 +81,7 @@ pub async fn build_new_window() -> Result<WebviewWindow, String> {
         "main", /* the unique window label */
         tauri::WebviewUrl::App(start_page.into()),
     )
-    .title("Clash Verge")
+    .title("Flux")
     .center()
     .decorations(DEFAULT_DECORATIONS)
     .fullscreen(false)
@@ -128,7 +128,7 @@ pub fn take_webview_needs_reload() -> bool {
 }
 
 ///
-/// macOS may kill hidden WebContent under memory pressure. Clean orphaned Mihomo subscriptions,
+/// macOS may kill hidden WebContent under memory pressure. Clean orphaned FluxCore subscriptions,
 /// reload visible webviews immediately, and defer a hidden main-window reload until activation.
 /// Registering this callback replaces Tauri's default automatic reload.
 #[cfg(target_os = "macos")]
@@ -159,10 +159,10 @@ pub fn on_web_content_process_terminated(webview: &tauri::Webview) {
     // Clean before reload so cleanup cannot remove subscriptions created by the new page.
     let webview = webview.clone();
     crate::process::AsyncHandler::spawn(move || async move {
-        if let Err(err) = handle::Handle::mihomo().clear_all_ws_connections() {
-            logging!(warn, Type::Window, "清理 Mihomo WebSocket 连接失败: {err}");
+        if let Err(err) = handle::Handle::flux_core().clear_all_ws_connections() {
+            logging!(warn, Type::Window, "清理 FluxCore WebSocket 连接失败: {err}");
         } else {
-            logging!(info, Type::Window, "已清理全部 Mihomo WebSocket 连接");
+            logging!(info, Type::Window, "已清理全部 FluxCore WebSocket 连接");
         }
         if reload_now {
             logging_error!(Type::Window, webview.reload());

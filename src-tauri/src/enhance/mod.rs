@@ -18,12 +18,12 @@ use crate::config::dns::{DnsOverrideState, dns_override_source};
 use crate::core::handle::Handle;
 use crate::utils::dirs;
 use crate::{
-    config::{Config, IProfiles, IVerge, PrfItem},
+    config::{Config, IProfiles, IFlux, PrfItem},
     constants,
     utils::tmpl,
 };
 use anyhow::{Context as _, Result};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use serde_yaml_ng::{Mapping, Value};
 use std::collections::{HashMap, HashSet};
@@ -35,7 +35,7 @@ use tristr::alias::String;
 type ResultLog = Vec<(String, String)>;
 #[derive(Debug)]
 struct ConfigValues {
-    clash_config: Mapping,
+    flux_config: Mapping,
     enable_tun: bool,
     enable_builtin: bool,
     socks_enabled: bool,
@@ -113,46 +113,46 @@ async fn chain_item_or_default(
 }
 
 async fn get_config_values(profile_uid: &str) -> ConfigValues {
-    let clash = Config::clash().await;
-    let clash_arc = clash.latest_arc();
-    let clash_config = clash_arc.0.clone();
-    drop(clash_arc);
-    drop(clash);
+    let flux = Config::flux_core().await;
+    let flux_arc = flux.latest_arc();
+    let flux_config = flux_arc.0.clone();
+    drop(flux_arc);
+    drop(flux);
 
-    let verge = Config::verge().await;
+    let flux = Config::flux().await;
 
-    let verge_arc = verge.latest_arc();
-    let IVerge {
+    let flux_arc = flux.latest_arc();
+    let IFlux {
         ref enable_tun_mode,
         ref enable_builtin_enhanced,
-        ref verge_socks_enabled,
-        ref verge_http_enabled,
+        ref flux_socks_enabled,
+        ref flux_http_enabled,
         ref enable_external_controller,
         ..
-    } = **verge_arc;
+    } = **flux_arc;
     let enable_external_controller = enable_external_controller.unwrap_or(false);
-    let dns_settings = verge_arc.dns_settings_for(profile_uid);
+    let dns_settings = flux_arc.dns_settings_for(profile_uid);
     let dns_override_confirmation = dns_settings.confirmation;
 
     let (enable_tun, enable_builtin, socks_enabled, http_enabled, enable_dns_settings) = (
         enable_tun_mode.unwrap_or(false),
         enable_builtin_enhanced.unwrap_or(true),
-        verge_socks_enabled.unwrap_or(false),
-        verge_http_enabled.unwrap_or(false),
+        flux_socks_enabled.unwrap_or(false),
+        flux_http_enabled.unwrap_or(false),
         dns_settings.enabled,
     );
 
     #[cfg(not(target_os = "windows"))]
-    let redir_enabled = verge_arc.verge_redir_enabled.unwrap_or(false);
+    let redir_enabled = flux_arc.flux_redir_enabled.unwrap_or(false);
 
     #[cfg(target_os = "linux")]
-    let tproxy_enabled = verge_arc.verge_tproxy_enabled.unwrap_or(false);
+    let tproxy_enabled = flux_arc.flux_tproxy_enabled.unwrap_or(false);
 
-    drop(verge_arc);
-    drop(verge);
+    drop(flux_arc);
+    drop(flux);
 
     ConfigValues {
-        clash_config,
+        flux_config,
         enable_tun,
         enable_builtin,
         socks_enabled,
@@ -496,10 +496,10 @@ fn enforce_control_plane(mut config: Mapping, snapshot: Mapping) -> Mapping {
     config
 }
 
-/// Only saved GUI fields and the verge switch override profile settings.
-fn gui_tun_keys(clash_config: &Mapping) -> Vec<Value> {
+/// Only saved GUI fields and the flux switch override profile settings.
+fn gui_tun_keys(flux_config: &Mapping) -> Vec<Value> {
     let mut keys = vec![Value::from("enable")];
-    if let Some(Value::Mapping(tun)) = clash_config.get("tun") {
+    if let Some(Value::Mapping(tun)) = flux_config.get("tun") {
         keys.extend(
             constants::tun::GUI_KEYS
                 .iter()
@@ -581,17 +581,17 @@ fn ensure_tun_default_mtu(mut config: Mapping) -> Mapping {
     config
 }
 
-/// Merges the app's clash config over the profile; switches are parameters to keep it pure.
+/// Merges the app's flux config over the profile; switches are parameters to keep it pure.
 fn merge_default_config(
     mut config: Mapping,
-    clash_config: Mapping,
+    flux_config: Mapping,
     socks_enabled: bool,
     http_enabled: bool,
     enable_external_controller: bool,
     #[cfg(not(target_os = "windows"))] redir_enabled: bool,
     #[cfg(target_os = "linux")] tproxy_enabled: bool,
 ) -> Mapping {
-    for (key, value) in clash_config.into_iter() {
+    for (key, value) in flux_config.into_iter() {
         if key.as_str() == Some("tun") {
             if let Value::Mapping(patch_tun) = value {
                 let mut tun = take_mapping(&mut config, "tun");
@@ -657,7 +657,7 @@ fn apply_builtin_scripts(mut config: Mapping, enable_builtin: bool) -> Mapping {
     if enable_builtin {
         // The JS path saw a lowercased view; lowercase once, only when the builtin runs.
         config = use_lowercase(config);
-        logging!(debug, Type::Core, "run builtin script verge_hy_alpn");
+        logging!(debug, Type::Core, "run builtin script flux_hy_alpn");
         config = builtin_hy_alpn(config);
     }
 
@@ -850,7 +850,7 @@ pub async fn enhance(
     let profile_uid = profiles.current.as_deref().unwrap_or_default();
     let cfg_vals = get_config_values(profile_uid).await;
     let ConfigValues {
-        clash_config,
+        flux_config,
         enable_tun,
         enable_builtin,
         socks_enabled,
@@ -886,11 +886,11 @@ pub async fn enhance(
 
     let config = process_seq_items(config, rules_item, proxies_item, groups_item);
     let exists_keys = use_keys(&config).collect::<Vec<_>>();
-    let gui_tun_keys = gui_tun_keys(&clash_config);
+    let gui_tun_keys = gui_tun_keys(&flux_config);
 
     let config = merge_default_config(
         config,
-        clash_config,
+        flux_config,
         socks_enabled,
         http_enabled,
         enable_external_controller,
@@ -1190,10 +1190,10 @@ mod merge_default_config_tests {
     }
 
     /// Call with every listener enabled, so a test only says what it is turning off.
-    fn merge(config: Mapping, clash_config: Mapping, external_controller: bool) -> Mapping {
+    fn merge(config: Mapping, flux_config: Mapping, external_controller: bool) -> Mapping {
         merge_default_config(
             config,
-            clash_config,
+            flux_config,
             true,
             true,
             external_controller,
@@ -1204,10 +1204,10 @@ mod merge_default_config_tests {
         )
     }
 
-    fn merge_without_optional_listeners(config: Mapping, clash_config: Mapping) -> Mapping {
+    fn merge_without_optional_listeners(config: Mapping, flux_config: Mapping) -> Mapping {
         merge_default_config(
             config,
-            clash_config,
+            flux_config,
             false,
             false,
             true,
@@ -1221,9 +1221,9 @@ mod merge_default_config_tests {
     #[test]
     fn the_merge_config_overwrites_the_profile() {
         let config = mapping(&[("mode", Value::from("rule"))]);
-        let clash_config = mapping(&[("mode", Value::from("global"))]);
+        let flux_config = mapping(&[("mode", Value::from("global"))]);
 
-        let merged = merge(config, clash_config, true);
+        let merged = merge(config, flux_config, true);
 
         assert_eq!(merged.get(Value::from("mode")), Some(&Value::from("global")));
     }
@@ -1241,9 +1241,9 @@ mod merge_default_config_tests {
     fn a_disabled_listener_is_removed_rather_than_merged() {
         // Removed, not skipped: the profile's own value must not reopen a disabled listener.
         let config = mapping(&[("socks-port", Value::from(7891)), ("port", Value::from(7890))]);
-        let clash_config = mapping(&[("socks-port", Value::from(1080)), ("port", Value::from(8080))]);
+        let flux_config = mapping(&[("socks-port", Value::from(1080)), ("port", Value::from(8080))]);
 
-        let merged = merge_without_optional_listeners(config, clash_config);
+        let merged = merge_without_optional_listeners(config, flux_config);
 
         assert!(!merged.contains_key(Value::from("socks-port")));
         assert!(!merged.contains_key(Value::from("port")));
@@ -1252,19 +1252,19 @@ mod merge_default_config_tests {
     #[test]
     fn an_enabled_listener_takes_the_merge_config_value() {
         let config = mapping(&[("socks-port", Value::from(7891))]);
-        let clash_config = mapping(&[("socks-port", Value::from(1080))]);
+        let flux_config = mapping(&[("socks-port", Value::from(1080))]);
 
-        let merged = merge(config, clash_config, true);
+        let merged = merge(config, flux_config, true);
 
         assert_eq!(merged.get(Value::from("socks-port")), Some(&Value::from(1080)));
     }
 
     #[test]
     fn a_disabled_external_controller_is_blanked_rather_than_dropped() {
-        // Blanked, not removed: an absent key makes mihomo listen on its default.
-        let clash_config = mapping(&[("external-controller", Value::from("127.0.0.1:9090"))]);
+        // Blanked, not removed: an absent key makes flux_core listen on its default.
+        let flux_config = mapping(&[("external-controller", Value::from("127.0.0.1:9090"))]);
 
-        let merged = merge(Mapping::new(), clash_config, false);
+        let merged = merge(Mapping::new(), flux_config, false);
 
         assert_eq!(
             merged.get(Value::from("external-controller")),
@@ -1275,9 +1275,9 @@ mod merge_default_config_tests {
 
     #[test]
     fn an_enabled_external_controller_keeps_its_address() {
-        let clash_config = mapping(&[("external-controller", Value::from("127.0.0.1:9090"))]);
+        let flux_config = mapping(&[("external-controller", Value::from("127.0.0.1:9090"))]);
 
-        let merged = merge(Mapping::new(), clash_config, true);
+        let merged = merge(Mapping::new(), flux_config, true);
 
         assert_eq!(
             merged.get(Value::from("external-controller")),
@@ -1295,9 +1295,9 @@ mod merge_default_config_tests {
                 ("stack", Value::from("system")),
             ])),
         )]);
-        let clash_config = mapping(&[("tun", Value::Mapping(mapping(&[("stack", Value::from("gvisor"))])))]);
+        let flux_config = mapping(&[("tun", Value::Mapping(mapping(&[("stack", Value::from("gvisor"))])))]);
 
-        let merged = merge(config, clash_config, true);
+        let merged = merge(config, flux_config, true);
 
         let tun = merged
             .get(Value::from("tun"))

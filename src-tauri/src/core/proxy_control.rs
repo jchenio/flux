@@ -1,5 +1,5 @@
 use crate::{
-    config::{Config, IVerge, MixedPort},
+    config::{Config, IFlux, MixedPort},
     core::{
         CoreManager,
         manager::RunningMode,
@@ -16,9 +16,9 @@ use crate::{
     },
 };
 use anyhow::{Result, ensure};
-use clash_verge_logging::{Type, logging};
-use clash_verge_service_ipc::{MacosProxyConfig, OwnerSessionProof, ProxyApplyOutcome};
-use clash_verge_task::watch_task;
+use flux_logging::{Type, logging};
+use flux_service_ipc::{MacosProxyConfig, OwnerSessionProof, ProxyApplyOutcome};
+use flux_task::watch_task;
 use std::{
     borrow::Borrow,
     future::Future,
@@ -355,21 +355,21 @@ fn truncate_utf8(value: &mut String, max_bytes: usize) {
     value.truncate(boundary);
 }
 
-fn service_bypass(verge: &IVerge) -> Result<String> {
-    let custom = verge.system_proxy_bypass.as_deref().unwrap_or("");
+fn service_bypass(flux: &IFlux) -> Result<String> {
+    let custom = flux.system_proxy_bypass.as_deref().unwrap_or("");
     ensure!(!custom.contains('\0'), "system proxy bypass contains NUL");
 
-    let mut bypass: String = format_bypass(verge.use_default_bypass.unwrap_or(true), custom).into();
+    let mut bypass: String = format_bypass(flux.use_default_bypass.unwrap_or(true), custom).into();
     truncate_utf8(&mut bypass, MAX_SERVICE_BYPASS_LEN);
     Ok(bypass)
 }
 
-fn service_proxy_config(verge: &IVerge, mixed_port: u16, pac_port: u16) -> Result<MacosProxyConfig> {
-    if !verge.enable_system_proxy.unwrap_or_default() {
+fn service_proxy_config(flux: &IFlux, mixed_port: u16, pac_port: u16) -> Result<MacosProxyConfig> {
+    if !flux.enable_system_proxy.unwrap_or_default() {
         return Ok(MacosProxyConfig::Disabled);
     }
 
-    if verge.proxy_auto_config.unwrap_or_default() {
+    if flux.proxy_auto_config.unwrap_or_default() {
         ensure!(pac_port != 0, "embedded PAC server port must not be zero");
         Ok(MacosProxyConfig::Pac {
             url: format!("http://{LOOPBACK_HOST}:{pac_port}/commands/pac"),
@@ -379,7 +379,7 @@ fn service_proxy_config(verge: &IVerge, mixed_port: u16, pac_port: u16) -> Resul
         Ok(MacosProxyConfig::Global {
             host: LOOPBACK_HOST.to_owned(),
             port: mixed_port,
-            bypass: service_bypass(verge)?,
+            bypass: service_bypass(flux)?,
         })
     }
 }
@@ -406,15 +406,15 @@ fn service_apply_result(requested: &MacosProxyConfig, outcome: ProxyApplyOutcome
     }
 }
 
-async fn current_service_proxy_config(verge: &IVerge) -> Result<MacosProxyConfig> {
-    if !verge.enable_system_proxy.unwrap_or_default() {
+async fn current_service_proxy_config(flux: &IFlux) -> Result<MacosProxyConfig> {
+    if !flux.enable_system_proxy.unwrap_or_default() {
         return Ok(MacosProxyConfig::Disabled);
     }
-    if verge.proxy_auto_config.unwrap_or_default() {
-        return service_proxy_config(verge, 0, server::embedded_server_port()?);
+    if flux.proxy_auto_config.unwrap_or_default() {
+        return service_proxy_config(flux, 0, server::embedded_server_port()?);
     }
     let mixed_port = MixedPort::desired().await;
-    service_proxy_config(verge, mixed_port, 0)
+    service_proxy_config(flux, mixed_port, 0)
 }
 
 /// Whether macOS has a network service to write the proxy on right now.
@@ -506,7 +506,7 @@ fn table_effect(result: &Result<()>) -> TableEffect<'_> {
 #[tracing::instrument(skip_all, level = "info", fields(route = tracing::field::Empty))]
 pub async fn apply() -> Result<()> {
     let running_mode = CoreManager::global().get_running_mode();
-    let verge = Config::verge().await.latest_arc();
+    let flux = Config::flux().await.latest_arc();
     let route = proxy_backend_route(cfg!(target_os = "macos"), &running_mode);
     tracing::Span::current().record("route", tracing::field::debug(&route));
     let result = match route {
@@ -515,7 +515,7 @@ pub async fn apply() -> Result<()> {
             Err(error) => Err(classify_local_apply_failure(error).await),
         },
         ProxyBackendRoute::Service => {
-            let proxy = current_service_proxy_config(&verge).await?;
+            let proxy = current_service_proxy_config(&flux).await?;
             apply_through_service(
                 || Sysopt::global().stop_proxy_guard(),
                 || async {
@@ -529,7 +529,7 @@ pub async fn apply() -> Result<()> {
             .await
         }
     };
-    // Settle failures where every proxy-apply path converges.
+    // Settle failures where every proxy-apply path confluxs.
     settle_table(
         table_effect(&result),
         notification::retire_system_proxy_failures,
@@ -621,15 +621,15 @@ pub async fn refresh_guard() -> Result<()> {
         return Ok(());
     }
 
-    let verge = Config::verge().await.latest_arc();
-    if !verge.enable_system_proxy.unwrap_or_default() || !verge.enable_proxy_guard.unwrap_or_default() {
+    let flux = Config::flux().await.latest_arc();
+    if !flux.enable_system_proxy.unwrap_or_default() || !flux.enable_proxy_guard.unwrap_or_default() {
         notification::retire_guard_failures();
         return Ok(());
     }
 
-    let proxy = current_service_proxy_config(&verge).await?;
+    let proxy = current_service_proxy_config(&flux).await?;
     let proof = service::active_service_session()?;
-    let interval = Duration::from_secs(verge.proxy_guard_duration.unwrap_or(30).max(1));
+    let interval = Duration::from_secs(flux.proxy_guard_duration.unwrap_or(30).max(1));
     static START_GUARD_MONITOR: Once = Once::new();
     START_GUARD_MONITOR.call_once(|| {
         let receiver = SERVICE_PROXY_OPERATIONS.guard.subscribe();
@@ -747,8 +747,8 @@ mod tests {
         ProxyBackendRoute, ServiceProxyOperations, guard_generation_is_current, proxy_backend_route,
         service_proxy_config,
     };
-    use crate::{config::IVerge, core::manager::RunningMode};
-    use clash_verge_service_ipc::{MacosProxyConfig, OwnerSessionProof, ProxyApplyOutcome};
+    use crate::{config::IFlux, core::manager::RunningMode};
+    use flux_service_ipc::{MacosProxyConfig, OwnerSessionProof, ProxyApplyOutcome};
     use parking_lot::Mutex;
     use std::sync::{
         Arc,
@@ -1039,16 +1039,16 @@ mod tests {
 
     #[test]
     fn service_proxy_config_forces_loopback_targets_and_bounds_bypass() {
-        let verge = IVerge {
+        let flux = IFlux {
             enable_system_proxy: Some(true),
             proxy_auto_config: Some(false),
             proxy_host: Some("192.0.2.1".into()),
             system_proxy_bypass: Some(format!("{}界", "x".repeat(8191)).into()),
             use_default_bypass: Some(false),
-            ..IVerge::default()
+            ..IFlux::default()
         };
 
-        let proxy = service_proxy_config(&verge, 7897, 3333).unwrap_or_else(|_| unreachable!());
+        let proxy = service_proxy_config(&flux, 7897, 3333).unwrap_or_else(|_| unreachable!());
         let MacosProxyConfig::Global { host, port, bypass } = proxy else {
             unreachable!();
         };
@@ -1058,12 +1058,12 @@ mod tests {
         assert!(bypass.len() <= 8192);
         assert!(bypass.is_char_boundary(bypass.len()));
 
-        let pac_verge = IVerge {
+        let pac_flux = IFlux {
             proxy_auto_config: Some(true),
-            ..verge
+            ..flux
         };
         assert_eq!(
-            service_proxy_config(&pac_verge, 7897, 3333).unwrap_or_else(|_| unreachable!()),
+            service_proxy_config(&pac_flux, 7897, 3333).unwrap_or_else(|_| unreachable!()),
             MacosProxyConfig::Pac {
                 url: "http://127.0.0.1:3333/commands/pac".to_owned()
             }

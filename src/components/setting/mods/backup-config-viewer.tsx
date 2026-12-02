@@ -4,7 +4,7 @@ import { memo, useEffect, useRef } from 'react'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { createWebdavBackup, saveWebdavConfig } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { errorDetail, showNotice } from '@/services/notice-service'
@@ -32,8 +32,8 @@ export const BackupConfigViewer = memo(
     setLoading,
   }: BackupConfigViewerProps) => {
     const { t } = useTranslation()
-    const { verge, mutateVerge } = useVerge()
-    const { webdav_url, webdav_username, webdav_password } = verge || {}
+    const { flux, mutateFlux } = useFlux()
+    const { webdav_url, webdav_username, webdav_password } = flux || {}
     const usernameRef = useRef<HTMLInputElement>(null)
     const passwordRef = useRef<HTMLInputElement>(null)
     const urlRef = useRef<HTMLInputElement>(null)
@@ -54,7 +54,7 @@ export const BackupConfigViewer = memo(
       (webdav_username ?? '') !== username ||
       (webdav_password ?? '') !== password
 
-    const webdavSignature = buildWebdavSignature(verge)
+    const webdavSignature = buildWebdavSignature(flux)
     const webdavStatus = getWebdavStatus(webdavSignature)
     const shouldAutoInit = webdavStatus !== 'failed'
 
@@ -114,7 +114,7 @@ export const BackupConfigViewer = memo(
             errorNotice: false,
           },
         )
-        await mutateVerge((current) =>
+        await mutateFlux((current) =>
           current
             ? {
                 ...current,

@@ -74,8 +74,8 @@ const handlers: Record<
           shownStartupError = shown
           showNotice.error(
             failure.kind === 'serviceCoreStopped'
-              ? 'settings.feedback.errors.clash.serviceCoreStopped'
-              : 'settings.feedback.errors.clash.startFailed',
+              ? 'settings.feedback.errors.flux.serviceCoreStopped'
+              : 'settings.feedback.errors.flux.startFailed',
             failure.detail,
           )
         }
@@ -101,7 +101,7 @@ const handlers: Record<
         if (command) {
           if (shownOwnerNotice !== null) hideNotice(shownOwnerNotice)
           shownOwnerNotice = showNotice.warning(
-            'settings.feedback.notifications.clashService.appDataNotOwned',
+            'settings.feedback.notifications.fluxService.appDataNotOwned',
             { command },
             0,
           )
@@ -116,7 +116,7 @@ const handlers: Record<
       .then((notice) => {
         if (notice?.kind === 'coreRejected') {
           showNotice.warning(
-            'settings.feedback.notifications.clashService.permissionFallback',
+            'settings.feedback.notifications.fluxService.permissionFallback',
             { reason: notice.reason },
             0,
           )
@@ -124,7 +124,7 @@ const handlers: Record<
           requestService({ reason: 'serviceNotAutoStarted' })
         } else if (notice) {
           showNotice.warning(
-            'settings.feedback.notifications.clashService.sidecarFallback',
+            'settings.feedback.notifications.fluxService.sidecarFallback',
           )
         }
       })
@@ -177,14 +177,14 @@ const handlers: Record<
       'layout.feedback.errors.quitCoreStopFailed',
       msg || undefined,
     ),
-  update_with_clash_proxy: (msg) =>
+  update_with_flux_proxy: (msg) =>
     showNotice.success(
-      'settings.feedback.notifications.updater.withClashProxySuccess',
+      'settings.feedback.notifications.updater.withFluxProxySuccess',
       msg,
     ),
-  update_failed_even_with_clash: (msg) =>
+  update_failed_even_with_flux: (msg) =>
     showNotice.error(
-      'settings.feedback.notifications.updater.withClashProxyFailed',
+      'settings.feedback.notifications.updater.withFluxProxyFailed',
       msg,
     ),
   'reactivate_profiles::error': (msg) => showNotice.error(msg),
@@ -215,21 +215,21 @@ const handlers: Record<
     showNotice.error('shared.feedback.validation.merge.mappingError', msg),
   'config_core::change_success': (msg) =>
     showNotice.success(
-      'settings.feedback.notifications.clash.changeSuccess',
+      'settings.feedback.notifications.flux.changeSuccess',
       msg,
     ),
   'config_core::change_error': (msg) =>
-    showNotice.error('settings.feedback.notifications.clash.changeFailed', msg),
+    showNotice.error('settings.feedback.notifications.flux.changeFailed', msg),
   'mixed_port::fallback': (msg) => {
     const [oldPort, newPort] = msg.split(',')
-    showNotice.info('settings.modals.clashPort.messages.automaticFallback', {
+    showNotice.info('settings.modals.fluxPort.messages.automaticFallback', {
       oldPort,
       newPort,
     })
   },
   'mixed_port::fallback_error': (msg) =>
     showNotice.error(
-      'settings.modals.clashPort.messages.automaticFallbackFailed',
+      'settings.modals.fluxPort.messages.automaticFallbackFailed',
       { error: msg },
     ),
 }

@@ -1,12 +1,12 @@
 # Privacy Policy
 
-**Applies to:** the Clash Verge Rev desktop application for Windows, macOS and
+**Applies to:** the Flux desktop application for Windows, macOS and
 Linux, distributed from
-<https://github.com/clash-verge-rev/clash-verge-rev/releases>.
+<https://github.com/jchenio/flux/releases>.
 
 **Last updated:** 2026-09-09
 
-Clash Verge Rev is a free and open-source graphical client for the
+Flux is a free and open-source graphical client for the
 [mihomo](https://github.com/MetaCubeX/mihomo) proxy core, maintained by
 volunteers. The project has no company behind it, no user accounts, and no
 server of its own that the application talks to.
@@ -30,8 +30,8 @@ server of its own that the application talks to.
 
 ## 2. Who is responsible
 
-The Clash Verge Rev maintainers, reachable through the project's issue tracker
-at <https://github.com/clash-verge-rev/clash-verge-rev/issues>. Because the
+The Flux maintainers, reachable through the project's issue tracker
+at <https://github.com/jchenio/flux/issues>. Because the
 application performs no data collection, there is no data controller
 relationship, no processing agreement, and no data to request or erase from us.
 
@@ -41,13 +41,13 @@ All application data lives in a single directory:
 
 | Platform | Location |
 | --- | --- |
-| Windows | `%APPDATA%\io.github.clash-verge-rev.clash-verge-rev` |
-| macOS | `~/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev` |
-| Linux | `$XDG_DATA_HOME/io.github.clash-verge-rev.clash-verge-rev` (usually `~/.local/share/…`) |
+| Windows | `%APPDATA%\io.github.jchenio.flux` |
+| macOS | `~/Library/Application Support/io.github.jchenio.flux` |
+| Linux | `$XDG_DATA_HOME/io.github.jchenio.flux` (usually `~/.local/share/…`) |
 
 It contains:
 
-- `verge.yaml` — application settings. If you configure WebDAV backup, the
+- `flux.yaml` — application settings. If you configure WebDAV backup, the
   server URL, user name and password are stored here **in plain text**.
 - `config.yaml`, `profiles.yaml` and `profiles/` — your proxy configuration and
   downloaded subscriptions. These normally contain **subscription URLs (which
@@ -56,7 +56,7 @@ It contains:
 - `logs/` and `service-logs/` — application and privileged-service logs. Core
   logs can contain requested domain names, IP addresses and connection metadata,
   depending on the log level you select.
-- Core runtime files (for example mihomo's `cache.db` and GeoIP/GeoSite
+- Core runtime files (for example flux_core's `cache.db` and GeoIP/GeoSite
   databases) used by the proxy core.
 
 None of this leaves your device unless you enable WebDAV backup (Section 4.9),
@@ -75,7 +75,7 @@ destinations.
 
 ### 4.1 Proxy traffic
 
-Traffic you route through the application is handled by the bundled mihomo core
+Traffic you route through the application is handled by the bundled flux_core core
 and goes to the proxy servers **you** configured. It is not inspected, recorded
 or forwarded anywhere by this project. Your proxy provider can see this traffic
 to the extent any proxy operator can; their privacy policy applies.
@@ -83,7 +83,7 @@ to the extent any proxy operator can; their privacy policy applies.
 ### 4.2 Subscription (profile) updates
 
 When you add a remote profile, the application downloads it from the URL you
-supplied, sending a `User-Agent` of `clash-verge/v<version>` unless you set a
+supplied, sending a `User-Agent` of `flux/v<version>` unless you set a
 different one for that profile. If you enable automatic updates for a profile,
 this request repeats on the interval you choose. The subscription provider sees
 your IP address and this request; it is the same request your browser would
@@ -96,7 +96,7 @@ On startup the application asks whether a newer release exists, in order, from:
 
 - `https://update.hwdns.net/…` and `https://gh-proxy.org/…` (third-party GitHub
   mirrors, used for reachability in restricted networks)
-- `https://github.com/clash-verge-rev/clash-verge-rev/releases/…`
+- `https://github.com/jchenio/flux/releases/…`
 
 The request carries only what any HTTP request carries: your IP address, the
 `User-Agent` and the requested file. No identifier is generated or sent, and no
@@ -107,7 +107,7 @@ Disable it in *Settings → Miscellaneous → Auto Check Update*.
 
 ### 4.4 Proxy core update — *user-initiated*
 
-Updating the mihomo core downloads it from GitHub Releases
+Updating the flux_core core downloads it from GitHub Releases
 (`https://github.com/MetaCubeX/mihomo/releases/…`) only when you start the
 update.
 
@@ -149,8 +149,8 @@ the DNS settings and in your own configuration.
 
 If you set up backup, the application uploads a ZIP archive to the WebDAV server
 you specify. The archive contains your profiles, `profiles.yaml`, `config.yaml`,
-the DNS configuration and `verge.yaml`; **WebDAV credentials are stripped from
-`verge.yaml` before upload, but proxy servers, passwords and subscription URLs
+the DNS configuration and `flux.yaml`; **WebDAV credentials are stripped from
+`flux.yaml` before upload, but proxy servers, passwords and subscription URLs
 inside your profiles are not**. Treat a backup as sensitive and use a server you
 trust. Backups are only transferred to that server.
 
@@ -165,7 +165,7 @@ LAN access.
 The application bundles or depends on software with its own behaviour and
 policies:
 
-- **mihomo (Clash.Meta) core** — <https://github.com/MetaCubeX/mihomo>.
+- **mihomo core** — <https://github.com/MetaCubeX/mihomo>.
   Performs the actual proxying and DNS resolution.
 - **Tauri and the system WebView** — the user interface renders in the
   operating system's web engine: Microsoft Edge WebView2 on Windows (subject to
@@ -204,5 +204,5 @@ history. The date at the top reflects the most recent change.
 ## 9. Contact
 
 Open an issue at
-<https://github.com/clash-verge-rev/clash-verge-rev/issues>. Please do not
+<https://github.com/jchenio/flux/issues>. Please do not
 include logs or configuration files containing credentials in public issues.

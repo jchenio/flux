@@ -1,7 +1,7 @@
 use crate::core::{CoreManager, handle, manager::RunningMode};
 use anyhow::Result;
 use async_trait::async_trait;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::{
     fs,
     path::{Path, PathBuf},
@@ -9,17 +9,17 @@ use std::{
 use tauri::Manager as _;
 
 #[cfg(not(debug_assertions))]
-pub static APP_ID: &str = "io.github.clash-verge-rev.clash-verge-rev";
+pub static APP_ID: &str = "io.github.jchenio.flux";
 #[cfg(not(debug_assertions))]
-pub static BACKUP_DIR: &str = "clash-verge-rev-backup";
+pub static BACKUP_DIR: &str = "flux-backup";
 
 #[cfg(debug_assertions)]
-pub static APP_ID: &str = "io.github.clash-verge-rev.clash-verge-rev.dev";
+pub static APP_ID: &str = "io.github.jchenio.flux.dev";
 #[cfg(debug_assertions)]
-pub static BACKUP_DIR: &str = "clash-verge-rev-backup-dev";
+pub static BACKUP_DIR: &str = "flux-backup-dev";
 
-pub static CLASH_CONFIG: &str = "config.yaml";
-pub static VERGE_CONFIG: &str = "verge.yaml";
+pub static FLUX_CORE_CONFIG: &str = "config.yaml";
+pub static FLUX_CONFIG: &str = "flux.yaml";
 pub static PROFILE_YAML: &str = "profiles.yaml";
 /// Marks that the one-shot raise of too-short auto-update intervals has already run.
 pub static UPDATE_INTERVAL_MIGRATED: &str = ".update-interval-migrated";
@@ -98,12 +98,12 @@ pub fn local_backup_dir() -> Result<PathBuf> {
     Ok(dir)
 }
 
-pub fn clash_path() -> Result<PathBuf> {
-    Ok(app_home_dir()?.join(CLASH_CONFIG))
+pub fn flux_path() -> Result<PathBuf> {
+    Ok(app_home_dir()?.join(FLUX_CORE_CONFIG))
 }
 
-pub fn verge_path() -> Result<PathBuf> {
-    Ok(app_home_dir()?.join(VERGE_CONFIG))
+pub fn flux_path() -> Result<PathBuf> {
+    Ok(app_home_dir()?.join(FLUX_CONFIG))
 }
 
 pub fn profiles_path() -> Result<PathBuf> {
@@ -117,13 +117,13 @@ pub fn update_interval_migrated_path() -> Result<PathBuf> {
 #[cfg(target_os = "macos")]
 pub fn service_path() -> Result<PathBuf> {
     let res_dir = app_resources_dir()?;
-    Ok(res_dir.join("clash-verge-service"))
+    Ok(res_dir.join("flux-service"))
 }
 
 #[cfg(windows)]
 pub fn service_path() -> Result<PathBuf> {
     let res_dir = app_resources_dir()?;
-    Ok(res_dir.join("clash-verge-service.exe"))
+    Ok(res_dir.join("flux-service.exe"))
 }
 
 pub fn sidecar_log_dir() -> Result<PathBuf> {
@@ -140,7 +140,7 @@ pub fn service_log_dir() -> Result<PathBuf> {
     Ok(log_dir)
 }
 
-pub fn clash_latest_log() -> Result<PathBuf> {
+pub fn flux_latest_log() -> Result<PathBuf> {
     match *CoreManager::global().get_running_mode() {
         RunningMode::Service => Ok(service_log_dir()?.join("service_latest.log")),
         RunningMode::Sidecar | RunningMode::NotRunning => Ok(sidecar_log_dir()?.join("sidecar_latest.log")),
@@ -171,7 +171,7 @@ pub fn get_encryption_key() -> Result<Vec<u8>> {
 }
 
 pub fn ipc_path() -> Result<PathBuf> {
-    Ok(PathBuf::from(clash_verge_service_ipc::mihomo_ipc_path(
+    Ok(PathBuf::from(flux_service_ipc::flux_core_ipc_path(
         &crate::core::owner_identity::current_owner_identity()?,
     )))
 }
@@ -193,14 +193,14 @@ pub fn sidecar_ipc_path() -> Result<PathBuf> {
 }
 
 #[cfg(target_os = "linux")]
-fn sidecar_ipc_path_for(app_root: &std::path::Path, _identity: &clash_verge_service_ipc::OwnerIdentity) -> PathBuf {
-    app_root.join("verge-mihomo.sock")
+fn sidecar_ipc_path_for(app_root: &std::path::Path, _identity: &flux_service_ipc::OwnerIdentity) -> PathBuf {
+    app_root.join("flux-core.sock")
 }
 
 #[cfg(target_os = "macos")]
 fn sidecar_ipc_path_for(
     _app_root: &std::path::Path,
-    _identity: &clash_verge_service_ipc::OwnerIdentity,
+    _identity: &flux_service_ipc::OwnerIdentity,
 ) -> Result<PathBuf> {
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt as _};
 
@@ -220,9 +220,9 @@ fn sidecar_ipc_path_for(
     let root = std::ffi::CStr::from_bytes_until_nul(&buffer)
         .map_err(|_| anyhow::anyhow!("macOS per-user temporary directory is not NUL-terminated"))?;
     #[cfg(debug_assertions)]
-    let filename = "verge-mihomo-dev.sock";
+    let filename = "flux-core-dev.sock";
     #[cfg(not(debug_assertions))]
-    let filename = "verge-mihomo.sock";
+    let filename = "flux-core.sock";
     let path = PathBuf::from(OsStr::from_bytes(root.to_bytes())).join(filename);
 
     let path_len = path.as_os_str().as_bytes().len();
@@ -237,35 +237,35 @@ fn sidecar_ipc_path_for(
 }
 
 #[cfg(windows)]
-fn sidecar_ipc_path_for(_app_root: &std::path::Path, identity: &clash_verge_service_ipc::OwnerIdentity) -> PathBuf {
+fn sidecar_ipc_path_for(_app_root: &std::path::Path, identity: &flux_service_ipc::OwnerIdentity) -> PathBuf {
     PathBuf::from(sidecar_pipe_name(identity, cfg!(debug_assertions)))
 }
 
 #[cfg(any(windows, test))]
-fn sidecar_pipe_name(identity: &clash_verge_service_ipc::OwnerIdentity, is_dev: bool) -> String {
+fn sidecar_pipe_name(identity: &flux_service_ipc::OwnerIdentity, is_dev: bool) -> String {
     let flavor = if is_dev { "dev" } else { "release" };
     format!(
-        r"\\.\pipe\verge-mihomo-sidecar-{flavor}-{}",
-        clash_verge_service_ipc::owner_key(identity)
+        r"\\.\pipe\flux-core-sidecar-{flavor}-{}",
+        flux_service_ipc::owner_key(identity)
     )
 }
 
 #[cfg(all(test, target_os = "linux"))]
 mod ipc_tests {
     use super::sidecar_ipc_path_for;
-    use clash_verge_service_ipc::OwnerIdentity;
+    use flux_service_ipc::OwnerIdentity;
     use std::path::Path;
 
     #[test]
     fn sidecar_ipc_stays_in_the_app_root() {
         let identity = OwnerIdentity::Unix { uid: 501, gid: 20 };
-        let app_root = Path::new("/home/test/.local/share/io.github.clash-verge-rev.clash-verge-rev");
+        let app_root = Path::new("/home/test/.local/share/io.github.jchenio.flux");
         let path = sidecar_ipc_path_for(app_root, &identity);
 
-        assert_eq!(path, app_root.join("verge-mihomo.sock"));
+        assert_eq!(path, app_root.join("flux-core.sock"));
         assert_ne!(
             path.to_string_lossy(),
-            clash_verge_service_ipc::mihomo_ipc_path(&identity)
+            flux_service_ipc::flux_core_ipc_path(&identity)
         );
     }
 }
@@ -273,22 +273,22 @@ mod ipc_tests {
 #[cfg(all(test, target_os = "macos"))]
 mod ipc_tests {
     use super::sidecar_ipc_path_for;
-    use clash_verge_service_ipc::OwnerIdentity;
+    use flux_service_ipc::OwnerIdentity;
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt as _, path::Path};
 
     #[test]
     fn sidecar_ipc_ignores_long_app_root_and_fits_sockaddr_un() -> anyhow::Result<()> {
         let identity = OwnerIdentity::Unix { uid: 501, gid: 20 };
         let app_root =
-            Path::new("/Users/support/Library/Application Support/io.github.clash-verge-rev.clash-verge-rev.dev");
+            Path::new("/Users/support/Library/Application Support/io.github.jchenio.flux.dev");
         let path = sidecar_ipc_path_for(app_root, &identity)?;
 
         assert!(!path.starts_with(app_root));
         assert!(path.as_os_str().as_bytes().len() < 104);
         #[cfg(debug_assertions)]
-        assert_eq!(path.file_name(), Some(OsStr::new("verge-mihomo-dev.sock")));
+        assert_eq!(path.file_name(), Some(OsStr::new("flux-core-dev.sock")));
         #[cfg(not(debug_assertions))]
-        assert_eq!(path.file_name(), Some(OsStr::new("verge-mihomo.sock")));
+        assert_eq!(path.file_name(), Some(OsStr::new("flux-core.sock")));
         assert_eq!(path, sidecar_ipc_path_for(Path::new("/different/root"), &identity)?);
         assert!(path.parent().is_some_and(Path::is_dir));
         Ok(())
@@ -298,7 +298,7 @@ mod ipc_tests {
 #[cfg(all(test, windows))]
 mod ipc_tests {
     use super::sidecar_ipc_path_for;
-    use clash_verge_service_ipc::OwnerIdentity;
+    use flux_service_ipc::OwnerIdentity;
     use std::path::Path;
 
     #[test]
@@ -311,9 +311,9 @@ mod ipc_tests {
         assert_eq!(
             path,
             Path::new(&format!(
-                r"\\.\pipe\verge-mihomo-sidecar-{}-{}",
+                r"\\.\pipe\flux-core-sidecar-{}-{}",
                 if cfg!(debug_assertions) { "dev" } else { "release" },
-                clash_verge_service_ipc::owner_key(&identity)
+                flux_service_ipc::owner_key(&identity)
             ))
         );
     }
@@ -338,22 +338,22 @@ impl PathBufExec for PathBuf {
 #[cfg(test)]
 mod windows_pipe_name_tests {
     use super::sidecar_pipe_name;
-    use clash_verge_service_ipc::OwnerIdentity;
+    use flux_service_ipc::OwnerIdentity;
 
     #[test]
     fn windows_sidecar_pipe_separates_dev_and_release_for_the_same_owner() {
         let identity = OwnerIdentity::Windows {
             sid: "S-1-5-21-1000".to_owned(),
         };
-        let owner_key = clash_verge_service_ipc::owner_key(&identity);
+        let owner_key = flux_service_ipc::owner_key(&identity);
 
         assert_eq!(
             sidecar_pipe_name(&identity, false),
-            format!(r"\\.\pipe\verge-mihomo-sidecar-release-{owner_key}")
+            format!(r"\\.\pipe\flux-core-sidecar-release-{owner_key}")
         );
         assert_eq!(
             sidecar_pipe_name(&identity, true),
-            format!(r"\\.\pipe\verge-mihomo-sidecar-dev-{owner_key}")
+            format!(r"\\.\pipe\flux-core-sidecar-dev-{owner_key}")
         );
     }
 }

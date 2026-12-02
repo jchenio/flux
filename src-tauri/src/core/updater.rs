@@ -1,6 +1,6 @@
 use crate::{config::Config, singleton, utils::dirs};
 use anyhow::{Context as _, Result};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use serde::{Deserialize, Serialize};
 use std::{
@@ -268,8 +268,8 @@ impl SilentUpdater {
         let updater_builder = app_handle.updater_builder();
         #[cfg(target_os = "windows")]
         let updater_builder = {
-            let verge_lang = Config::verge().await.latest_arc().language.clone();
-            let lang_id = nsis_language_id(&clash_verge_i18n::current_language(verge_lang.as_deref()));
+            let flux_lang = Config::flux().await.latest_arc().language.clone();
+            let lang_id = nsis_language_id(&flux_i18n::current_language(flux_lang.as_deref()));
             updater_builder.installer_arg(format!("/LANG={lang_id}"))
         };
         Ok(updater_builder.build()?.check().await?)
@@ -366,7 +366,7 @@ impl SilentUpdater {
         // Registered before reading the switch, so `discard_pending` either cancels it or ran first.
         let cancel = CancellationToken::new();
         *self.background_cancel.lock() = Some(cancel.clone());
-        let auto_check = Config::verge().await.latest_arc().auto_check_update.unwrap_or(true);
+        let auto_check = Config::flux().await.latest_arc().auto_check_update.unwrap_or(true);
         if !auto_check {
             logging!(debug, Type::System, "Silent update skipped: auto_check_update is false");
             return Ok(());
@@ -414,11 +414,11 @@ impl SilentUpdater {
         }
         drop(download_guard);
 
-        // Serialized with `discard_pending` in the verge patch, which holds the same lock;
+        // Serialized with `discard_pending` in the flux patch, which holds the same lock;
         // the deletion itself is idempotent, so it runs after the lock.
         let discard = {
             let _config_write = Config::lock_config_write().await;
-            cancel.is_cancelled() || !Config::verge().await.latest_arc().auto_check_update.unwrap_or(true)
+            cancel.is_cancelled() || !Config::flux().await.latest_arc().auto_check_update.unwrap_or(true)
         };
         if discard {
             logging!(

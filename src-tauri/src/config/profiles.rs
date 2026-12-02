@@ -13,8 +13,8 @@ use crate::{
     },
 };
 use anyhow::{Context as _, Result, bail};
-use clash_verge_draft::Draft;
-use clash_verge_logging::{Type, logging};
+use flux_draft::Draft;
+use flux_logging::{Type, logging};
 use futures::FutureExt as _;
 use serde::{Deserialize, Serialize};
 use serde_yaml_ng::Mapping;
@@ -26,7 +26,7 @@ use std::{
     sync::OnceLock,
     time::{Duration, Instant},
 };
-use tauri_plugin_mihomo::models::{Proxies, ProxyType};
+use tauri_plugin_flux_core::models::{Proxies, ProxyType};
 use tokio::{
     fs,
     sync::{oneshot, watch},
@@ -39,7 +39,7 @@ static SELECTED_ACTIVATION: OnceLock<watch::Sender<SelectedActivation>> = OnceLo
 
 // The plugin already limits the request/response phase to 5 seconds. This outer timeout also covers
 // lock acquisition, connection-pool waiting, and local-socket connection establishment.
-const MIHOMO_OPERATION_TIMEOUT: Duration = Duration::from_secs(10);
+const FLUX_CORE_OPERATION_TIMEOUT: Duration = Duration::from_secs(10);
 const SELECTED_NODES_RECHECK_DELAY: Duration = Duration::from_secs(1);
 /// Bounds retries while provider-backed groups finish loading.
 const SELECTED_NODES_SETTLE_DEADLINE: Duration = Duration::from_secs(30);
@@ -139,7 +139,7 @@ impl IProfiles {
     }
 
     pub async fn save_file(&self) -> Result<()> {
-        help::save_yaml(&dirs::profiles_path()?, self, Some("# Profiles Config for Clash Verge")).await
+        help::save_yaml(&dirs::profiles_path()?, self, Some("# Profiles Config for Flux")).await
     }
 
     /// 只修改current，valid和chain
@@ -594,31 +594,31 @@ fn is_activation_current(generation: u64) -> bool {
 async fn fetch_proxies_with_timeout() -> Result<Proxies> {
     let interval = Duration::from_millis(500);
     let attempts =
-        NonZeroUsize::MIN.saturating_add((MIHOMO_OPERATION_TIMEOUT.as_millis() / interval.as_millis()) as usize + 1);
+        NonZeroUsize::MIN.saturating_add((FLUX_CORE_OPERATION_TIMEOUT.as_millis() / interval.as_millis()) as usize + 1);
     tokio::time::timeout(
-        MIHOMO_OPERATION_TIMEOUT,
+        FLUX_CORE_OPERATION_TIMEOUT,
         retry(RetryPolicy::fixed(attempts, interval), |_| async {
-            handle::Handle::mihomo().get_proxies().await.map_err(|error| {
-                logging!(debug, Type::Config, "mihomo proxies are not ready yet: {error:#}");
+            handle::Handle::flux_core().get_proxies().await.map_err(|error| {
+                logging!(debug, Type::Config, "flux_core proxies are not ready yet: {error:#}");
                 RetryError::Retry(error)
             })
         }),
     )
     .await
-    .context("timed out while waiting for mihomo proxies")?
+    .context("timed out while waiting for flux_core proxies")?
     .map_err(Into::into)
 }
 
 async fn select_node_with_timeout(group_name: &str, node: &str) -> Result<()> {
-    tokio::time::timeout(MIHOMO_OPERATION_TIMEOUT, async {
-        handle::Handle::mihomo().select_node_for_group(group_name, node).await
+    tokio::time::timeout(FLUX_CORE_OPERATION_TIMEOUT, async {
+        handle::Handle::flux_core().select_node_for_group(group_name, node).await
     })
     .await
     .with_context(|| format!("timed out while selecting node [{node}] for group [{group_name}]"))?
     .with_context(|| format!("failed to select node [{node}] for group [{group_name}]"))
 }
 
-// mihomo lists these first in GLOBAL, so an unpicked GLOBAL starts on DIRECT.
+// flux_core lists these first in GLOBAL, so an unpicked GLOBAL starts on DIRECT.
 const GLOBAL_BUILTINS: [&str; 2] = ["DIRECT", "REJECT"];
 
 /// GLOBAL's first visible group, else its first node, while GLOBAL is still on a built-in.
@@ -913,7 +913,7 @@ async fn settle_pending_selections(selected: &[PrfSelected], completed: &mut Has
                     return Ok(());
                 }
                 if is_activation_current(*generation) {
-                    announce(Refresh::Clash);
+                    announce(Refresh::Core);
                 }
                 Err(RetryError::Retry(()))
             })
@@ -950,7 +950,7 @@ async fn activate_selected_nodes_worker(
     }
 
     if is_activation_current(generation) {
-        announce(Refresh::Clash);
+        announce(Refresh::Core);
     }
 
     let plan = if needs_confirmation {
@@ -974,7 +974,7 @@ async fn activate_selected_nodes_worker(
             return Ok(());
         };
         if confirmed_activated_count > 0 && is_activation_current(generation) {
-            announce(Refresh::Clash);
+            announce(Refresh::Core);
         }
         confirmed_plan
     } else {
@@ -1093,7 +1093,7 @@ async fn activate_selected_request(generation: u64, request: ActivationRequest) 
             .clone()
             .unwrap_or_default();
 
-        if Config::clash().await.latest_arc().get_mode().as_deref() == Some("global")
+        if Config::flux_core().await.latest_arc().get_mode().as_deref() == Some("global")
             && is_activation_current(generation)
             && let Err(err) = leave_default_global_exit_if(|| is_activation_current(generation)).await
         {
@@ -1104,7 +1104,7 @@ async fn activate_selected_request(generation: u64, request: ActivationRequest) 
             return Ok(());
         }
         if selected.is_empty() {
-            announce(Refresh::Clash);
+            announce(Refresh::Core);
             return Ok(());
         }
         activate_selected_nodes_worker(current, selected, generation, request).await
@@ -1115,7 +1115,7 @@ async fn activate_selected_request(generation: u64, request: ActivationRequest) 
         if let Err(err) = result {
             logging!(error, Type::Config, "failed to activate selected nodes: {err:#}");
             // The profile itself is already active even if node restoration failed.
-            announce(Refresh::Clash);
+            announce(Refresh::Core);
         }
         update_tray_after_activation(generation).await;
         logging!(debug, Type::Config, "activating selected nodes done!");
@@ -1125,7 +1125,7 @@ async fn activate_selected_request(generation: u64, request: ActivationRequest) 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use tauri_plugin_mihomo::models::Proxy;
+    use tauri_plugin_flux_core::models::Proxy;
 
     fn deletion_item(uid: &str, kind: &str, file: &str, merge: Option<&str>) -> PrfItem {
         PrfItem {

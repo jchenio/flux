@@ -25,9 +25,9 @@ import {
   MonacoEditor,
   Switch,
 } from '@/components/base'
-import { useClash } from '@/hooks/use-clash'
+import { useFluxCore } from '@/hooks/use-flux-core'
 import { useProfiles } from '@/hooks/use-profiles'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import {
   applyDnsConfig,
   getDnsConfigContent,
@@ -310,12 +310,12 @@ function buildDnsYaml(values: DnsFormValues) {
 
 export function DnsViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { t } = useTranslation()
-  const { mutateClash } = useClash()
-  const { verge } = useVerge()
+  const { mutateFluxCore } = useFluxCore()
+  const { flux } = useFlux()
   const { current: currentProfile } = useProfiles()
   const dnsEnabled = currentProfile
-    ? (verge?.profile_dns_settings?.[currentProfile.uid!]?.enabled ??
-      verge?.enable_dns_settings ??
+    ? (flux?.profile_dns_settings?.[currentProfile.uid!]?.enabled ??
+      flux?.enable_dns_settings ??
       false)
     : false
   const themeMode = useThemeMode()
@@ -529,7 +529,7 @@ export function DnsViewer({ ref }: { ref?: Ref<DialogRef> }) {
           id: 'apply-dns-config',
           errorNotice: false,
         })
-        mutateClash()
+        mutateFluxCore()
       }
 
       setOpen(false)
@@ -1072,7 +1072,7 @@ export function DnsViewer({ ref }: { ref?: Ref<DialogRef> }) {
               spellCheck="false"
               value={values.hosts}
               onChange={handleChange('hosts')}
-              placeholder="*.clash.dev=127.0.0.1, alpha.clash.dev=::1, test.com=1.1.1.1;2.2.2.2, baidu.com=google.com"
+              placeholder="*.flux.dev=127.0.0.1, alpha.flux.dev=::1, test.com=1.1.1.1;2.2.2.2, baidu.com=google.com"
             />
           </Item>
         </List>

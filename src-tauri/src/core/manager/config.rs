@@ -11,9 +11,9 @@ use crate::{
     utils::{dirs, help},
 };
 use anyhow::{Result, anyhow};
-use clash_verge_draft::DraftTransaction;
-use clash_verge_logging::{Type, logging};
-use clash_verge_service_ipc::StageRuntimeOutcome;
+use flux_draft::DraftTransaction;
+use flux_logging::{Type, logging};
+use flux_service_ipc::StageRuntimeOutcome;
 use std::{
     collections::HashSet,
     mem::DropGuard,
@@ -21,7 +21,7 @@ use std::{
     sync::Arc,
     time::{Duration, Instant},
 };
-use tauri_plugin_mihomo::Error as MihomoError;
+use tauri_plugin_flux_core::Error as FluxCoreError;
 use tristr::alias::String;
 
 /// A staging result separated from the policy that acts on it.
@@ -159,18 +159,18 @@ impl CoreManager {
         use crate::constants::files::RUNTIME_CONFIG;
 
         let runtime_path = dirs::app_home_dir()?.join(RUNTIME_CONFIG);
-        let clash_config = &Config::clash().await.latest_arc().0;
+        let flux_config = &Config::flux_core().await.latest_arc().0;
 
         Config::runtime().await.edit_draft(|d| {
             *d = IRuntime {
-                config: Some(clash_config.to_owned()),
+                config: Some(flux_config.to_owned()),
                 dns_override: None,
                 exists_keys: HashSet::new(),
                 chain_logs: Default::default(),
             }
         });
 
-        help::save_yaml(&runtime_path, &clash_config, Some("# Clash Verge Runtime")).await?;
+        help::save_yaml(&runtime_path, &flux_config, Some("# Flux Runtime")).await?;
         handle::Handle::notice(status, message);
         Ok(())
     }
@@ -260,7 +260,7 @@ impl CoreManager {
         let outcome = self.perform_config_update(Some(profiles)).await?;
         if outcome.is_valid() {
             crate::config::profiles::restore_selected_nodes().await;
-            handle::Handle::refresh_clash();
+            handle::Handle::refresh_core();
             Ok(())
         } else {
             Err(anyhow!("failed to restore previous Core configuration: {outcome}"))
@@ -333,7 +333,7 @@ impl CoreManager {
             Err(error) => {
                 transaction.rollback();
                 if !Arc::ptr_eq(&original_runtime, &runtime.data_arc()) {
-                    handle::Handle::refresh_clash();
+                    handle::Handle::refresh_core();
                 }
                 return Err(error);
             }
@@ -370,7 +370,7 @@ impl CoreManager {
 
     fn retain_applied_runtime(
         &self,
-        runtime: &clash_verge_draft::Draft<IRuntime>,
+        runtime: &flux_draft::Draft<IRuntime>,
         previous: Option<u64>,
         result: &Result<()>,
     ) {
@@ -449,7 +449,7 @@ impl CoreManager {
         logging!(
             warn,
             Type::Core,
-            "Failed to apply configuration by mihomo api, restart core to apply it, error msg: {err}"
+            "Failed to apply configuration by flux_core api, restart core to apply it, error msg: {err}"
         );
         match self.restart_core_during_config_update().await {
             Ok(_) => {
@@ -463,21 +463,21 @@ impl CoreManager {
         }
     }
 
-    async fn reload_config(&self, path: &str) -> Result<(), MihomoError> {
-        handle::Handle::mihomo().reload_config(true, path).await
+    async fn reload_config(&self, path: &str) -> Result<(), FluxCoreError> {
+        handle::Handle::flux_core().reload_config(true, path).await
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::{ConfigApplication, StageAttempt, StageRequest, plan_config_application, stage_with_confirmation};
-    use clash_verge_service_ipc::{StageRejection, StageRuntimeOutcome};
+    use flux_service_ipc::{StageRejection, StageRuntimeOutcome};
     use std::{cell::Cell, time::Duration};
 
     #[test]
     fn a_ready_replacement_keeps_the_applied_runtime_when_proxy_restore_fails() -> anyhow::Result<()> {
         use crate::{config::runtime::IRuntime, core::CoreManager};
-        use clash_verge_draft::{Draft, DraftTransaction};
+        use flux_draft::{Draft, DraftTransaction};
 
         for replaced in [false, true] {
             let manager = CoreManager::default();
@@ -566,7 +566,7 @@ mod tests {
 
     #[test]
     fn only_bundle_codes_count_as_a_refusal_of_the_bundle() {
-        use clash_verge_service_ipc::ServiceErrorCode;
+        use flux_service_ipc::ServiceErrorCode;
 
         assert!(StageRequest::is_about_the_bundle(
             ServiceErrorCode::InvalidRuntimeAsset as u16

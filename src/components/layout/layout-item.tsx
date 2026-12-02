@@ -9,7 +9,7 @@ import type { ReactNode } from 'react'
 import { useMatch, useNavigate, useResolvedPath } from 'react-router'
 
 import type { SortableItemRenderProps } from '@/components/base/sortable-item'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 
 interface Props {
   to: string
@@ -19,9 +19,9 @@ interface Props {
 }
 export const LayoutItem = (props: Props) => {
   const { to, children, icon, sortable } = props
-  const { verge } = useVerge()
-  const { menu_icon } = verge ?? {}
-  const navCollapsed = verge?.collapse_navbar ?? false
+  const { flux } = useFlux()
+  const { menu_icon } = flux ?? {}
+  const navCollapsed = flux?.collapse_navbar ?? false
   const resolved = useResolvedPath(to)
   const match = useMatch({ path: resolved.pathname, end: true })
   const navigate = useNavigate()

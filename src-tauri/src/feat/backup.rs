@@ -1,15 +1,15 @@
 use crate::{
-    config::{Config, IClashTemp, IProfiles, IVerge},
+    config::{Config, IFluxCoreTemp, IProfiles, IFlux},
     core::{CoreManager, auto_backup, backup, proxy_control, proxy_control::SystemProxyStateUnknown},
     process::AsyncHandler,
     utils::{
-        dirs::{PathBufExec as _, app_home_dir, local_backup_dir, verge_path},
+        dirs::{PathBufExec as _, app_home_dir, local_backup_dir, flux_path},
         help,
     },
 };
 use anyhow::{Result, anyhow};
 use chrono::Utc;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use reqwest_dav::list_cmd::ListFile;
 use serde::Serialize;
 use std::path::PathBuf;
@@ -25,26 +25,26 @@ pub struct LocalBackupFile {
 }
 
 /// Reloads restored configs into memory while preserving WebDAV credentials.
-async fn finalize_restored_verge_config(
+async fn finalize_restored_flux_config(
     webdav_url: Option<String>,
     webdav_username: Option<String>,
     webdav_password: Option<String>,
 ) -> Result<()> {
     let config_write = Config::lock_config_write().await;
 
-    // A broken restored `verge.yaml` is a restore failure, not a reason to load defaults.
-    let mut restored = help::read_yaml::<IVerge>(&verge_path()?).await?;
+    // A broken restored `flux.yaml` is a restore failure, not a reason to load defaults.
+    let mut restored = help::read_yaml::<IFlux>(&flux_path()?).await?;
     restored.webdav_url = webdav_url;
     restored.webdav_username = webdav_username;
     restored.webdav_password = webdav_password;
     restored.save_file().await?;
 
-    let restored_clash = IClashTemp::new().await;
-    let clash_draft = Config::clash().await;
-    clash_draft.edit_draft(|d| {
-        *d = restored_clash;
+    let restored_flux = IFluxCoreTemp::new().await;
+    let flux_draft = Config::flux_core().await;
+    flux_draft.edit_draft(|d| {
+        *d = restored_flux;
     });
-    clash_draft.apply();
+    flux_draft.apply();
 
     let restored_profiles = IProfiles::new().await;
     let profiles_draft = Config::profiles().await;
@@ -53,12 +53,12 @@ async fn finalize_restored_verge_config(
     });
     profiles_draft.apply();
 
-    let verge_draft = Config::verge().await;
-    verge_draft.edit_draft(|d| {
+    let flux_draft = Config::flux().await;
+    flux_draft.edit_draft(|d| {
         *d = restored.clone();
     });
-    verge_draft.apply();
-    auto_backup::publish_settings(&verge_draft.data_arc());
+    flux_draft.apply();
+    auto_backup::publish_settings(&flux_draft.data_arc());
 
     // Turn it off here; a failing core side effect below would otherwise skip this step.
     if !restored.enable_system_proxy.unwrap_or_default() {
@@ -76,12 +76,12 @@ async fn finalize_restored_verge_config(
         }
     }
 
-    // `patch_verge` re-acquires the configuration write lock.
+    // `patch_flux` re-acquires the configuration write lock.
     drop(config_write);
 
     // Run configuration side effects without rewriting the already-restored file.
-    if let Err(err) = super::patch_verge(&restored, true).await {
-        logging!(error, Type::Backup, "Failed to apply restored verge config: {err:#}");
+    if let Err(err) = super::patch_flux(&restored, true).await {
+        logging!(error, Type::Backup, "Failed to apply restored flux config: {err:#}");
         // Propagate unknown proxy state; ordinary side-effect failures stay logged.
         if SystemProxyStateUnknown::is_in(&err) {
             return Err(err);
@@ -135,12 +135,12 @@ pub async fn delete_webdav_backup(filename: String) -> Result<()> {
 /// Backup creation strips the WebDAV credentials, so the live ones are kept.
 async fn restore_backup_archive(path: PathBuf) -> Result<()> {
     let (webdav_url, webdav_username, webdav_password) = {
-        let verge = Config::verge().await;
-        let verge = verge.latest_arc();
+        let flux = Config::flux().await;
+        let flux = flux.latest_arc();
         (
-            verge.webdav_url.clone(),
-            verge.webdav_username.clone(),
-            verge.webdav_password.clone(),
+            flux.webdav_url.clone(),
+            flux.webdav_username.clone(),
+            flux.webdav_password.clone(),
         )
     };
 
@@ -155,7 +155,7 @@ async fn restore_backup_archive(path: PathBuf) -> Result<()> {
     .map_err(|join| anyhow!("backup extraction task failed: {join}"))??;
 
     let _profile_write = crate::config::profiles::PROFILE_WRITE_LOCK.lock().await;
-    finalize_restored_verge_config(webdav_url, webdav_username, webdav_password).await
+    finalize_restored_flux_config(webdav_url, webdav_username, webdav_password).await
 }
 
 #[tracing::instrument(skip_all, level = "info", fields(filename = %filename))]

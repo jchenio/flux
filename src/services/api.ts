@@ -1,7 +1,7 @@
 import { getName, getVersion } from '@tauri-apps/api/app'
 import { fetch } from '@tauri-apps/plugin-http'
 import i18n from 'i18next'
-import { getBaseConfig } from 'tauri-plugin-mihomo-api'
+import { getBaseConfig } from 'tauri-plugin-flux-core-api'
 
 import { debugLog } from '@/utils/debug'
 
@@ -13,7 +13,7 @@ const getUserAgentPromise = () =>
     .then(([name, version]) => `${name}/${version}`)
     .catch((error) => {
       console.debug('Failed to build User-Agent, fallback to default', error)
-      return 'clash-verge-rev'
+      return 'flux'
     }))
 
 const extractErrorMessage = (error: unknown): string | null =>

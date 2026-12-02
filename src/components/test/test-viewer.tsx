@@ -6,20 +6,20 @@ import { useForm, Controller } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import type {
-  IVergeTestItem_Deserialize,
-  IVergeTestItem_Serialize,
+  IFluxTestItem_Deserialize,
+  IFluxTestItem_Serialize,
 } from '@/services/bindings'
 import { showNotice } from '@/services/notice-service'
 
 interface Props {
-  onChange: (uid: string, patch?: Partial<IVergeTestItem>) => void
+  onChange: (uid: string, patch?: Partial<IFluxTestItem>) => void
 }
 
 export interface TestViewerRef {
   create: () => void
-  edit: (item: IVergeTestItem) => void
+  edit: (item: IFluxTestItem) => void
 }
 
 // create or edit the test item
@@ -29,9 +29,9 @@ export const TestViewer = forwardRef<TestViewerRef, Props>(
     const [open, setOpen] = useState(false)
     const [openType, setOpenType] = useState<'new' | 'edit'>('new')
     const [loading, setLoading] = useState(false)
-    const { verge, patchVerge } = useVerge()
-    const testList = verge?.test_list ?? []
-    const { control, ...formIns } = useForm<IVergeTestItem_Deserialize>({
+    const { flux, patchFlux } = useFlux()
+    const testList = flux?.test_list ?? []
+    const { control, ...formIns } = useForm<IFluxTestItem_Deserialize>({
       defaultValues: {
         name: '',
         icon: '',
@@ -41,7 +41,7 @@ export const TestViewer = forwardRef<TestViewerRef, Props>(
 
     const patchTestList = async (
       uid: string,
-      patch: Partial<IVergeTestItem_Deserialize>,
+      patch: Partial<IFluxTestItem_Deserialize>,
     ) => {
       const newList = testList.map((x) => {
         if (x.uid === uid) {
@@ -54,7 +54,7 @@ export const TestViewer = forwardRef<TestViewerRef, Props>(
         }
         return x
       })
-      await patchVerge({ test_list: newList })
+      await patchFlux({ test_list: newList })
     }
 
     useImperativeHandle(ref, () => ({
@@ -86,14 +86,14 @@ export const TestViewer = forwardRef<TestViewerRef, Props>(
 
           if (openType === 'new') {
             const uid = nanoid()
-            const item: IVergeTestItem_Serialize = {
+            const item: IFluxTestItem_Serialize = {
               uid,
               name: form.name ?? null,
               icon: form.icon ?? null,
               url: form.url ?? null,
             }
             const newList = [...testList, item]
-            await patchVerge({ test_list: newList })
+            await patchFlux({ test_list: newList })
             onChange(uid)
           } else {
             if (!form.uid) {

@@ -26,14 +26,14 @@ import { Suspense, lazy, useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BasePage } from '@/components/base'
-import { ClashModeCard } from '@/components/home/clash-mode-card'
+import { FluxModeCard } from '@/components/home/flux-mode-card'
 import { CurrentProxyCard } from '@/components/home/current-proxy-card'
 import { EnhancedCard } from '@/components/home/enhanced-card'
 import { EnhancedTrafficStats } from '@/components/home/enhanced-traffic-stats'
 import { HomeProfileCard } from '@/components/home/home-profile-card'
 import { ProxyTunCard } from '@/components/home/proxy-tun-card'
 import { useProfiles } from '@/hooks/use-profiles'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { entry_lightweight_mode } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
@@ -47,9 +47,9 @@ const preloadIpInfoCard = () =>
   import('@/components/home/ip-info-card').then((module) => ({
     default: module.IpInfoCard,
   }))
-const preloadClashInfoCard = () =>
-  import('@/components/home/clash-info-card').then((module) => ({
-    default: module.ClashInfoCard,
+const preloadFluxInfoCard = () =>
+  import('@/components/home/flux-info-card').then((module) => ({
+    default: module.FluxInfoCard,
   }))
 const preloadSystemInfoCard = () =>
   import('@/components/home/system-info-card').then((module) => ({
@@ -58,7 +58,7 @@ const preloadSystemInfoCard = () =>
 
 const LazyTestCard = lazy(preloadTestCard)
 const LazyIpInfoCard = lazy(preloadIpInfoCard)
-const LazyClashInfoCard = lazy(preloadClashInfoCard)
+const LazyFluxInfoCard = lazy(preloadFluxInfoCard)
 const LazySystemInfoCard = lazy(preloadSystemInfoCard)
 
 // Used by bootstrap to initiate optional card imports without blocking render.
@@ -67,7 +67,7 @@ export const preloadHomePageCards = () =>
   Promise.all([
     preloadTestCard().catch(() => {}),
     preloadIpInfoCard().catch(() => {}),
-    preloadClashInfoCard().catch(() => {}),
+    preloadFluxInfoCard().catch(() => {}),
     preloadSystemInfoCard().catch(() => {}),
   ])
 
@@ -79,7 +79,7 @@ interface HomeCardsSettings {
   mode: boolean
   traffic: boolean
   info: boolean
-  clashinfo: boolean
+  fluxinfo: boolean
   systeminfo: boolean
   test: boolean
   ip: boolean
@@ -93,7 +93,7 @@ const DEFAULT_HOME_CARDS: HomeCardsSettings = {
   network: true,
   mode: true,
   traffic: true,
-  clashinfo: true,
+  fluxinfo: true,
   systeminfo: true,
   test: true,
   ip: true,
@@ -118,7 +118,7 @@ const HomeSettingsDialog = ({
 }: HomeSettingsDialogProps) => {
   const { t } = useTranslation()
   const [cards, setCards] = useState<HomeCardsSettings>(homeCards)
-  const { patchVerge } = useVerge()
+  const { patchFlux } = useFlux()
 
   const handleToggle = (key: string) => {
     setCards((prev: HomeCardsSettings) => ({
@@ -128,7 +128,7 @@ const HomeSettingsDialog = ({
   }
 
   const handleSave = async () => {
-    await patchVerge({ home_cards: cards })
+    await patchFlux({ home_cards: cards })
     onClose()
   }
 
@@ -203,11 +203,11 @@ const HomeSettingsDialog = ({
           <FormControlLabel
             control={
               <Checkbox
-                checked={cards.clashinfo || false}
-                onChange={() => handleToggle('clashinfo')}
+                checked={cards.fluxinfo || false}
+                onChange={() => handleToggle('fluxinfo')}
               />
             }
-            label={t('home.page.settings.cards.clashInfo')}
+            label={t('home.page.settings.cards.fluxInfo')}
           />
           <FormControlLabel
             control={
@@ -232,7 +232,7 @@ const HomeSettingsDialog = ({
 
 const HomePage = () => {
   const { t } = useTranslation()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const { current, mutateProfiles } = useProfiles()
 
   // 设置弹窗的状态
@@ -240,11 +240,11 @@ const HomePage = () => {
 
   // 卡片显示状态
   const homeCards =
-    (verge?.home_cards as HomeCardsSettings | undefined) ?? DEFAULT_HOME_CARDS
+    (flux?.home_cards as HomeCardsSettings | undefined) ?? DEFAULT_HOME_CARDS
 
   // 文档链接函数
   const toGithubDoc = useLockFn(() =>
-    openExternalUrl('https://clash-verge-rev.github.io/index.html').catch(
+    openExternalUrl('https://flux.github.io/index.html').catch(
       showNotice.error,
     ),
   )
@@ -275,7 +275,7 @@ const HomePage = () => {
       ),
       renderCard('proxy', <CurrentProxyCard />),
       renderCard('network', <NetworkSettingsCard />),
-      renderCard('mode', <ClashModeEnhancedCard />),
+      renderCard('mode', <FluxModeEnhancedCard />),
     ],
     [current, mutateProfiles, renderCard],
   )
@@ -306,9 +306,9 @@ const HomePage = () => {
         </Suspense>,
       ),
       renderCard(
-        'clashinfo',
+        'fluxinfo',
         <Suspense fallback={<Skeleton variant="rectangular" height={200} />}>
-          <LazyClashInfoCard />
+          <LazyFluxInfoCard />
         </Suspense>,
       ),
       renderCard(
@@ -386,8 +386,8 @@ const NetworkSettingsCard = () => {
   )
 }
 
-// 增强版 Clash 模式卡片组件
-const ClashModeEnhancedCard = () => {
+// 增强版 Flux 模式卡片组件
+const FluxModeEnhancedCard = () => {
   const { t } = useTranslation()
   return (
     <EnhancedCard
@@ -396,7 +396,7 @@ const ClashModeEnhancedCard = () => {
       iconColor="info"
       action={null}
     >
-      <ClashModeCard />
+      <FluxModeCard />
     </EnhancedCard>
   )
 }

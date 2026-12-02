@@ -1,11 +1,11 @@
 [package]
-name = "clash-verge"
+name = "flux"
 version = "2.6.0"
-description = "clash verge"
+description = "flux"
 authors = ["zzzgydi", "Tunglies", "wonfen", "MystiPanda"]
 license = "GPL-3.0-only"
-repository = "https://github.com/clash-verge-rev/clash-verge-rev.git"
-default-run = "clash-verge"
+repository = "https://github.com/jchenio/flux.git"
+default-run = "flux"
 build = "build.rs"
 edition = "2024"
 rust-version = "1.100"
@@ -18,25 +18,25 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 tauri-dev = ["dep:tauri-plugin-devtools"]
-tokio-trace = ["clash-verge-logging/tokio-trace"]
-chrome-trace = ["clash-verge-logging/chrome-trace"]
+tokio-trace = ["flux-logging/tokio-trace"]
+chrome-trace = ["flux-logging/chrome-trace"]
 clippy = ["tauri/test"]
 perf-harness = ["dep:tauri-plugin-wdio-webdriver"]
 
 [package.metadata.bundle]
-identifier = "io.github.clash-verge-rev.clash-verge-rev"
+identifier = "io.github.jchenio.flux"
 
 [build-dependencies]
 tauri-build = { version = "2.7.6", features = [] }
 
 [dependencies]
-clash-verge-draft = { workspace = true }
-clash-verge-task = { workspace = true }
-clash-verge-media-unlock = { workspace = true }
-clash-verge-logging = { workspace = true }
-clash-verge-i18n = { workspace = true }
-clash-verge-limiter = { workspace = true }
-tauri-plugin-clash-verge-sysinfo = { workspace = true }
+flux-draft = { workspace = true }
+flux-task = { workspace = true }
+flux-media-unlock = { workspace = true }
+flux-logging = { workspace = true }
+flux-i18n = { workspace = true }
+flux-limiter = { workspace = true }
+tauri-plugin-flux-sysinfo = { workspace = true }
 tauri-plugin-clipboard-manager = { workspace = true }
 tauri = { workspace = true, features = [
   "protocol-asset",
@@ -66,7 +66,7 @@ boa_engine = "0.22.0"
 http-body-util = "0.1.5"
 percent-encoding = "2.3.2"
 reqwest = { workspace = true }
-sysproxy = { git = "https://github.com/clash-verge-rev/sysproxy-rs.git", rev = "2c9d0a538052aac6e44ad413156a6e848da262b9", version = "0.7.2", features = [
+sysproxy = { git = "https://github.com/jchenio/sysproxy-rs.git", rev = "2c9d0a538052aac6e44ad413156a6e848da262b9", version = "0.7.2", features = [
   "guard",
 ] }
 network-interface = { version = "2.0.5", features = ["serde"] }
@@ -90,9 +90,9 @@ backon = { version = "1.6.0", features = ["tokio-sleep"] }
 tauri-plugin-http = "2.9.0"
 tracing = { workspace = true }
 tauri-plugin-devtools = { version = "2.2.3", optional = true }
-tauri-plugin-mihomo = { git = "https://github.com/clash-verge-rev/tauri-plugin-mihomo", rev = "7e4fa8642cf6c394ed88b5a969420d8eab60087f" }
+tauri-plugin-flux-core = { git = "https://github.com/jchenio/tauri-plugin-flux-core", rev = "e8042d32840580560e7cc836c1805f0a687bdb3a" }
 async-trait = "0.1.92"
-clash_verge_service_ipc = { git = "https://github.com/clash-verge-rev/clash-verge-service-ipc.git", branch = "main", version = "2.8.2", features = [
+flux_service_ipc = { git = "https://github.com/jchenio/flux-service-ipc.git", rev = "c586ece", version = "2.8.2", features = [
   "client",
 ] }
 arc-swap = "1.9.5"
@@ -110,8 +110,8 @@ specta-typescript = "=0.0.13"
 libc = "0.2.191"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-# Upstream has no session-end signal support on Linux; see crates/clash-verge-signal.
-clash-verge-signal = { workspace = true }
+# Upstream has no session-end signal support on Linux; see crates/flux-signal.
+flux-signal = { workspace = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-plugin-wdio-webdriver = { version = "=1.5.1", optional = true }

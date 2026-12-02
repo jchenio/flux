@@ -1,4 +1,4 @@
-mod clash;
+mod flux_core;
 #[allow(clippy::module_inception)]
 mod config;
 pub(crate) mod dns;
@@ -9,10 +9,10 @@ mod prfitem;
 pub mod profiles;
 pub mod runtime;
 pub(crate) mod snapshot;
-mod verge;
+mod flux;
 
 pub(crate) use self::config::Config;
-pub use self::{clash::*, encrypt::*, mixed_port::*, prfitem::*, profiles::*, verge::*};
+pub use self::{flux_core::*, encrypt::*, mixed_port::*, prfitem::*, profiles::*, flux::*};
 
 macro_rules! patch_opt_field {
     ($lv:expr, $rv:expr, $key:tt) => {

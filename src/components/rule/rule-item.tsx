@@ -1,5 +1,5 @@
 import { styled, Box, Typography } from '@mui/material'
-import { Rule } from 'tauri-plugin-mihomo-api'
+import { Rule } from 'tauri-plugin-flux-core-api'
 
 const Item = styled(Box)(({ theme }) => ({
   display: 'flex',

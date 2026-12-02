@@ -4,7 +4,7 @@ import { forwardRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { showNotice } from '@/services/notice-service'
 
 import { useSettingDialog } from '../settings-search-context'
@@ -20,9 +20,9 @@ const ItemWrapper = styled('div')`
 
 const HOTKEY_FUNC = [
   'open_or_close_dashboard',
-  'clash_mode_rule',
-  'clash_mode_global',
-  'clash_mode_direct',
+  'flux_mode_rule',
+  'flux_mode_global',
+  'flux_mode_direct',
   'toggle_system_proxy',
   'toggle_tun_mode',
   'entry_lightweight_mode',
@@ -32,9 +32,9 @@ const HOTKEY_FUNC = [
 const HOTKEY_FUNC_LABELS: Record<(typeof HOTKEY_FUNC)[number], string> = {
   open_or_close_dashboard:
     'settings.modals.hotkey.functions.openOrCloseDashboard',
-  clash_mode_rule: 'settings.modals.hotkey.functions.rule',
-  clash_mode_global: 'settings.modals.hotkey.functions.global',
-  clash_mode_direct: 'settings.modals.hotkey.functions.direct',
+  flux_mode_rule: 'settings.modals.hotkey.functions.rule',
+  flux_mode_global: 'settings.modals.hotkey.functions.global',
+  flux_mode_direct: 'settings.modals.hotkey.functions.direct',
   toggle_system_proxy: 'settings.modals.hotkey.functions.toggleSystemProxy',
   toggle_tun_mode: 'settings.modals.hotkey.functions.toggleTunMode',
   entry_lightweight_mode:
@@ -48,11 +48,11 @@ export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
 
-  const { verge, patchVerge } = useVerge()
+  const { flux, patchFlux } = useFlux()
 
   const [hotkeyMap, setHotkeyMap] = useState<Record<string, string[]>>({})
   const [enableGlobalHotkey, setEnableGlobalHotkey] = useState(
-    verge?.enable_global_hotkey ?? true,
+    flux?.enable_global_hotkey ?? true,
   )
 
   useSettingDialog(ref, 'hotkey-viewer', open, () => ({
@@ -61,7 +61,7 @@ export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
 
       const map = {} as typeof hotkeyMap
 
-      verge?.hotkeys?.forEach((text) => {
+      flux?.hotkeys?.forEach((text) => {
         const [func, key] = text.split(',').map((e) => e.trim())
 
         if (!func || !key) return
@@ -94,7 +94,7 @@ export const HotkeyViewer = forwardRef<DialogRef>((props, ref) => {
       .filter(Boolean)
 
     try {
-      await patchVerge({
+      await patchFlux({
         hotkeys,
         enable_global_hotkey: enableGlobalHotkey,
       })

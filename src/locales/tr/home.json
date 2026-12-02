@@ -19,7 +19,7 @@
         "traffic": "Trafik İstatistikleri Kartı",
         "tests": "Web Sitesi Testleri Kartı",
         "ip": "IP Bilgi Kartı",
-        "clashInfo": "Clash Bilgi Kartları",
+        "fluxInfo": "Flux Bilgi Kartları",
         "systemInfo": "Sistem Bilgi Kartları"
       },
       "title": "Ana Sayfa Ayarları"
@@ -40,8 +40,8 @@
         "tunMode": "TUN modu tüm uygulama trafiğini ele alabilir, sistem vekil ayarlarını takip etmeyen özel uygulamalar için uygundur"
       }
     },
-    "clashInfo": {
-      "title": "Clash Bilgisi",
+    "fluxInfo": {
+      "title": "Flux Bilgisi",
       "fields": {
         "coreVersion": "Çekirdek Sürümü",
         "systemProxyAddress": "Sistem Vekil Adresi",
@@ -57,7 +57,7 @@
         "autoLaunch": "Otomatik Başlatma",
         "runningMode": "Çalışma Modu",
         "lastCheckUpdate": "Son Güncelleme Kontrolü",
-        "vergeVersion": "Verge Sürümü"
+        "fluxVersion": "Flux Sürümü"
       },
       "actions": {
         "settings": "Ayarlar"
@@ -140,7 +140,7 @@
       },
       "diagnostics": "Nokta: {{points}} | Sıkıştırılmış: {{compressed}} | FPS: {{fps}}"
     },
-    "clashMode": {
+    "fluxMode": {
       "errors": {
         "communication": "Çekirdek iletişim hatası, lütfen bilgisayarınızı yeniden başlatıp tekrar deneyin"
       },

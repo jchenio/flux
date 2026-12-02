@@ -1,7 +1,7 @@
 use serde::Serialize;
 use serde_yaml_ng::Result;
 
-pub fn to_mihomo_config_string<T: Serialize>(data: &T) -> Result<String> {
+pub fn to_flux_core_config_string<T: Serialize>(data: &T) -> Result<String> {
     let yaml = serde_yaml_ng::to_string(data)?;
     Ok(quote_fake_ip_filter_wildcards(&yaml))
 }
@@ -65,11 +65,11 @@ fn contains_wildcard(value: &str) -> bool {
 #[cfg(test)]
 #[allow(clippy::expect_used)]
 mod tests {
-    use super::to_mihomo_config_string;
+    use super::to_flux_core_config_string;
 
     fn roundtrip(input: &str) {
         let value: serde_yaml_ng::Value = serde_yaml_ng::from_str(input).expect("input yaml should parse");
-        let output = to_mihomo_config_string(&value).expect("yaml should serialize");
+        let output = to_flux_core_config_string(&value).expect("yaml should serialize");
         let reparsed: serde_yaml_ng::Value = serde_yaml_ng::from_str(&output).expect("serialized yaml should parse");
 
         assert_eq!(reparsed, value);
@@ -90,7 +90,7 @@ dns:
         roundtrip(input);
 
         let value: serde_yaml_ng::Value = serde_yaml_ng::from_str(input).expect("input yaml should parse");
-        let output = to_mihomo_config_string(&value).expect("yaml should serialize");
+        let output = to_flux_core_config_string(&value).expect("yaml should serialize");
 
         assert!(output.contains("- '*.lan'"));
         assert!(output.contains("- '+.market.xiaomi.com'"));

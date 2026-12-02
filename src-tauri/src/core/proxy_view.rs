@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use serde::Serialize;
-use tauri_plugin_mihomo::models::{
+use tauri_plugin_flux_core::models::{
     DelayHistory, Proxies, Proxy, ProxyProvider, ProxyProviders, ProxyType, VehicleType,
 };
 
@@ -12,7 +12,7 @@ pub struct ProxyViewInput {
     pub providers: Option<ProxyProviders>,
 }
 
-/// The providers a group draws from (Mihomo order) and its `exclude-type` entries.
+/// The providers a group draws from (FluxCore order) and its `exclude-type` entries.
 pub struct GroupScope {
     pub providers: Vec<String>,
     pub exclude_types: Vec<String>,
@@ -189,7 +189,7 @@ struct MemberResolver<'a> {
 }
 
 impl<'a> MemberResolver<'a> {
-    /// Same-name records in the order Mihomo lists them in `group`: `use` order, after `exclude-type`.
+    /// Same-name records in the order FluxCore lists them in `group`: `use` order, after `exclude-type`.
     fn scoped_candidates(&self, group: &str, name: &str) -> Vec<&'a String> {
         let (Some(scope), Some(candidates)) = (self.group_scopes.get(group), self.provider_candidates.get(name)) else {
             return Vec::new();

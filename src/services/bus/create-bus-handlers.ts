@@ -1,16 +1,16 @@
-import type { VergeEventPayloads } from '@/services/contract'
+import type { FluxEventPayloads } from '@/services/contract'
 import { forgetShownStartupError } from '@/services/notice-handlers'
 import type { AppStoreAction } from '@/store/app-state'
 
 /** Frontend-internal event: home test card → test items. Not in the backend contract. */
-export const TEST_ALL_EVENT = 'verge://test-all'
+export const TEST_ALL_EVENT = 'flux://test-all'
 
-type BusEventName = keyof VergeEventPayloads | typeof TEST_ALL_EVENT
+type BusEventName = keyof FluxEventPayloads | typeof TEST_ALL_EVENT
 
 type BusHandlers = {
   [Name in BusEventName]: (
-    payload: Name extends keyof VergeEventPayloads
-      ? VergeEventPayloads[Name]
+    payload: Name extends keyof FluxEventPayloads
+      ? FluxEventPayloads[Name]
       : null,
   ) => void
 }
@@ -50,24 +50,23 @@ export const createEventBus = (deps: BusHandlerDeps) => {
   }
 
   const handlers: BusHandlers = {
-    'verge://refresh-clash-config': () =>
+    'flux://refresh-core-config': () =>
       deps.revalidateKeys([
         'getProxyView',
         'getVersion',
-        'getClashConfig',
-        'getClashInfo',
-        'getClashMode',
+        'getFluxInfo',
+        'getFluxMode',
         'getRuntimeConfig',
         'getRules',
         'getRuleProviders',
       ]),
-    'verge://refresh-verge-config': () =>
-      deps.revalidateKeys(['getVergeConfig', 'getSystemProxy', 'getAutoProxy']),
-    'verge://refresh-profiles': () => deps.revalidateKeys(['getProfiles']),
-    'verge://refresh-proxy-config': () => deps.revalidateKeys(['getProxyView']),
-    'verge://notice-message': (payload) => deps.handleNotice(payload),
+    'flux://refresh-app-config': () =>
+      deps.revalidateKeys(['getFluxConfig', 'getSystemProxy', 'getAutoProxy']),
+    'flux://refresh-profiles': () => deps.revalidateKeys(['getProfiles']),
+    'flux://refresh-proxy-config': () => deps.revalidateKeys(['getProxyView']),
+    'flux://notice-message': (payload) => deps.handleNotice(payload),
     'profile-changed': handleProfileChanged,
-    'verge://timer-updated': (uid) =>
+    'flux://timer-updated': (uid) =>
       deps.dispatch({ type: 'profileUpdate/timerTick', uid }),
     'profile-update-started': ({ uid }) =>
       deps.dispatch({ type: 'profileUpdate/started', uid }),
@@ -75,12 +74,12 @@ export const createEventBus = (deps: BusHandlerDeps) => {
       deps.dispatch({ type: 'profileUpdate/completed', uid })
       deps.revalidateKeys(['getProfiles'])
     },
-    'verge://run-state-changed': (payload) => {
+    'flux://run-state-changed': (payload) => {
       deps.dispatch({ type: 'runState/loaded', runState: payload })
       // A running core resolves every failure shown before it.
       if (payload.mode !== 'NotRunning') forgetShownStartupError()
     },
-    'verge://pending-failures-changed': () => deps.readPendingFailures(),
+    'flux://pending-failures-changed': () => deps.readPendingFailures(),
     [TEST_ALL_EVENT]: () => deps.dispatch({ type: 'testAll/requested' }),
   }
 
@@ -88,7 +87,7 @@ export const createEventBus = (deps: BusHandlerDeps) => {
     // Run state is read after subscribing so an event racing the store's
     // initial read cannot leave a stale snapshot behind.
     deps.readRunState()
-    deps.revalidateKeys(['getVergeConfig'])
+    deps.revalidateKeys(['getFluxConfig'])
     deps.readPendingFailures()
     deps.handleNotice(['dns_override::auto_disabled', ''])
     deps.handleNotice(['enhance::discarded_keys', ''])

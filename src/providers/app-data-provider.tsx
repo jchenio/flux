@@ -3,17 +3,17 @@ import {
   getBaseConfig,
   getRuleProviders,
   getRules,
-} from 'tauri-plugin-mihomo-api'
+} from 'tauri-plugin-flux-core-api'
 
-import { useClashInfo, useRuntimeConfig } from '@/hooks/use-clash'
-import { useVerge } from '@/hooks/use-verge'
+import { useFluxInfo, useRuntimeConfig } from '@/hooks/use-flux-core'
+import { useFlux } from '@/hooks/use-flux'
 import { getProxyView, getSystemProxy } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
 import { useRunState } from '@/store/app-store-context'
 import { resolveDisplayedMixedPort } from '@/utils/mixed-port'
 
 import {
-  ClashConfigContext,
+  FluxConfigContext,
   CoreDataStatusContext,
   ProxiesContext,
   RefreshersContext,
@@ -21,7 +21,7 @@ import {
   SystemContext,
 } from './app-data-context'
 
-const TQ_MIHOMO = {
+const TQ_FLUX_CORE = {
   refetchOnWindowFocus: false,
   refetchOnReconnect: false,
   staleTime: 1500,
@@ -50,9 +50,9 @@ export const AppDataProvider = ({
 }: {
   children: React.ReactNode
 }) => {
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const { data: runtimeConfig } = useRuntimeConfig()
-  const { clashInfo } = useClashInfo()
+  const { fluxInfo } = useFluxInfo()
 
   const {
     data: proxyView,
@@ -64,30 +64,30 @@ export const AppDataProvider = ({
     queryFn: getProxyView,
     refetchInterval: 15000,
     refetchIntervalInBackground: false,
-    ...TQ_MIHOMO,
+    ...TQ_FLUX_CORE,
   })
 
   const {
-    data: clashConfig,
-    isPending: isClashConfigPending,
-    refetch: _refetchClashConfig,
+    data: fluxConfig,
+    isPending: isFluxConfigPending,
+    refetch: _refetchFluxConfig,
   } = useQuery({
-    queryKey: ['getClashConfig'],
+    queryKey: ['getFluxConfig'],
     queryFn: getBaseConfig,
-    ...TQ_MIHOMO,
+    ...TQ_FLUX_CORE,
   })
 
   const { data: ruleProviders, refetch: _refetchRuleProviders } = useQuery({
     queryKey: ['getRuleProviders'],
     queryFn: getRuleProviders,
-    ...TQ_MIHOMO,
+    ...TQ_FLUX_CORE,
     revalidateOnMount: false,
   })
 
   const { data: rulesData, refetch: _refetchRules } = useQuery({
     queryKey: ['getRules'],
     queryFn: getRules,
-    ...TQ_MIHOMO,
+    ...TQ_FLUX_CORE,
   })
 
   const { data: sysproxy, refetch: _refetchSysproxy } = useQuery({
@@ -102,7 +102,7 @@ export const AppDataProvider = ({
   const runningMode = runState?.mode
 
   const refreshProxy = useStableFn(_refetchProxyView)
-  const refreshClashConfig = useStableFn(_refetchClashConfig)
+  const refreshFluxConfig = useStableFn(_refetchFluxConfig)
   const refreshRules = useStableFn(_refetchRules)
   const refreshSysproxy = useStableFn(_refetchSysproxy)
   const refreshRuleProviders = useStableFn(_refetchRuleProviders)
@@ -110,14 +110,14 @@ export const AppDataProvider = ({
   const refreshAll = useCallback(async () => {
     await Promise.all([
       refreshProxy(),
-      refreshClashConfig(),
+      refreshFluxConfig(),
       refreshRules(),
       refreshSysproxy(),
       refreshRuleProviders(),
     ])
   }, [
     refreshProxy,
-    refreshClashConfig,
+    refreshFluxConfig,
     refreshRules,
     refreshSysproxy,
     refreshRuleProviders,
@@ -140,32 +140,32 @@ export const AppDataProvider = ({
     [rulesData, ruleProviders],
   )
 
-  const clashConfigValue = useMemo(
+  const fluxConfigValue = useMemo(
     () => ({
-      clashConfig,
-      isClashConfigPending,
+      fluxConfig,
+      isFluxConfigPending,
     }),
-    [clashConfig, isClashConfigPending],
+    [fluxConfig, isFluxConfigPending],
   )
 
   // Resolved from local sources rather than via useDisplayedMixedPort: that hook reads the
-  // ClashConfig context, and this component is the one providing it.
+  // FluxConfig context, and this component is the one providing it.
   const displayedMixedPort = resolveDisplayedMixedPort({
-    live: clashConfig?.mixedPort,
+    live: fluxConfig?.mixedPort,
     runtime: runtimeConfig?.['mixed-port'],
-    selected: verge?.verge_mixed_port,
-    merge: clashInfo?.mixed_port,
+    selected: flux?.flux_mixed_port,
+    merge: fluxInfo?.mixed_port,
   })
 
   const systemValue = useMemo(() => {
     const calculateSystemProxyAddress = () => {
-      if (!verge) return '-'
+      if (!flux) return '-'
 
-      const isPacMode = verge.proxy_auto_config ?? false
+      const isPacMode = flux.proxy_auto_config ?? false
 
       if (isPacMode) {
         // PAC模式：显示我们期望设置的代理地址
-        const proxyHost = verge.proxy_host || '127.0.0.1'
+        const proxyHost = flux.proxy_host || '127.0.0.1'
         return `${proxyHost}:${displayedMixedPort}`
       } else {
         // HTTP代理模式：优先使用系统地址，但如果格式不正确则使用期望地址
@@ -178,7 +178,7 @@ export const AppDataProvider = ({
           return systemServer
         } else {
           // 系统地址无效，返回期望的代理地址
-          const proxyHost = verge.proxy_host || '127.0.0.1'
+          const proxyHost = flux.proxy_host || '127.0.0.1'
           return `${proxyHost}:${displayedMixedPort}`
         }
       }
@@ -190,19 +190,19 @@ export const AppDataProvider = ({
       isRunningModePending,
       systemProxyAddress: calculateSystemProxyAddress(),
     }
-  }, [sysproxy, runningMode, isRunningModePending, verge, displayedMixedPort])
+  }, [sysproxy, runningMode, isRunningModePending, flux, displayedMixedPort])
 
   const coreDataStatusValue = useMemo(
     () => ({
-      isCoreDataPending: isProxyViewPending || isClashConfigPending,
+      isCoreDataPending: isProxyViewPending || isFluxConfigPending,
     }),
-    [isProxyViewPending, isClashConfigPending],
+    [isProxyViewPending, isFluxConfigPending],
   )
 
   const refreshersValue = useMemo(
     () => ({
       refreshProxy,
-      refreshClashConfig,
+      refreshFluxConfig,
       refreshRules,
       refreshSysproxy,
       refreshRuleProviders,
@@ -210,7 +210,7 @@ export const AppDataProvider = ({
     }),
     [
       refreshProxy,
-      refreshClashConfig,
+      refreshFluxConfig,
       refreshRules,
       refreshSysproxy,
       refreshRuleProviders,
@@ -221,7 +221,7 @@ export const AppDataProvider = ({
   return (
     <ProxiesContext value={proxiesValue}>
       <RulesContext value={rulesValue}>
-        <ClashConfigContext value={clashConfigValue}>
+        <FluxConfigContext value={fluxConfigValue}>
           <SystemContext value={systemValue}>
             <CoreDataStatusContext value={coreDataStatusValue}>
               <RefreshersContext value={refreshersValue}>
@@ -229,7 +229,7 @@ export const AppDataProvider = ({
               </RefreshersContext>
             </CoreDataStatusContext>
           </SystemContext>
-        </ClashConfigContext>
+        </FluxConfigContext>
       </RulesContext>
     </ProxiesContext>
   )

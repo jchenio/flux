@@ -14,12 +14,12 @@ it('executes every queued setting write even when its predecessor fails', async 
       new Promise<void>((_resolve, rejectFirst) => {
         reject = rejectFirst
       }),
-    { id: 'patch-verge-config', errorNotice: false },
+    { id: 'patch-flux-config', errorNotice: false },
   ).catch((error) => error)
   const writeSecond = vi.fn().mockResolvedValue(undefined)
   const onFulfilled = vi.fn()
   const second = mutate(writeSecond, {
-    id: 'patch-verge-config',
+    id: 'patch-flux-config',
     onFulfilled,
     errorNotice: false,
   })

@@ -5,7 +5,7 @@ use crate::core::{CoreManager, handle};
 use crate::utils;
 use crate::utils::window_manager::WindowManager;
 use anyhow::{Context as _, anyhow};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use std::sync::mpsc::RecvTimeoutError;
 use tokio::time::Duration;
@@ -234,7 +234,7 @@ where
 {
     let (sender, receiver) = std::sync::mpsc::sync_channel(1);
     std::thread::Builder::new()
-        .name("clash-verge-session-ending".into())
+        .name("flux-session-ending".into())
         .spawn(move || {
             let runtime = match tokio::runtime::Builder::new_current_thread().enable_all().build() {
                 Ok(runtime) => runtime,
@@ -263,7 +263,7 @@ async fn clean_session_ending_best_effort() -> CleanupResult {
 
     let result = run_session_ending_cleanup_transition(
         || async {
-                    let _ = handle::Handle::mihomo().clear_all_ws_connections();
+                    let _ = handle::Handle::flux_core().clear_all_ws_connections();
                     match CoreManager::global().stop_core().await {
                 Ok(()) => {
                                     true

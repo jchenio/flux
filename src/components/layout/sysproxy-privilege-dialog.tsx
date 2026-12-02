@@ -6,7 +6,7 @@ import { BaseDialog } from '@/components/base'
 import { useDialogFailure } from '@/pages/_layout/hooks'
 import {
   installService,
-  patchVergeConfig,
+  patchFluxConfig,
   reinstallService,
   restartCore,
   type FailedOperation,
@@ -55,7 +55,7 @@ const TITLE = {
 
 const stateToRestore = (
   operation: FailedOperation,
-): Partial<IVergeConfig> | undefined => {
+): Partial<IFluxConfig> | undefined => {
   switch (operation) {
     case 'systemProxyEnable':
       return { enable_system_proxy: true }
@@ -123,7 +123,7 @@ export const SysproxyPrivilegeDialog = () => {
       }
       if (outcome?.status === 'sidecar') {
         showNotice.warning(
-          'settings.feedback.notifications.clashService.permissionFallback',
+          'settings.feedback.notifications.fluxService.permissionFallback',
           { reason: outcome.reason },
           0,
         )
@@ -147,7 +147,7 @@ export const SysproxyPrivilegeDialog = () => {
       if (runState.mode === 'Service' || usingAdminFallback) {
         if (restoring !== undefined) {
           setStep('applying')
-          await mutate(() => patchVergeConfig(restoring), {
+          await mutate(() => patchFluxConfig(restoring), {
             id: 'sysproxy-privilege-restore',
             errorNotice: false,
           })

@@ -64,7 +64,7 @@ setPreloadConfig({
   language: 'en',
   theme_mode: 'light',
   pause_render_traffic_stats_on_blur: false,
-} as IVergeConfig)
+} as IFluxConfig)
 await initializeLanguage('en')
 const Scene =
   layer === 'component'

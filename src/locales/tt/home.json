@@ -19,7 +19,7 @@
         "traffic": "Traffic Stats Card",
         "tests": "Website Tests Card",
         "ip": "IP Information Card",
-        "clashInfo": "Clash Info Cards",
+        "fluxInfo": "Flux Info Cards",
         "systemInfo": "System Info Cards"
       },
       "title": "Home Settings"
@@ -40,8 +40,8 @@
         "tunMode": "TUN mode can take over all application traffic, suitable for special applications that do not follow the system proxy settings"
       }
     },
-    "clashInfo": {
-      "title": "Clash Info",
+    "fluxInfo": {
+      "title": "Flux Info",
       "fields": {
         "coreVersion": "Core Version",
         "systemProxyAddress": "System Proxy Address",
@@ -57,7 +57,7 @@
         "autoLaunch": "Автостарт",
         "runningMode": "Running Mode",
         "lastCheckUpdate": "Last Check Update",
-        "vergeVersion": "Verge версиясе"
+        "fluxVersion": "Flux версиясе"
       },
       "actions": {
         "settings": "Көйләүләр"
@@ -140,7 +140,7 @@
       },
       "diagnostics": "Нокталар: {{points}} | Кысылган: {{compressed}} | FPS: {{fps}}"
     },
-    "clashMode": {
+    "fluxMode": {
       "errors": {
         "communication": "Үзәк белән элемтә хатасы, компьютерны яңадан кабызып карагыз"
       },

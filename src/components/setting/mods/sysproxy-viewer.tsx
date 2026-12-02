@@ -27,7 +27,7 @@ import {
 import { EditorViewer } from '@/components/profile/editor-viewer'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useSystemData } from '@/providers/app-data-context'
 import {
   getEmbeddedServerPort,
@@ -97,15 +97,15 @@ const DEFAULT_BYPASS_CHIPS = splitBypass(DEFAULT_BYPASS)
 
 const BYPASS_SEPARATOR = OS === 'windows' ? ';' : ','
 
-const buildInitialValues = (verge?: IVergeConfig | null) => ({
-  guard: verge?.enable_proxy_guard,
-  enable_bypass_check: verge?.enable_bypass_check ?? true,
-  bypass: verge?.system_proxy_bypass,
-  duration: verge?.proxy_guard_duration ?? 10,
-  use_default: verge?.use_default_bypass ?? true,
-  pac: verge?.proxy_auto_config,
-  pac_content: verge?.pac_file_content ?? DEFAULT_PAC,
-  proxy_host: verge?.proxy_host ?? '127.0.0.1',
+const buildInitialValues = (flux?: IFluxConfig | null) => ({
+  guard: flux?.enable_proxy_guard,
+  enable_bypass_check: flux?.enable_bypass_check ?? true,
+  bypass: flux?.system_proxy_bypass,
+  duration: flux?.proxy_guard_duration ?? 10,
+  use_default: flux?.use_default_bypass ?? true,
+  pac: flux?.proxy_auto_config,
+  pac_content: flux?.pac_file_content ?? DEFAULT_PAC,
+  proxy_host: flux?.proxy_host ?? '127.0.0.1',
 })
 
 export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
@@ -118,7 +118,7 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
   const [pacEditorValue, setPacEditorValue] = useState(DEFAULT_PAC)
   const [pacEditorSavedValue, setPacEditorSavedValue] = useState(DEFAULT_PAC)
   const [saving, setSaving] = useState(false)
-  const { verge, patchVerge, mutateVerge } = useVerge()
+  const { flux, patchFlux, mutateFlux } = useFlux()
   const [hostOptions, setHostOptions] = useState<string[]>([])
 
   const { indicator: isProxyReallyEnabled, invalidateProxyState } =
@@ -134,7 +134,7 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
     system_proxy_bypass,
     proxy_guard_duration,
     proxy_host,
-  } = verge ?? {}
+  } = flux ?? {}
 
   const [value, setValue] = useState(() => buildInitialValues(null))
   const { data: embeddedServerPort } = useQuery({
@@ -190,7 +190,7 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
   useSettingDialog(ref, 'sysproxy-viewer', open, () => ({
     open: () => {
       setOpen(true)
-      setValue(buildInitialValues(verge))
+      setValue(buildInitialValues(flux))
       fetchNetworkInterfaces()
     },
     close: () => setOpen(false),
@@ -280,7 +280,7 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
     setSaving(true)
     setOpen(false)
     setSaving(false)
-    const patch: Partial<IVergeConfig> = {}
+    const patch: Partial<IFluxConfig> = {}
 
     if (value.guard !== enable_proxy_guard) {
       patch.enable_proxy_guard = value.guard
@@ -328,10 +328,10 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
     Promise.resolve().then(async () => {
       try {
         if (Object.keys(patch).length > 0) {
-          mutateVerge((prev) => ({ ...prev, ...patch }))
+          mutateFlux((prev) => ({ ...prev, ...patch }))
         }
         if (Object.keys(patch).length > 0) {
-          await patchVerge(patch)
+          await patchFlux(patch)
         }
         try {
           await invalidateProxyState()
@@ -340,7 +340,7 @@ export const SysproxyViewer = forwardRef<DialogRef>((props, ref) => {
         }
       } catch (err) {
         console.error('配置保存失败:', err)
-        mutateVerge()
+        mutateFlux()
         showNotice.error(err)
       }
     })

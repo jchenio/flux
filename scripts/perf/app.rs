@@ -197,12 +197,12 @@ async fn perf_state(window: WebviewWindow, action: String) -> Result<serde_json:
         "token": std::env::var("PERF_TOKEN").map_err(|e| e.to_string())?}))
 }
 #[tauri::command]
-const fn get_clash_logs() -> Vec<String> {
+const fn get_flux_logs() -> Vec<String> {
     Vec::new()
 }
 
 #[tauri::command]
-fn get_verge_config() -> serde_json::Value {
+fn get_flux_config() -> serde_json::Value {
     serde_json::json!({"language": "en", "theme_mode": "light"})
 }
 
@@ -213,7 +213,7 @@ pub fn run() -> std::process::ExitCode {
     let context = tauri::generate_context!();
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_wdio_webdriver::init())
-        .invoke_handler(tauri::generate_handler![perf_state, get_clash_logs, get_verge_config])
+        .invoke_handler(tauri::generate_handler![perf_state, get_flux_logs, get_flux_config])
         .setup(|app| {
             let startup = (|| -> Result<(), Box<dyn std::error::Error>> {
                 app.handle()
@@ -236,7 +236,7 @@ pub fn run() -> std::process::ExitCode {
                     "perf",
                     tauri::WebviewUrl::App(format!("index.html?port={port}&scenario={scenario}&layer={layer}").into()),
                 )
-                .title("Clash Verge - performance replay")
+                .title("Flux - performance replay")
                 .inner_size(1000., 700.)
                 .visible(false)
                 .focused(false)

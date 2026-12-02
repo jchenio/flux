@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Traffic } from 'tauri-plugin-mihomo-api'
+import { Traffic } from 'tauri-plugin-flux-core-api'
 
 import { useVisibility } from '@/hooks/use-visibility'
 import { debugLog } from '@/utils/debug'

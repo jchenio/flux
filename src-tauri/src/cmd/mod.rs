@@ -94,7 +94,7 @@ pub fn proxy_aware_error(error: &anyhow::Error) -> CommandFailure {
 // Command modules
 pub mod app;
 pub mod backup;
-pub mod clash;
+pub mod flux_core;
 pub mod lightweight;
 pub mod listener;
 pub mod media_unlock_checker;
@@ -107,13 +107,13 @@ pub mod service;
 pub mod system;
 pub mod uwp;
 pub mod validate;
-pub mod verge;
+pub mod flux_app;
 pub mod webdav;
 
 // Re-export all command functions for backwards compatibility
 pub use app::*;
 pub use backup::*;
-pub use clash::*;
+pub use flux_core::*;
 pub use lightweight::*;
 pub use listener::*;
 pub use media_unlock_checker::*;
@@ -125,7 +125,7 @@ pub use save_profile::*;
 pub use service::*;
 pub use system::*;
 pub use uwp::*;
-pub use verge::*;
+pub use flux_app::*;
 pub use webdav::*;
 
 pub trait StringifyErr<T> {
@@ -186,7 +186,7 @@ mod tests {
     #[test]
     fn coded_errors_preserve_the_anyhow_context_chain() {
         let source: anyhow::Result<()> = Err(anyhow::anyhow!("connection refused"))
-            .context("failed to reach the mihomo core")
+            .context("failed to reach the flux_core core")
             .context("failed to restart the core");
 
         let failure = source
@@ -197,7 +197,7 @@ mod tests {
         assert_eq!(failure.code.as_deref(), Some("CORE_RESTART_FAILED"));
         assert_eq!(
             failure.detail,
-            "failed to restart the core: failed to reach the mihomo core: connection refused"
+            "failed to restart the core: failed to reach the flux_core core: connection refused"
         );
     }
 

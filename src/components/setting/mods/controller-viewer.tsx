@@ -16,8 +16,8 @@ import { useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch } from '@/components/base'
-import { useClashInfo } from '@/hooks/use-clash'
-import { useVerge } from '@/hooks/use-verge'
+import { useFluxInfo } from '@/hooks/use-flux-core'
+import { useFlux } from '@/hooks/use-flux'
 import { showNotice } from '@/services/notice-service'
 
 import { useSettingDialog } from '../settings-search-context'
@@ -32,12 +32,12 @@ export function ControllerViewer({ ref }: { ref?: Ref<DialogRef> }) {
   )
   const [isSaving, setIsSaving] = useState(false)
 
-  const { clashInfo, patchInfo } = useClashInfo()
-  const { verge, patchVerge } = useVerge()
-  const [controller, setController] = useState(clashInfo?.server || '')
-  const [secret, setSecret] = useState(clashInfo?.secret || '')
+  const { fluxInfo, patchInfo } = useFluxInfo()
+  const { flux, patchFlux } = useFlux()
+  const [controller, setController] = useState(fluxInfo?.server || '')
+  const [secret, setSecret] = useState(fluxInfo?.secret || '')
   const [enableController, setEnableController] = useState(
-    verge?.enable_external_controller ?? false,
+    flux?.enable_external_controller ?? false,
   )
 
   // A reopen within the window must not replay the previous session's toast.
@@ -52,9 +52,9 @@ export function ControllerViewer({ ref }: { ref?: Ref<DialogRef> }) {
   useSettingDialog(ref, 'controller-viewer', open, () => ({
     open: async () => {
       setOpen(true)
-      setController(clashInfo?.server || '')
-      setSecret(clashInfo?.secret || '')
-      setEnableController(verge?.enable_external_controller ?? false)
+      setController(fluxInfo?.server || '')
+      setSecret(fluxInfo?.secret || '')
+      setEnableController(flux?.enable_external_controller ?? false)
     },
     close: closeDialog,
   }))
@@ -65,7 +65,7 @@ export function ControllerViewer({ ref }: { ref?: Ref<DialogRef> }) {
       setIsSaving(true)
 
       // 先保存 enable_external_controller 设置
-      await patchVerge({ enable_external_controller: enableController })
+      await patchFlux({ enable_external_controller: enableController })
 
       // 如果启用了外部控制器，则保存控制器地址和密钥
       if (enableController) {

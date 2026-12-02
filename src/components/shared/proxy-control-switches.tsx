@@ -16,7 +16,7 @@ import { TunViewer } from '@/components/setting/mods/tun-viewer'
 import { useServiceUninstaller } from '@/hooks/use-service-uninstaller'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
 import { useSystemState } from '@/hooks/use-system-state'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { showNotice } from '@/services/notice-service'
 import { requestService } from '@/services/service-request'
 
@@ -133,7 +133,7 @@ const ProxyControlSwitches = ({
   noRightPadding = false,
 }: ProxySwitchProps) => {
   const { t } = useTranslation()
-  const { verge, mutateVerge, patchVerge } = useVerge()
+  const { flux, mutateFlux, patchFlux } = useFlux()
   const { uninstallServiceAndStartSidecar } = useServiceUninstaller()
   const { indicator: systemProxyIndicator, toggleSystemProxy } =
     useSystemProxyState()
@@ -144,7 +144,7 @@ const ProxyControlSwitches = ({
   const sysproxyRef = useRef<DialogRef>(null)
   const tunRef = useRef<DialogRef>(null)
 
-  const { enable_tun_mode } = verge ?? {}
+  const { enable_tun_mode } = flux ?? {}
 
   // Enabling needs a running core; disabling only writes OS state and must stay available.
   const handleSystemProxyToggle = async (value: boolean) => {
@@ -163,8 +163,8 @@ const ProxyControlSwitches = ({
       })
       return false
     }
-    mutateVerge((prev) => ({ ...prev, enable_tun_mode: value }))
-    await patchVerge({ enable_tun_mode: value })
+    mutateFlux((prev) => ({ ...prev, enable_tun_mode: value }))
+    await patchFlux({ enable_tun_mode: value })
   }
 
   const onUninstallService = useLockFn(async () => {

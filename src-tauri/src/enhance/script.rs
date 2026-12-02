@@ -3,7 +3,7 @@ use crate::{process::AsyncHandler, utils::tmpl};
 use super::field::use_lowercase;
 use anyhow::Result;
 use boa_engine::{Context, JsString, JsValue, Source, js_string, native_function::NativeFunction, property::Attribute};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use serde_yaml_ng::Mapping;
 use std::sync::Arc;
@@ -93,7 +93,7 @@ fn eval_script(script: &str, config_json: &serde_json::Value, name: &String) -> 
 
     let bail = |reason: std::string::String| (Err(reason), outputs.lock().to_vec());
 
-    let _ = context.register_global_builtin_callable("__verge_log__".into(), 2, unsafe {
+    let _ = context.register_global_builtin_callable("__flux_log__".into(), 2, unsafe {
         NativeFunction::from_closure(move |_: &JsValue, args: &[JsValue], context: &mut Context| {
             let level = args
                 .first()
@@ -134,12 +134,12 @@ fn eval_script(script: &str, config_json: &serde_json::Value, name: &String) -> 
 
     let _ = context.eval(Source::from_bytes(
         r#"var console = Object.freeze({
-        log(data){__verge_log__("log",JSON.stringify(data, null, 2))},
-        info(data){__verge_log__("info",JSON.stringify(data, null, 2))},
-        error(data){__verge_log__("error",JSON.stringify(data, null, 2))},
-        debug(data){__verge_log__("debug",JSON.stringify(data, null, 2))},
-        warn(data){__verge_log__("warn",JSON.stringify(data, null, 2))},
-        table(data){__verge_log__("table",JSON.stringify(data, null, 2))},
+        log(data){__flux_log__("log",JSON.stringify(data, null, 2))},
+        info(data){__flux_log__("info",JSON.stringify(data, null, 2))},
+        error(data){__flux_log__("error",JSON.stringify(data, null, 2))},
+        debug(data){__flux_log__("debug",JSON.stringify(data, null, 2))},
+        warn(data){__flux_log__("warn",JSON.stringify(data, null, 2))},
+        table(data){__flux_log__("table",JSON.stringify(data, null, 2))},
       });"#,
     ));
 
@@ -147,7 +147,7 @@ fn eval_script(script: &str, config_json: &serde_json::Value, name: &String) -> 
         Ok(value) => value,
         Err(err) => return bail(format!("failed to bind config for script: {err}")),
     };
-    if let Err(err) = context.register_global_property(js_string!("__verge_config__"), config_value, Attribute::all()) {
+    if let Err(err) = context.register_global_property(js_string!("__flux_config__"), config_value, Attribute::all()) {
         return bail(format!("failed to bind config for script: {err}"));
     }
 
@@ -160,7 +160,7 @@ fn eval_script(script: &str, config_json: &serde_json::Value, name: &String) -> 
     let code = format!(
         r"try{{
         {script};
-        main(globalThis.__verge_config__,'{safe_name}')
+        main(globalThis.__flux_config__,'{safe_name}')
       }} catch(err) {{
         `__error_flag__ ${{err.toString()}}`
       }}"

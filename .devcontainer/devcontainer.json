@@ -1,5 +1,5 @@
 {
-  "name": "Clash Verge Rev Development Environment",
+  "name": "Flux Development Environment",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
 
   "features": {
@@ -63,15 +63,15 @@
       "onAutoForward": "notify"
     },
     "7890": {
-      "label": "Clash HTTP Proxy",
+      "label": "Flux HTTP Proxy",
       "onAutoForward": "silent"
     },
     "7891": {
-      "label": "Clash SOCKS Proxy",
+      "label": "Flux SOCKS Proxy",
       "onAutoForward": "silent"
     },
     "9090": {
-      "label": "Clash API",
+      "label": "Flux API",
       "onAutoForward": "silent"
     }
   },
@@ -79,10 +79,10 @@
   "postCreateCommand": "bash .devcontainer/post-create.sh",
 
   "mounts": [
-    "source=clash-verge-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
-    "source=clash-verge-pnpm-store,target=/home/vscode/.local/share/pnpm/store,type=volume",
-    "source=clash-verge-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
-    "source=clash-verge-cargo-git,target=/home/vscode/.cargo/git,type=volume"
+    "source=flux-node-modules,target=${containerWorkspaceFolder}/node_modules,type=volume",
+    "source=flux-pnpm-store,target=/home/vscode/.local/share/pnpm/store,type=volume",
+    "source=flux-cargo-registry,target=/home/vscode/.cargo/registry,type=volume",
+    "source=flux-cargo-git,target=/home/vscode/.cargo/git,type=volume"
   ],
 
   "containerEnv": {
@@ -93,6 +93,6 @@
 
   "containerUser": "vscode",
   "remoteUser": "vscode",
-  "workspaceFolder": "/workspaces/clash-verge-rev",
+  "workspaceFolder": "/workspaces/flux",
   "shutdownAction": "stopContainer"
 }

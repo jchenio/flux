@@ -22,7 +22,7 @@ including Rust checks for native changes. Run scoped Rust Clippy before freezing
 the optimized artifact. Check ordinary-build exclusion and application-entry prerequisites.
 
 Follow the external AGENTS.md's
-[measurement-validation requirements](https://github.com/clash-verge-rev/clash-verge-rev-harness/blob/main/AGENTS.md)
+[measurement-validation requirements](https://github.com/jchenio/flux-harness/blob/main/AGENTS.md)
 and README's
-[validation order](https://github.com/clash-verge-rev/clash-verge-rev-harness/blob/main/README.md#validate-before-freezing-a-build).
+[validation order](https://github.com/jchenio/flux-harness/blob/main/README.md#validate-before-freezing-a-build).
 These govern affected native coverage, comparison, failure cleanup and evidence reuse.

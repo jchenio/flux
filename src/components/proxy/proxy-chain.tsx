@@ -37,10 +37,10 @@ import { useTranslation } from 'react-i18next'
 import {
   closeAllConnections,
   selectNodeForGroup,
-} from 'tauri-plugin-mihomo-api'
+} from 'tauri-plugin-flux-core-api'
 
 import { TooltipIcon } from '@/components/base'
-import { useRuntimeConfig } from '@/hooks/use-clash'
+import { useRuntimeConfig } from '@/hooks/use-flux-core'
 import { useRecordSelection } from '@/hooks/use-record-selection'
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
 import { updateProxyChainConfigInRuntime } from '@/services/cmds'

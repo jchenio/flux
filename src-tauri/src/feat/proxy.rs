@@ -1,6 +1,6 @@
 use crate::core::notify::{Refresh, announce};
 use crate::{
-    config::{Config, IVerge, MixedPort},
+    config::{Config, IFlux, MixedPort},
     core::{
         handle,
         notification::{self, FailedOperation},
@@ -12,18 +12,18 @@ use crate::{
     },
 };
 use anyhow::Context as _;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::env;
 use tauri_plugin_clipboard_manager::ClipboardExt as _;
 
 pub async fn toggle_system_proxy() -> Option<bool> {
-    let verge = Config::verge().await;
-    let current = verge.latest_arc().enable_system_proxy.unwrap_or(false);
-    let auto_close_connection = verge.latest_arc().auto_close_connection.unwrap_or(false);
+    let flux = Config::flux().await;
+    let current = flux.latest_arc().enable_system_proxy.unwrap_or(false);
+    let auto_close_connection = flux.latest_arc().auto_close_connection.unwrap_or(false);
 
     if current
         && auto_close_connection
-        && let Err(err) = handle::Handle::mihomo().close_all_connections().await
+        && let Err(err) = handle::Handle::flux_core().close_all_connections().await
     {
         logging!(
             error,
@@ -35,10 +35,10 @@ pub async fn toggle_system_proxy() -> Option<bool> {
     let requested = !current;
     let patch_result = notification::asking_for(
         toggle_operation(requested),
-        Box::pin(super::patch_verge(
-            &IVerge {
+        Box::pin(super::patch_flux(
+            &IFlux {
                 enable_system_proxy: Some(requested),
-                ..IVerge::default()
+                ..IFlux::default()
             },
             false,
         )),
@@ -72,22 +72,22 @@ const fn toggle_operation(requested: bool) -> FailedOperation {
 }
 
 pub async fn toggle_tun_mode(not_save_file: Option<bool>) -> bool {
-    let current = Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false);
+    let current = Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false);
     let enable = !current;
 
-    match super::patch_verge(
-        &IVerge {
+    match super::patch_flux(
+        &IFlux {
             enable_tun_mode: Some(enable),
-            ..IVerge::default()
+            ..IFlux::default()
         },
         not_save_file.unwrap_or(false),
     )
     .await
     {
         Ok(_) => {
-            announce(Refresh::Verge);
+            announce(Refresh::App);
             // Reconciliation may immediately disable unavailable TUN; report the resulting state.
-            Config::verge().await.latest_arc().enable_tun_mode.unwrap_or(false)
+            Config::flux().await.latest_arc().enable_tun_mode.unwrap_or(false)
         }
         Err(err) => {
             logging!(error, Type::ProxyMode, "toggle tun mode failed: {err:#}");
@@ -96,12 +96,12 @@ pub async fn toggle_tun_mode(not_save_file: Option<bool>) -> bool {
     }
 }
 
-pub async fn copy_clash_env() -> anyhow::Result<()> {
-    let env_ip = env::var("CLASH_VERGE_REV_IP").ok();
-    let verge_cfg = Config::verge().await.latest_arc();
+pub async fn copy_flux_env() -> anyhow::Result<()> {
+    let env_ip = env::var("FLUX_IP").ok();
+    let flux_cfg = Config::flux().await.latest_arc();
     let ip = env_ip
         .as_deref()
-        .unwrap_or_else(|| verge_cfg.proxy_host.as_deref().unwrap_or("127.0.0.1"));
+        .unwrap_or_else(|| flux_cfg.proxy_host.as_deref().unwrap_or("127.0.0.1"));
 
     let app_handle = handle::Handle::app_handle();
     // Clipboard output must use the core's live port, including merge-config overrides.
@@ -121,7 +121,7 @@ pub async fn copy_clash_env() -> anyhow::Result<()> {
             "powershell"
         }
     };
-    let env_type = verge_cfg.env_type.as_deref().unwrap_or(default_env);
+    let env_type = flux_cfg.env_type.as_deref().unwrap_or(default_env);
 
     let export_text = match env_type {
         "bash" => format!("export https_proxy={http_proxy} http_proxy={http_proxy} all_proxy={socks5_proxy}"),

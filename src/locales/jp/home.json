@@ -19,7 +19,7 @@
         "traffic": "トラフィック統計カード",
         "tests": "ウェブサイトテストカード",
         "ip": "IP情報カード",
-        "clashInfo": "Clash情報カード",
+        "fluxInfo": "Flux情報カード",
         "systemInfo": "システム情報カード"
       },
       "title": "ホーム設定"
@@ -40,8 +40,8 @@
         "tunMode": "TUNモードは全てのアプリケーションのトラフィックを制御できます。システムプロキシ設定に従わない特殊なアプリケーションに適しています。"
       }
     },
-    "clashInfo": {
-      "title": "Clash情報",
+    "fluxInfo": {
+      "title": "Flux情報",
       "fields": {
         "coreVersion": "コアバージョン",
         "systemProxyAddress": "システムプロキシアドレス",
@@ -57,7 +57,7 @@
         "autoLaunch": "起動時に自動起動",
         "runningMode": "実行モード",
         "lastCheckUpdate": "最後の更新チェック",
-        "vergeVersion": "Vergeバージョン"
+        "fluxVersion": "Fluxバージョン"
       },
       "actions": {
         "settings": "設定"
@@ -140,7 +140,7 @@
       },
       "diagnostics": "データ点: {{points}} | 圧縮後: {{compressed}} | FPS: {{fps}}"
     },
-    "clashMode": {
+    "fluxMode": {
       "errors": {
         "communication": "コアの通信エラーです。パソコンを再起動してから再試行してください"
       },

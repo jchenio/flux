@@ -19,15 +19,15 @@ use crate::{
     process::AsyncHandler,
 };
 use anyhow::{Context as _, Result, anyhow, bail};
-use clash_verge_draft::Draft;
-use clash_verge_logging::{Type, logging};
-use clash_verge_service_ipc::{
+use flux_draft::Draft;
+use flux_logging::{Type, logging};
+use flux_service_ipc::{
     MacosProxyConfig, OwnerCredentials, OwnerIdentity, OwnerSessionProof, ProtocolInfo, ProxyApplyOutcome,
     RuntimeBundle, RuntimeFileOutcome, RuntimeFileRequest, ServiceErrorCode, ServiceStatusSnapshot,
-    StageRuntimeOutcome, StartClashRequest, WriterConfig,
+    StageRuntimeOutcome, StartFluxRequest, WriterConfig,
 };
-use clash_verge_task::scheduled_task::{self, Mailbox, Next, ScheduledTask};
-use clash_verge_task::watch_task;
+use flux_task::scheduled_task::{self, Mailbox, Next, ScheduledTask};
+use flux_task::watch_task;
 use parking_lot::Mutex;
 use std::{
     collections::HashMap,
@@ -176,7 +176,7 @@ impl ServiceCapabilities {
 /// Failed capability probes must not block startup.
 #[tracing::instrument(skip_all, level = "info", fields(supported = tracing::field::Empty))]
 async fn probe_service_capabilities() -> ServiceCapabilities {
-    match clash_verge_service_ipc::get_version().await {
+    match flux_service_ipc::get_version().await {
         Ok(response) if response.code == 0 => {
             let capabilities = response
                 .data
@@ -264,14 +264,14 @@ static MACOS_SERVICE_INSTALL_MARKERS: LazyLock<Vec<String>> = LazyLock::new(|| {
     vec![
         format!(
             "/Library/LaunchDaemons/{}.plist",
-            clash_verge_service_ipc::MACOS_SERVICE_ID
+            flux_service_ipc::MACOS_SERVICE_ID
         ),
         format!(
             "/Library/PrivilegedHelperTools/{}.bundle",
-            clash_verge_service_ipc::MACOS_SERVICE_ID
+            flux_service_ipc::MACOS_SERVICE_ID
         ),
-        "/Library/LaunchDaemons/io.github.clashverge.helper.plist".to_owned(),
-        "/Library/PrivilegedHelperTools/io.github.clashverge.helper".to_owned(),
+        "/Library/LaunchDaemons/io.github.jchenio.flux.helper.plist".to_owned(),
+        "/Library/PrivilegedHelperTools/io.github.jchenio.flux.helper".to_owned(),
     ]
 });
 
@@ -296,7 +296,7 @@ fn open_registered_service() -> Result<Option<windows_service::service::Service>
     const ERROR_SERVICE_DOES_NOT_EXIST: i32 = 1060;
     let manager = WindowsServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)?;
     match manager.open_service(
-        clash_verge_service_ipc::WINDOWS_SERVICE_NAME,
+        flux_service_ipc::WINDOWS_SERVICE_NAME,
         ServiceAccess::QUERY_STATUS | ServiceAccess::QUERY_CONFIG,
     ) {
         Ok(service) => Ok(Some(service)),
@@ -345,10 +345,10 @@ pub(crate) fn trusted_service_evidence() -> Result<bool> {
     // Without systemd, the installer registers an OpenRC script instead of a unit.
     if !Path::new("/run/systemd/system").exists() && Path::new("/run/openrc").exists() {
         return Ok(Path::new("/etc/init.d")
-            .join(clash_verge_service_ipc::SERVICE_SLUG)
+            .join(flux_service_ipc::SERVICE_SLUG)
             .exists());
     }
-    let unit = format!("{}.service", clash_verge_service_ipc::SERVICE_SLUG);
+    let unit = format!("{}.service", flux_service_ipc::SERVICE_SLUG);
     let output = StdCommand::new("systemctl")
         .args(["show", "--property=LoadState", "--value", &unit])
         .output()
@@ -370,14 +370,14 @@ pub(crate) fn trusted_service_evidence() -> Result<bool> {
 /// Stateless legacy façade over [`RUN_STATE`] retained for existing call sites.
 pub struct ServiceManager;
 
-fn service_core_path(clash_core: &str, bin_ext: &str) -> Result<PathBuf> {
+fn service_core_path(flux_core: &str, bin_ext: &str) -> Result<PathBuf> {
     let sibling = current_exe()
         .map_err(|error| {
             anyhow::anyhow!(
-                "failed to locate the current executable while resolving Service core {clash_core:?}: {error}"
+                "failed to locate the current executable while resolving Service core {flux_core:?}: {error}"
             )
         })?
-        .with_file_name(format!("{clash_core}{bin_ext}"));
+        .with_file_name(format!("{flux_core}{bin_ext}"));
 
     Ok(sibling)
 }
@@ -442,7 +442,7 @@ fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
     let uninstall_path =
-        uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("clash-verge-service-uninstall.exe")))?;
+        uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("flux-service-uninstall.exe")))?;
 
     let status = run_maybe_elevated(&uninstall_path, true)?;
     ensure_uninstall_success(&status)
@@ -453,7 +453,7 @@ fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
     let uninstall_path = uninstaller_tool_path(|| {
-        Ok(tauri::utils::platform::current_exe()?.with_file_name("clash-verge-service-uninstall"))
+        Ok(tauri::utils::platform::current_exe()?.with_file_name("flux-service-uninstall"))
     })?;
 
     let elevator = crate::utils::help::linux_elevator();
@@ -491,7 +491,7 @@ fn uninstall_service() -> Result<()> {
 #[cfg(target_os = "linux")]
 fn linux_running_as_root() -> bool {
     use crate::core::handle;
-    use tauri_plugin_clash_verge_sysinfo::is_current_app_handle_admin;
+    use tauri_plugin_flux_sysinfo::is_current_app_handle_admin;
     let app_handle = handle::Handle::app_handle();
     is_current_app_handle_admin(app_handle)
 }
@@ -501,13 +501,13 @@ fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
     let uninstall_path =
-        uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("clash-verge-service-uninstall")))?;
+        uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("flux-service-uninstall")))?;
 
     let uninstall_shell: String = uninstall_path.to_string_lossy().into_owned();
 
-    // clash_verge_i18n::sync_locale(Config::verge().await.latest_arc().language.as_deref());
+    // flux_i18n::sync_locale(Config::flux().await.latest_arc().language.as_deref());
 
-    let prompt = clash_verge_i18n::t!("service.adminUninstallPrompt");
+    let prompt = flux_i18n::t!("service.adminUninstallPrompt");
     let uninstall_quoted = shell_single_quote(&uninstall_shell);
     let shell = format!("cd /; {uninstall_quoted}");
     let shell = escape_osascript_double_quoted_string(&shell);
@@ -522,11 +522,11 @@ fn uninstall_service() -> Result<()> {
 
 fn install_service() -> Result<()> {
     let executable = current_exe()?;
-    let cores = crate::config::IVerge::VALID_CLASH_CORES
+    let cores = crate::config::IFlux::VALID_FLUX_CORES
         .iter()
         .map(|core| {
             let name = format!("{core}{}", std::env::consts::EXE_SUFFIX);
-            clash_verge_service_ipc::management::CoreSource {
+            flux_service_ipc::management::CoreSource {
                 path: executable.with_file_name(&name),
                 name,
             }
@@ -535,22 +535,22 @@ fn install_service() -> Result<()> {
     invoke_service_install(&cores, false)
 }
 
-fn invoke_service_install(cores: &[clash_verge_service_ipc::management::CoreSource], core_only: bool) -> Result<()> {
-    let name = format!("clash-verge-service-install{}", std::env::consts::EXE_SUFFIX);
+fn invoke_service_install(cores: &[flux_service_ipc::management::CoreSource], core_only: bool) -> Result<()> {
+    let name = format!("flux-service-install{}", std::env::consts::EXE_SUFFIX);
     #[cfg(target_os = "linux")]
     let installer = tauri::utils::platform::current_exe()?.with_file_name(&name);
     #[cfg(not(target_os = "linux"))]
     let installer = dirs::service_path()?.with_file_name(&name);
     #[cfg(unix)]
-    let gid = Some(tauri_plugin_clash_verge_sysinfo::current_gid());
+    let gid = Some(tauri_plugin_flux_sysinfo::current_gid());
     #[cfg(windows)]
     let gid = None;
-    clash_verge_service_ipc::management::install(
+    flux_service_ipc::management::install(
         &installer,
         cores,
         core_only,
         gid,
-        &clash_verge_i18n::t!("service.adminInstallPrompt"),
+        &flux_i18n::t!("service.adminInstallPrompt"),
     )
 }
 
@@ -579,7 +579,7 @@ fn force_reinstall_service() -> Result<()> {
 pub fn stage_approved_core(core_path: &Path) -> Result<()> {
     tokio::task::block_in_place(|| {
         invoke_service_install(
-            &[clash_verge_service_ipc::management::CoreSource {
+            &[flux_service_ipc::management::CoreSource {
                 name: core_path
                     .file_name()
                     .context("core has no filename")?
@@ -605,12 +605,12 @@ pub(crate) fn run_privileged_service_action(action: PendingAction) -> Result<()>
 
 /// Builds the same runtime bundle description for both service start and staging.
 async fn collect_service_runtime_bundle(config_file: &Path) -> Result<RuntimeBundle> {
-    let verge_config = Config::verge().await;
-    let clash_core = verge_config.latest_arc().get_valid_clash_core();
-    drop(verge_config);
+    let flux_config = Config::flux().await;
+    let flux_core = flux_config.latest_arc().get_valid_flux_core();
+    drop(flux_config);
 
     let bin_ext = if cfg!(windows) { ".exe" } else { "" };
-    let bin_path = service_core_path(&clash_core, bin_ext)?;
+    let bin_path = service_core_path(&flux_core, bin_ext)?;
     collect_runtime_bundle(config_file, &bin_path).await
 }
 
@@ -633,9 +633,9 @@ pub(super) async fn stage_runtime_by_service(config_file: &Path) -> Result<Stage
     let credentials = current_owner_credentials()?;
     let runtime = collect_service_runtime_bundle(config_file).await?;
 
-    let response = clash_verge_service_ipc::stage_runtime(&credentials, &session, &runtime)
+    let response = flux_service_ipc::stage_runtime(&credentials, &session, &runtime)
         .await
-        .context("无法连接到Clash Verge Service")?;
+        .context("无法连接到Flux Service")?;
     if response.code > 0 {
         return Ok(StageRequest::Refused {
             code: response.code,
@@ -645,7 +645,7 @@ pub(super) async fn stage_runtime_by_service(config_file: &Path) -> Result<Stage
     response
         .data
         .map(StageRequest::Answered)
-        .context("Clash Verge Service 未返回运行时暂存结果")
+        .context("Flux Service 未返回运行时暂存结果")
 }
 
 #[derive(Debug)]
@@ -682,7 +682,7 @@ fn record_service_start_refusal<E: RunStateEnv>(
 
 /// Sidecar stays blocked until a reinstall replaces the residual helper, so ask for repair.
 pub(super) fn record_residual_service(error: &anyhow::Error) {
-    if let Some(residual) = error.downcast_ref::<clash_verge_service_ipc::execution::ResidualServiceError>() {
+    if let Some(residual) = error.downcast_ref::<flux_service_ipc::execution::ResidualServiceError>() {
         RUN_STATE.observe(ServiceHealth::Unavailable(residual.to_string()));
     }
 }
@@ -694,18 +694,18 @@ pub(super) async fn start_with_existing_service(config_file: &Path) -> Result<()
 
     let credentials = current_owner_credentials()?;
     let runtime = collect_service_runtime_bundle(config_file).await?;
-    let request = StartClashRequest {
+    let request = StartFluxRequest {
         runtime,
         proposed_session_token: generate_service_session_token()?,
         macos_proxy: None,
     };
 
-    let response = match clash_verge_service_ipc::start_clash(&credentials, &request).await {
+    let response = match flux_service_ipc::start_flux(&credentials, &request).await {
         Ok(response) => response,
         Err(error) => {
             tracing::Span::current().record("outcome", "ipc-unreachable");
             start_owner_monitor();
-            return Err(error).context("无法连接到Clash Verge Service");
+            return Err(error).context("无法连接到Flux Service");
         }
     };
 
@@ -740,7 +740,7 @@ pub(super) async fn start_with_existing_service(config_file: &Path) -> Result<()
         ));
     }
 
-    let result = response.data.context("Clash Verge Service 未返回会话信息")?;
+    let result = response.data.context("Flux Service 未返回会话信息")?;
     tracing::Span::current().record("generation", result.session.generation);
     let capabilities = probe_service_capabilities().await;
     tracing::Span::current().record("staging", capabilities.runtime_staging);
@@ -791,17 +791,17 @@ where
     (captured, operation().await)
 }
 
-pub(super) async fn get_clash_logs_by_service() -> Result<Vec<String>> {
+pub(super) async fn get_flux_logs_by_service() -> Result<Vec<String>> {
     // Frontend-polled: no per-call logging here.
     let credentials = current_owner_credentials()?;
     let (generation, response) = capture_generation_before(&OWNER_MONITOR_GENERATION, || {
-        clash_verge_service_ipc::get_clash_logs(&credentials)
+        flux_service_ipc::get_flux_logs(&credentials)
     })
     .await;
-    let response = response.context("无法连接到Clash Verge Service")?;
+    let response = response.context("无法连接到Flux Service")?;
 
     if response.code > 0 {
-        if response.code == clash_verge_service_ipc::ServiceErrorCode::NotActive as u16 {
+        if response.code == flux_service_ipc::ServiceErrorCode::NotActive as u16 {
             recover_after_owner_loss(generation, OwnerRecoveryReason::Displaced, None).await;
         }
         let err_msg = response.message;
@@ -811,15 +811,15 @@ pub(super) async fn get_clash_logs_by_service() -> Result<Vec<String>> {
     Ok(response.data.unwrap_or_default())
 }
 
-pub(crate) async fn get_clash_log_snapshot_by_service() -> Result<String> {
+pub(crate) async fn get_flux_log_snapshot_by_service() -> Result<String> {
     let credentials = current_owner_credentials()?;
     let (generation, response) = capture_generation_before(&OWNER_MONITOR_GENERATION, || {
-        clash_verge_service_ipc::get_clash_log_snapshot(&credentials)
+        flux_service_ipc::get_flux_log_snapshot(&credentials)
     })
     .await;
-    let response = response.context("无法连接到Clash Verge Service")?;
+    let response = response.context("无法连接到Flux Service")?;
     if response.code > 0 {
-        if response.code == clash_verge_service_ipc::ServiceErrorCode::NotActive as u16 {
+        if response.code == flux_service_ipc::ServiceErrorCode::NotActive as u16 {
             recover_after_owner_loss(generation, OwnerRecoveryReason::Displaced, None).await;
         }
         bail!(response.message);
@@ -1145,7 +1145,7 @@ enum Fetch {
     SessionLost,
 }
 
-// mihomo rewrites caches in place; reject changing or recently modified files.
+// flux_core rewrites caches in place; reject changing or recently modified files.
 async fn fetch_runtime_file(
     credentials: &OwnerCredentials,
     session: &OwnerSessionProof,
@@ -1212,9 +1212,9 @@ async fn read_chunk(
     session: &OwnerSessionProof,
     request: &RuntimeFileRequest,
 ) -> Result<Option<(Option<String>, u64, Option<u64>)>> {
-    let response = clash_verge_service_ipc::read_runtime_file(credentials, session, request)
+    let response = flux_service_ipc::read_runtime_file(credentials, session, request)
         .await
-        .context("无法连接到Clash Verge Service")?;
+        .context("无法连接到Flux Service")?;
     if response.code == ServiceErrorCode::NotActive as u16
         || response.code == ServiceErrorCode::StaleOwnerSession as u16
     {
@@ -1231,8 +1231,8 @@ async fn read_chunk(
 
 // updatedAt changes after cache writes; compare it before and after readback.
 async fn provider_load_times() -> Result<ProviderLoadTimes> {
-    let mihomo = Handle::mihomo();
-    let (rules, proxies) = tokio::join!(mihomo.get_rule_providers(), mihomo.get_proxy_providers());
+    let flux_core = Handle::flux_core();
+    let (rules, proxies) = tokio::join!(flux_core.get_rule_providers(), flux_core.get_proxy_providers());
     let rules = rules.map_err(|error| anyhow!("failed to query rule providers: {error}"))?;
     let proxies = proxies.map_err(|error| anyhow!("failed to query proxy providers: {error}"))?;
     let mut loaded = ProviderLoadTimes::new();
@@ -1366,19 +1366,19 @@ pub(super) async fn stop_core_by_service() -> Result<()> {
             return Err(error);
         }
     };
-    let response = match clash_verge_service_ipc::stop_clash(&credentials, &session).await {
+    let response = match flux_service_ipc::stop_flux(&credentials, &session).await {
         Ok(response) => response,
         Err(error) => {
             start_owner_monitor();
-            return Err(error).context("无法连接到Clash Verge Service");
+            return Err(error).context("无法连接到Flux Service");
         }
     };
 
     if response.code > 0 {
         if matches!(
             response.code,
-            code if code == clash_verge_service_ipc::ServiceErrorCode::NotActive as u16
-                || code == clash_verge_service_ipc::ServiceErrorCode::StaleOwnerSession as u16
+            code if code == flux_service_ipc::ServiceErrorCode::NotActive as u16
+                || code == flux_service_ipc::ServiceErrorCode::StaleOwnerSession as u16
         ) {
             recover_after_owner_loss_while_locked(OwnerRecoveryReason::Displaced).await;
         } else {
@@ -1406,9 +1406,9 @@ pub(super) async fn stop_core_by_service() -> Result<()> {
 pub(crate) async fn update_writer_by_service(writer: &WriterConfig) -> Result<()> {
     let credentials = current_owner_credentials()?;
     let session = active_service_session()?;
-    let response = clash_verge_service_ipc::update_writer(&credentials, &session, writer)
+    let response = flux_service_ipc::update_writer(&credentials, &session, writer)
         .await
-        .context("无法连接到Clash Verge Service")?;
+        .context("无法连接到Flux Service")?;
     if response.code > 0 {
         logging!(
             warn,
@@ -1432,9 +1432,9 @@ pub(super) async fn set_system_proxy_by_service_with_session(
     session: &OwnerSessionProof,
 ) -> Result<ProxyApplyOutcome> {
     let credentials = current_owner_credentials()?;
-    let response = clash_verge_service_ipc::set_system_proxy(&credentials, session, proxy)
+    let response = flux_service_ipc::set_system_proxy(&credentials, session, proxy)
         .await
-        .context("无法连接到Clash Verge Service")?;
+        .context("无法连接到Flux Service")?;
     if response.code > 0 {
         logging!(
             warn,
@@ -1445,7 +1445,7 @@ pub(super) async fn set_system_proxy_by_service_with_session(
         );
         bail!(response.message);
     }
-    response.data.context("Clash Verge Service 未返回系统代理结果")
+    response.data.context("Flux Service 未返回系统代理结果")
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -1538,7 +1538,7 @@ async fn probe_owner(
                  preserving local proxy state while the core endpoint still answers"
             );
         }
-        let owner_endpoint_available = Handle::mihomo().get_version().await.is_ok();
+        let owner_endpoint_available = Handle::flux_core().get_version().await.is_ok();
         step = watch.resolve_transport(owner_endpoint_available);
     }
     (step, status)
@@ -1573,7 +1573,7 @@ fn report_service_core_stopped(status: &ServiceStatusSnapshot) {
 /// Samples ownership, treating every unusable reply as unreadable.
 async fn read_owner_sample() -> (OwnerSample, Option<ServiceStatusSnapshot>) {
     let response = match current_owner_credentials() {
-        Ok(credentials) => clash_verge_service_ipc::get_status(&credentials).await,
+        Ok(credentials) => flux_service_ipc::get_status(&credentials).await,
         Err(error) => Err(error),
     };
 
@@ -1585,7 +1585,7 @@ async fn read_owner_sample() -> (OwnerSample, Option<ServiceStatusSnapshot>) {
         }
     };
 
-    if response.code == clash_verge_service_ipc::ServiceErrorCode::NotActive as u16 {
+    if response.code == flux_service_ipc::ServiceErrorCode::NotActive as u16 {
         return (OwnerSample::NotActive, None);
     }
     if response.code != 0 {
@@ -1758,8 +1758,8 @@ async fn wait_for_service_ipc() -> Result<()> {
 }
 
 impl ServiceManager {
-    pub const fn config() -> clash_verge_service_ipc::IpcConfig {
-        clash_verge_service_ipc::IpcConfig {
+    pub const fn config() -> flux_service_ipc::IpcConfig {
+        flux_service_ipc::IpcConfig {
             default_timeout: Duration::from_millis(1000),
             retry_delay: Duration::from_millis(500),
             max_retries: 20,
@@ -1958,7 +1958,7 @@ mod tests {
     };
     use crate::core::runstate::{FakeEnv, OwnerRecoveryReason, PendingAction, RunStateStore};
     use anyhow::bail;
-    use clash_verge_service_ipc::OwnerSessionProof;
+    use flux_service_ipc::OwnerSessionProof;
     use std::sync::atomic::{AtomicU64, Ordering};
 
     /// A Run State backed by a scripted environment, so these tests never touch the global.
@@ -2056,7 +2056,7 @@ mod tests {
 
     #[tokio::test]
     async fn refused_core_start_can_continue_with_sidecar() -> anyhow::Result<()> {
-        use clash_verge_service_ipc::ServiceErrorCode;
+        use flux_service_ipc::ServiceErrorCode;
         for code in [
             ServiceErrorCode::InvalidInstallLocation,
             ServiceErrorCode::InvalidRuntimeAsset,
@@ -2068,7 +2068,7 @@ mod tests {
                 &store,
                 super::ServiceStartRefusal {
                     code: code as u16,
-                    core_path: "/fixture/service-core/verge-mihomo".into(),
+                    core_path: "/fixture/service-core/flux-core".into(),
                     message: "no administrator-approved copy is installed".into(),
                 },
             );
@@ -2093,8 +2093,8 @@ mod tests {
         let _ = super::record_service_start_refusal(
             &store,
             super::ServiceStartRefusal {
-                code: clash_verge_service_ipc::ServiceErrorCode::ProxyClearFailed as u16,
-                core_path: "/fixture/service-core/verge-mihomo".into(),
+                code: flux_service_ipc::ServiceErrorCode::ProxyClearFailed as u16,
+                core_path: "/fixture/service-core/flux-core".into(),
                 message: "SystemConfiguration operation failed: lock preferences (status 3002)".into(),
             },
         );

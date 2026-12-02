@@ -14,7 +14,7 @@ import { useTestAllCounter } from '@/store/app-store-context'
 import { TestBox } from './test-box'
 
 interface Props {
-  itemData: IVergeTestItem
+  itemData: IFluxTestItem
   onEdit: () => void
   onDelete: (uid: string) => void
 }

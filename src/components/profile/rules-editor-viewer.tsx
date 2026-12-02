@@ -194,7 +194,7 @@ const rules: {
   },
   {
     name: 'IN-USER',
-    example: 'mihomo',
+    example: 'flux_core',
   },
   {
     name: 'IN-NAME',

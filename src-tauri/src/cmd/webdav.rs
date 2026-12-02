@@ -1,7 +1,7 @@
 use super::CmdResult;
 use crate::{
     cmd::StringifyErr as _,
-    config::{Config, IVerge},
+    config::{Config, IFlux},
     core, feat,
 };
 use tristr::alias::String;
@@ -16,17 +16,17 @@ pub async fn save_webdav_config(
     let url: String = url.into();
     let username: String = username.into();
     let password: String = password.into();
-    let patch = IVerge {
+    let patch = IFlux {
         webdav_url: Some(url),
         webdav_username: Some(username),
         webdav_password: Some(password),
-        ..IVerge::default()
+        ..IFlux::default()
     };
-    Config::verge().await.edit_draft(|e| e.patch_config(&patch));
-    Config::verge().await.apply();
+    Config::flux().await.edit_draft(|e| e.patch_config(&patch));
+    Config::flux().await.apply();
 
-    let verge_data = Config::verge().await.data_arc();
-    verge_data.save_file().await.stringify_err()?;
+    let flux_data = Config::flux().await.data_arc();
+    flux_data.save_file().await.stringify_err()?;
     core::backup::WebDavClient::global().reset();
     Ok(())
 }

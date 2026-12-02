@@ -6,7 +6,7 @@ use crate::utils::window_manager::WindowManager;
 use crate::{config::Config, core::handle, core::lightweight::entry_lightweight_mode, feat};
 use anyhow::{Result, bail};
 use arc_swap::ArcSwap;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::{
     collections::HashMap,
     fmt,
@@ -23,9 +23,9 @@ use tristr::alias::String;
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum HotkeyFunction {
     OpenOrCloseDashboard,
-    ClashModeRule,
-    ClashModeGlobal,
-    ClashModeDirect,
+    FluxModeRule,
+    FluxModeGlobal,
+    FluxModeDirect,
     ToggleSystemProxy,
     ToggleTunMode,
     EntryLightweightMode,
@@ -39,9 +39,9 @@ impl fmt::Display for HotkeyFunction {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let s = match self {
             Self::OpenOrCloseDashboard => "open_or_close_dashboard",
-            Self::ClashModeRule => "clash_mode_rule",
-            Self::ClashModeGlobal => "clash_mode_global",
-            Self::ClashModeDirect => "clash_mode_direct",
+            Self::FluxModeRule => "flux_mode_rule",
+            Self::FluxModeGlobal => "flux_mode_global",
+            Self::FluxModeDirect => "flux_mode_direct",
             Self::ToggleSystemProxy => "toggle_system_proxy",
             Self::ToggleTunMode => "toggle_tun_mode",
             Self::EntryLightweightMode => "entry_lightweight_mode",
@@ -60,9 +60,9 @@ impl FromStr for HotkeyFunction {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s.trim() {
             "open_or_close_dashboard" => Ok(Self::OpenOrCloseDashboard),
-            "clash_mode_rule" => Ok(Self::ClashModeRule),
-            "clash_mode_global" => Ok(Self::ClashModeGlobal),
-            "clash_mode_direct" => Ok(Self::ClashModeDirect),
+            "flux_mode_rule" => Ok(Self::FluxModeRule),
+            "flux_mode_global" => Ok(Self::FluxModeGlobal),
+            "flux_mode_direct" => Ok(Self::FluxModeDirect),
             "toggle_system_proxy" => Ok(Self::ToggleSystemProxy),
             "toggle_tun_mode" => Ok(Self::ToggleTunMode),
             "entry_lightweight_mode" => Ok(Self::EntryLightweightMode),
@@ -124,25 +124,25 @@ impl Hotkey {
                     notify_event(NotificationEvent::DashboardToggled).await;
                 });
             }
-            HotkeyFunction::ClashModeRule => {
+            HotkeyFunction::FluxModeRule => {
                 AsyncHandler::spawn(async move || {
-                    // 错误已在 change_clash_mode 内部记录，此处显式忽略返回值
-                    let _ = feat::change_clash_mode("rule".into()).await;
-                    notify_event(NotificationEvent::ClashModeChanged { mode: "Rule" }).await;
+                    // 错误已在 change_flux_mode 内部记录，此处显式忽略返回值
+                    let _ = feat::change_flux_mode("rule".into()).await;
+                    notify_event(NotificationEvent::FluxModeChanged { mode: "Rule" }).await;
                 });
             }
-            HotkeyFunction::ClashModeGlobal => {
+            HotkeyFunction::FluxModeGlobal => {
                 AsyncHandler::spawn(async move || {
-                    // 错误已在 change_clash_mode 内部记录，此处显式忽略返回值
-                    let _ = feat::change_clash_mode("global".into()).await;
-                    notify_event(NotificationEvent::ClashModeChanged { mode: "Global" }).await;
+                    // 错误已在 change_flux_mode 内部记录，此处显式忽略返回值
+                    let _ = feat::change_flux_mode("global".into()).await;
+                    notify_event(NotificationEvent::FluxModeChanged { mode: "Global" }).await;
                 });
             }
-            HotkeyFunction::ClashModeDirect => {
+            HotkeyFunction::FluxModeDirect => {
                 AsyncHandler::spawn(async move || {
-                    // 错误已在 change_clash_mode 内部记录，此处显式忽略返回值
-                    let _ = feat::change_clash_mode("direct".into()).await;
-                    notify_event(NotificationEvent::ClashModeChanged { mode: "Direct" }).await;
+                    // 错误已在 change_flux_mode 内部记录，此处显式忽略返回值
+                    let _ = feat::change_flux_mode("direct".into()).await;
+                    notify_event(NotificationEvent::FluxModeChanged { mode: "Direct" }).await;
                 });
             }
             HotkeyFunction::ToggleSystemProxy => {
@@ -167,7 +167,7 @@ impl Hotkey {
             HotkeyFunction::ReactivateProfiles => {
                 AsyncHandler::spawn(async move || match feat::enhance_profiles().await {
                     Ok(outcome) if outcome.is_valid() => {
-                        handle::Handle::refresh_clash();
+                        handle::Handle::refresh_core();
                         notify_event(NotificationEvent::ProfilesReactivated).await;
                     }
                     Ok(outcome) => {
@@ -277,7 +277,7 @@ impl Hotkey {
                         logging!(debug, Type::Hotkey, "Executing function directly");
 
                         let is_enable_global_hotkey =
-                            Config::verge().await.data_arc().enable_global_hotkey.unwrap_or(true);
+                            Config::flux().await.data_arc().enable_global_hotkey.unwrap_or(true);
 
                         if is_enable_global_hotkey {
                             Self::execute_function(function);
@@ -315,8 +315,8 @@ impl Hotkey {
             logging!(debug, Type::Hotkey, "skip register all hotkeys");
             return Ok(());
         }
-        let verge = Config::verge().await;
-        let enable_global_hotkey = verge.latest_arc().enable_global_hotkey.unwrap_or(true);
+        let flux = Config::flux().await;
+        let enable_global_hotkey = flux.latest_arc().enable_global_hotkey.unwrap_or(true);
 
         logging!(
             debug,
@@ -326,7 +326,7 @@ impl Hotkey {
         );
 
         // Extract hotkeys data before async operations
-        let hotkeys = verge.latest_arc().hotkeys.clone();
+        let hotkeys = flux.latest_arc().hotkeys.clone();
 
         if let Some(hotkeys) = hotkeys {
             logging!(debug, Type::Hotkey, "Has {} hotkeys need to register", hotkeys.len());

@@ -6,7 +6,7 @@ use crate::{
     utils::{dirs, window_manager::WindowManager},
 };
 use anyhow::{Context as _, Result, bail};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use reqwest::ClientBuilder;
 use serde::{Deserialize, Serialize};
@@ -127,7 +127,7 @@ async fn notify_existing_instance(record: &InstanceRecord) -> bool {
     };
     #[cfg(not(target_os = "macos"))]
     let request = if let Some(arg) = std::env::args().nth(1).as_deref() {
-        if arg.starts_with("clash:") {
+        if arg.starts_with("flux:") {
             client
                 .get(format!("http://127.0.0.1:{}/commands/scheme", record.port))
                 .query(&[("param", arg)])
@@ -200,9 +200,9 @@ fn start_embedded_server(listener: tokio::net::TcpListener, token: String) {
                     .unwrap_or_default(),
             );
         }
-        let verge_config = Config::verge().await;
-        let verge_data = verge_config.data_arc();
-        let pac_content = verge_data.pac_file_content.as_deref().unwrap_or(DEFAULT_PAC);
+        let flux_config = Config::flux().await;
+        let flux_data = flux_config.data_arc();
+        let pac_content = flux_data.pac_file_content.as_deref().unwrap_or(DEFAULT_PAC);
         // Port changes disable PAC, so the draft port avoids per-request Core queries.
         let pac_port = MixedPort::desired().await;
         let processed_content = pac_content.replace("%mixed-port%", &format!("{pac_port}"));

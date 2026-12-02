@@ -16,22 +16,22 @@ import {
   type VirtualListHandle,
 } from '@/components/base'
 import LogItem from '@/components/log/log-item'
-import { useClashLog } from '@/hooks/use-clash-log'
+import { useFluxLog } from '@/hooks/use-flux-log'
 import { useLogData } from '@/hooks/use-log-data'
 import { usePageSearch } from '@/hooks/use-page-search'
 
 const LogPage = () => {
   const { t } = useTranslation()
-  const [clashLog, setClashLog] = useClashLog()
-  const enableLog = clashLog.enable
-  const logState = clashLog.logFilter
-  const logOrder = clashLog.logOrder ?? 'asc'
+  const [fluxLog, setFluxLog] = useFluxLog()
+  const enableLog = fluxLog.enable
+  const logState = fluxLog.logFilter
+  const logOrder = fluxLog.logOrder ?? 'asc'
   const isDescending = logOrder === 'desc'
 
   const { searchState, match, onSearch } = usePageSearch('logs')
   const {
     response: { data: logData },
-    refreshGetClashLog,
+    refreshGetFluxLog,
   } = useLogData()
 
   const filterLogs = useMemo(() => {
@@ -69,15 +69,15 @@ const LogPage = () => {
   }, [isDescending, filteredLogs.length])
 
   const handleLogLevelChange = (newLevel: LogFilter) => {
-    setClashLog((pre) => ({ ...pre!, logFilter: newLevel }))
+    setFluxLog((pre) => ({ ...pre!, logFilter: newLevel }))
   }
 
   const handleToggleLog = async () => {
-    setClashLog((pre) => ({ ...pre!, enable: !enableLog }))
+    setFluxLog((pre) => ({ ...pre!, enable: !enableLog }))
   }
 
   const handleToggleOrder = () => {
-    setClashLog((pre) => ({
+    setFluxLog((pre) => ({
       ...pre!,
       logOrder: pre!.logOrder === 'desc' ? 'asc' : 'desc',
     }))
@@ -139,7 +139,7 @@ const LogPage = () => {
             size="small"
             variant="contained"
             onClick={() => {
-              refreshGetClashLog(true)
+              refreshGetFluxLog(true)
             }}
           >
             {t('shared.actions.clear')}

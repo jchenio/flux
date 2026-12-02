@@ -1,7 +1,7 @@
 import { fetchCacheData, setCacheData, useQuery } from '@/services/query-client'
 import { checkForUpdate } from '@/services/update'
 
-import { useVerge } from './use-verge'
+import { useFlux } from './use-flux'
 
 const LAST_CHECK_KEY = 'last_check_update'
 
@@ -20,8 +20,8 @@ export const updateLastCheckTime = (timestamp?: number): number => {
 }
 
 export const useUpdate = (enabled: boolean = true) => {
-  const { verge } = useVerge()
-  const { auto_check_update } = verge || {}
+  const { flux } = useFlux()
+  const { auto_check_update } = flux || {}
 
   const shouldCheck = enabled && auto_check_update !== false
 

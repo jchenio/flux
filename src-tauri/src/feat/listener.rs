@@ -17,8 +17,8 @@ use crate::{
     process::AsyncHandler,
 };
 use anyhow::{Context as _, Result, anyhow, bail};
-use clash_verge_draft::DraftTransaction;
-use clash_verge_logging::{Type, logging};
+use flux_draft::DraftTransaction;
+use flux_logging::{Type, logging};
 use std::mem::DropGuard;
 use std::sync::Arc;
 
@@ -43,11 +43,11 @@ pub async fn save_proxy_ports(settings: ProxyPortSettings) -> Result<SaveProxyPo
     // Read first because transaction rollback discards all claimed drafts.
     let current = Arc::new(current_runtime_mapping().await?);
 
-    let clash = Config::clash().await;
-    let verge = Config::verge().await;
+    let flux = Config::flux_core().await;
+    let flux = Config::flux().await;
     let runtime = Config::runtime().await;
     // Roll back all three drafts if the candidate is rejected or fails.
-    let transaction = DraftTransaction::begin(vec![&clash, &verge, &runtime])?;
+    let transaction = DraftTransaction::begin(vec![&flux, &flux, &runtime])?;
 
     stage_proxy_ports(&settings).await;
     // Hide PAC while the staged ports are not yet serving traffic.
@@ -108,7 +108,7 @@ pub async fn save_proxy_ports(settings: ProxyPortSettings) -> Result<SaveProxyPo
             logging!(
                 warn,
                 Type::Config,
-                "Proxy port became unavailable while Mihomo was restarting: {activation_error:#}"
+                "Proxy port became unavailable while FluxCore was restarting: {activation_error:#}"
             );
             return Ok(outcome);
         }
@@ -127,8 +127,8 @@ pub async fn save_proxy_ports(settings: ProxyPortSettings) -> Result<SaveProxyPo
     transaction.commit();
     // The save landed, so the port the app had borrowed is now irrelevant.
     let _ = DropGuard::dismiss(borrowed_port);
-    announce(Refresh::Clash);
-    announce(Refresh::Verge);
+    announce(Refresh::Core);
+    announce(Refresh::App);
     logging!(info, Type::Config, "Proxy port configuration applied and persisted");
     Ok(SaveProxyPortsOutcome::Saved)
 }
@@ -181,7 +181,7 @@ fn rejected_save_outcome(assessment: ListenerProbeOutcome) -> Result<Option<Save
 }
 
 async fn stage_proxy_ports(settings: &ProxyPortSettings) {
-    Config::clash().await.edit_draft(|draft| {
+    Config::flux_core().await.edit_draft(|draft| {
         draft.0.insert("mixed-port".into(), settings.mixed_port.into());
         draft.0.insert("socks-port".into(), settings.socks.port.into());
         draft.0.insert("port".into(), settings.http.port.into());
@@ -190,33 +190,33 @@ async fn stage_proxy_ports(settings: &ProxyPortSettings) {
         #[cfg(target_os = "linux")]
         draft.0.insert("tproxy-port".into(), settings.tproxy.port.into());
     });
-    Config::verge().await.edit_draft(|draft| {
-        draft.verge_mixed_port = Some(settings.mixed_port);
-        draft.verge_socks_port = Some(settings.socks.port);
-        draft.verge_socks_enabled = Some(settings.socks.enabled);
-        draft.verge_port = Some(settings.http.port);
-        draft.verge_http_enabled = Some(settings.http.enabled);
+    Config::flux().await.edit_draft(|draft| {
+        draft.flux_mixed_port = Some(settings.mixed_port);
+        draft.flux_socks_port = Some(settings.socks.port);
+        draft.flux_socks_enabled = Some(settings.socks.enabled);
+        draft.flux_port = Some(settings.http.port);
+        draft.flux_http_enabled = Some(settings.http.enabled);
         #[cfg(not(target_os = "windows"))]
         {
-            draft.verge_redir_port = Some(settings.redir.port);
-            draft.verge_redir_enabled = Some(settings.redir.enabled);
+            draft.flux_redir_port = Some(settings.redir.port);
+            draft.flux_redir_enabled = Some(settings.redir.enabled);
         }
         #[cfg(target_os = "linux")]
         {
-            draft.verge_tproxy_port = Some(settings.tproxy.port);
-            draft.verge_tproxy_enabled = Some(settings.tproxy.enabled);
+            draft.flux_tproxy_port = Some(settings.tproxy.port);
+            draft.flux_tproxy_enabled = Some(settings.tproxy.enabled);
         }
     });
 }
 
 async fn persist_proxy_port_sources() -> Result<()> {
-    Config::clash()
+    Config::flux_core()
         .await
         .latest_arc()
         .save_config()
         .await
         .context("failed to persist Application Merge Configuration")?;
-    Config::verge()
+    Config::flux()
         .await
         .latest_arc()
         .save_file()
@@ -227,8 +227,8 @@ async fn persist_proxy_port_sources() -> Result<()> {
 
 /// Discard candidate drafts before restoring files from committed configuration.
 async fn discard_proxy_port_drafts() {
-    Config::clash().await.discard();
-    Config::verge().await.discard();
+    Config::flux_core().await.discard();
+    Config::flux().await.discard();
     Config::runtime().await.discard();
 }
 

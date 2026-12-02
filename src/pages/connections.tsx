@@ -17,7 +17,7 @@ import {
 import { useLockFn } from 'ahooks'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { closeAllConnections } from 'tauri-plugin-mihomo-api'
+import { closeAllConnections } from 'tauri-plugin-flux-core-api'
 
 import {
   BaseEmpty,

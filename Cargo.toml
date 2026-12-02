@@ -1,14 +1,14 @@
 [workspace]
 members = [
   "src-tauri",
-  "crates/clash-verge-draft",
-  "crates/clash-verge-task",
-  "crates/clash-verge-media-unlock",
-  "crates/clash-verge-logging",
-  "crates/clash-verge-signal",
-  "crates/tauri-plugin-clash-verge-sysinfo",
-  "crates/clash-verge-i18n",
-  "crates/clash-verge-limiter",
+  "crates/flux-draft",
+  "crates/flux-task",
+  "crates/flux-media-unlock",
+  "crates/flux-logging",
+  "crates/flux-signal",
+  "crates/tauri-plugin-flux-sysinfo",
+  "crates/flux-i18n",
+  "crates/flux-limiter",
 ]
 resolver = "2"
 
@@ -52,15 +52,15 @@ split-debuginfo = "unpacked"
 muda = { git = "https://github.com/wonfen/muda.git", rev = "547de49352791653fbdfa785f20f3c7ece8468e2" }
 
 [workspace.dependencies]
-clash-verge-draft = { path = "crates/clash-verge-draft" }
-clash-verge-task = { path = "crates/clash-verge-task" }
-clash-verge-media-unlock = { path = "crates/clash-verge-media-unlock" }
-clash-verge-logging = { path = "crates/clash-verge-logging" }
-clash-verge-signal = { path = "crates/clash-verge-signal" }
-clash-verge-i18n = { path = "crates/clash-verge-i18n" }
-clash-verge-limiter = { path = "crates/clash-verge-limiter" }
+flux-draft = { path = "crates/flux-draft" }
+flux-task = { path = "crates/flux-task" }
+flux-media-unlock = { path = "crates/flux-media-unlock" }
+flux-logging = { path = "crates/flux-logging" }
+flux-signal = { path = "crates/flux-signal" }
+flux-i18n = { path = "crates/flux-i18n" }
+flux-limiter = { path = "crates/flux-limiter" }
 tracing-estuary = { git = "https://github.com/Tunglies/tracing-estuary.git", branch = "main" }
-tauri-plugin-clash-verge-sysinfo = { path = "crates/tauri-plugin-clash-verge-sysinfo" }
+tauri-plugin-flux-sysinfo = { path = "crates/tauri-plugin-flux-sysinfo" }
 tracing = "0.1.44"
 
 tauri = { version = "2.12.7" }

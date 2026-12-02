@@ -13,11 +13,11 @@ import {
 import { ProxyGroups } from '@/components/proxy/proxy-groups'
 import {
   useAppRefreshers,
-  useClashConfigData,
+  useFluxConfigData,
 } from '@/providers/app-data-context'
 import {
   getRuntimeProxyChainConfig,
-  patchClashMode,
+  patchFluxMode,
   updateProxyChainConfigInRuntime,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
@@ -48,21 +48,21 @@ const ProxyPage = () => {
     ProxyChainItem[] | null
   >(null)
 
-  const { clashConfig } = useClashConfigData()
-  const { refreshClashConfig } = useAppRefreshers()
+  const { fluxConfig } = useFluxConfigData()
+  const { refreshFluxConfig } = useAppRefreshers()
 
-  const normalizedMode = clashConfig?.mode?.toLowerCase()
+  const normalizedMode = fluxConfig?.mode?.toLowerCase()
   const curMode = isMode(normalizedMode) ? normalizedMode : undefined
   const chainWarning = t('proxies.page.chain.warning')
 
   const onChangeMode = useLockFn(async (mode: Mode) => {
     try {
-      // patchClashMode 在后端 PATCH 失败时会 reject，需提示用户而非静默失败
-      await mutate(() => patchClashMode(mode), {
-        id: 'patch-clash-mode',
+      // patchFluxMode 在后端 PATCH 失败时会 reject，需提示用户而非静默失败
+      await mutate(() => patchFluxMode(mode), {
+        id: 'patch-flux-mode',
         errorNotice: false,
       })
-      await refreshClashConfig()
+      await refreshFluxConfig()
     } catch (error) {
       showNotice.error(error)
     }

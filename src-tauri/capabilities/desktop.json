@@ -26,6 +26,6 @@
       "identifier": "http:default",
       "allow": [{ "url": "https://*/*" }, { "url": "http://*/*" }]
     },
-    "mihomo:default"
+    "flux_core:default"
   ]
 }

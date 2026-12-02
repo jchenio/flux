@@ -1,6 +1,6 @@
 use crate::core::notify::{Refresh, announce};
 use anyhow::{Result, ensure};
-use clash_verge_draft::DraftTransaction;
+use flux_draft::DraftTransaction;
 use serde::Serialize;
 use tristr::alias::String;
 
@@ -47,9 +47,9 @@ pub async fn set_dns_override(
         serde_yaml_ng::from_str::<serde_yaml_ng::Mapping>(&content)?;
     }
 
-    let verge = Config::verge().await;
-    let transaction = DraftTransaction::begin(vec![&verge])?;
-    verge.edit_draft(|draft| {
+    let flux = Config::flux().await;
+    let transaction = DraftTransaction::begin(vec![&flux])?;
+    flux.edit_draft(|draft| {
         draft.profile_dns_settings.insert(
             profile_uid.clone(),
             ProfileDnsSettings {
@@ -62,9 +62,9 @@ pub async fn set_dns_override(
 
     let state = Config::runtime().await.data_arc().dns_override.clone();
     let mut outcome = DnsOverrideOutcome::Applied;
-    // A subscription update can replace the file while Mihomo is validating it.
+    // A subscription update can replace the file while FluxCore is validating it.
     if enabled && let Some(state) = state.filter(|state| !state.enabled) {
-        verge.edit_draft(|draft| {
+        flux.edit_draft(|draft| {
             draft
                 .profile_dns_settings
                 .insert(profile_uid, ProfileDnsSettings::default());
@@ -76,9 +76,9 @@ pub async fn set_dns_override(
 
     transaction.commit();
     // Core and memory state remain applied even when persistence fails.
-    let result = verge.data_arc().save_file().await;
-    announce(Refresh::Verge);
-    announce(Refresh::Clash);
+    let result = flux.data_arc().save_file().await;
+    announce(Refresh::App);
+    announce(Refresh::Core);
     result?;
     Ok(outcome)
 }

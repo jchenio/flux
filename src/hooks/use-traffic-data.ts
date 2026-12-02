@@ -1,6 +1,6 @@
-import { MihomoWebSocket, Traffic } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket, Traffic } from 'tauri-plugin-flux-core-api'
 
-import { useMihomoWsSubscription } from './use-mihomo-ws-subscription'
+import { useFluxCoreWsSubscription } from './use-flux_core-ws-subscription'
 import { useTrafficMonitorEnhanced } from './use-traffic-monitor'
 
 const FALLBACK_TRAFFIC: Traffic = { up: 0, down: 0, upTotal: 0, downTotal: 0 }
@@ -31,10 +31,10 @@ export const useTrafficData = (options?: { enabled?: boolean }) => {
   const {
     graphData: { appendData },
   } = useTrafficMonitorEnhanced({ subscribe: false, enabled })
-  const { response, refresh } = useMihomoWsSubscription<ITrafficItem>({
-    subscriptionKey: enabled ? 'getClashTraffic' : null,
+  const { response, refresh } = useFluxCoreWsSubscription<ITrafficItem>({
+    subscriptionKey: enabled ? 'getFluxTraffic' : null,
     fallbackData: FALLBACK_TRAFFIC,
-    connect: () => MihomoWebSocket.connect_traffic(),
+    connect: () => FluxCoreWebSocket.connect_traffic(),
     throttleMs: 200,
     setupHandlers: ({ next, scheduleReconnect }) => ({
       handleMessage: (data) => {
@@ -55,5 +55,5 @@ export const useTrafficData = (options?: { enabled?: boolean }) => {
     }),
   })
 
-  return { response, refreshGetClashTraffic: refresh }
+  return { response, refreshGetFluxTraffic: refresh }
 }

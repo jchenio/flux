@@ -8,9 +8,9 @@ use crate::{
     utils::help::{mask_err, mask_url},
 };
 use anyhow::{Result, bail};
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use std::collections::{HashMap, HashSet};
-use tauri_plugin_mihomo::models::{Proxy, ProxyType, Rule};
+use tauri_plugin_flux_core::models::{Proxy, ProxyType, Rule};
 use tristr::alias::String;
 
 /// Toggle proxy profile
@@ -59,7 +59,7 @@ fn rules_reach(groups: &[Proxy], rules: &[Rule], group_name: &str) -> bool {
 /// A pick in a group no rule reaches only carries traffic once the first `select` group listing that group
 /// points at it. Returns that `select` group, whose connections are then stale.
 async fn follow_group_selection(group_name: &str) -> Option<std::string::String> {
-    if !Config::verge()
+    if !Config::flux()
         .await
         .data_arc()
         .auto_switch_selector_group
@@ -67,7 +67,7 @@ async fn follow_group_selection(group_name: &str) -> Option<std::string::String>
     {
         return None;
     }
-    if Config::clash()
+    if Config::flux_core()
         .await
         .data_arc()
         .get_mode()
@@ -81,19 +81,19 @@ async fn follow_group_selection(group_name: &str) -> Option<std::string::String>
         parent_selector(groups, group_name)?.to_owned()
     };
 
-    let mihomo = handle::Handle::mihomo();
-    let groups = mihomo.get_groups().await.ok()?.proxies;
+    let flux_core = handle::Handle::flux_core();
+    let groups = flux_core.get_groups().await.ok()?.proxies;
     let current = groups.iter().find(|group| group.name == selector)?;
     // The runtime config can lag the core, which alone knows what this group is now.
     if current.proxy_type != ProxyType::Selector {
         return None;
     }
     if current.now.as_deref() == Some(group_name)
-        || rules_reach(&groups, &mihomo.get_rules().await.ok()?.rules, group_name)
+        || rules_reach(&groups, &flux_core.get_rules().await.ok()?.rules, group_name)
     {
         return None;
     }
-    if let Err(err) = mihomo.select_node_for_group(&selector, group_name).await {
+    if let Err(err) = flux_core.select_node_for_group(&selector, group_name).await {
         logging!(warn, Type::Core, "Failed to point {selector} at {group_name}: {err:#}");
         return None;
     }
@@ -108,10 +108,10 @@ async fn follow_group_selection(group_name: &str) -> Option<std::string::String>
 }
 
 pub async fn switch_proxy_node(group_name: &str, proxy_name: &str, unfix: bool) -> Result<()> {
-    let mihomo = handle::Handle::mihomo();
-    let auto_close = Config::verge().await.data_arc().auto_close_connection.unwrap_or(false);
+    let flux_core = handle::Handle::flux_core();
+    let auto_close = Config::flux().await.data_arc().auto_close_connection.unwrap_or(false);
     let previous_proxy = if auto_close {
-        match mihomo.get_proxy_by_name(group_name).await {
+        match flux_core.get_proxy_by_name(group_name).await {
             Ok(group) => group.now.filter(|name| !name.is_empty()),
             Err(err) => {
                 logging!(
@@ -126,9 +126,9 @@ pub async fn switch_proxy_node(group_name: &str, proxy_name: &str, unfix: bool) 
         None
     };
     if unfix {
-        mihomo.unfixed_proxy(group_name).await?;
+        flux_core.unfixed_proxy(group_name).await?;
     } else {
-        mihomo.select_node_for_group(group_name, proxy_name).await?;
+        flux_core.select_node_for_group(group_name, proxy_name).await?;
     }
 
     let save_result = if unfix {
@@ -156,12 +156,12 @@ pub async fn switch_proxy_node(group_name: &str, proxy_name: &str, unfix: bool) 
 }
 
 async fn finish_proxy_switch(stale_proxies: Vec<std::string::String>) {
-    let mihomo = handle::Handle::mihomo();
+    let flux_core = handle::Handle::flux_core();
     announce(Refresh::Proxies);
 
     if !stale_proxies.is_empty() {
         AsyncHandler::spawn(move || async move {
-            let connections = match mihomo.get_connections().await {
+            let connections = match flux_core.get_connections().await {
                 Ok(connections) => connections,
                 Err(err) => {
                     logging!(
@@ -179,7 +179,7 @@ async fn finish_proxy_switch(stale_proxies: Vec<std::string::String>) {
                     .into_iter()
                     .filter(|connection| stale_proxies.iter().any(|proxy| connection.chains.contains(proxy)))
                     .map(|connection| async move {
-                        if let Err(err) = mihomo.close_connection(&connection.id).await {
+                        if let Err(err) = flux_core.close_connection(&connection.id).await {
                             logging!(
                                 warn,
                                 Type::Core,
@@ -234,7 +234,7 @@ async fn should_update_profile(uid: &str, ignore_auto_update: bool) -> Result<Op
     }
 }
 
-#[tracing::instrument(skip_all, level = "info", fields(uid = %uid, strategy = tracing::field::Empty, configured_elapsed = tracing::field::Empty, clash_elapsed = tracing::field::Empty, system_elapsed = tracing::field::Empty))]
+#[tracing::instrument(skip_all, level = "info", fields(uid = %uid, strategy = tracing::field::Empty, configured_elapsed = tracing::field::Empty, flux_elapsed = tracing::field::Empty, system_elapsed = tracing::field::Empty))]
 async fn perform_profile_update(
     uid: &str,
     url: &str,
@@ -254,24 +254,24 @@ async fn perform_profile_update(
     #[derive(Clone, Copy)]
     enum Strategy {
         Configured,
-        Clash,
+        Flux,
         System,
     }
 
     let result =
-        crate::utils::retry::try_strategies(Strategy::Configured, [Strategy::Clash, Strategy::System], |strategy| {
+        crate::utils::retry::try_strategies(Strategy::Configured, [Strategy::Flux, Strategy::System], |strategy| {
             let mut options = merged_opt.clone();
             async move {
                 let (name, success, failure) = match strategy {
                     Strategy::Configured => (
                         "configured",
                         "[订阅更新] 更新订阅配置成功",
-                        "[订阅更新] 直接更新失败: {}，尝试使用Clash代理更新",
+                        "[订阅更新] 直接更新失败: {}，尝试使用Flux代理更新",
                     ),
-                    Strategy::Clash => (
-                        "clash",
-                        "[订阅更新] 使用 Clash代理 更新订阅配置成功",
-                        "[订阅更新] Clash代理更新失败: {}，尝试使用系统代理更新",
+                    Strategy::Flux => (
+                        "flux",
+                        "[订阅更新] 使用 Flux代理 更新订阅配置成功",
+                        "[订阅更新] Flux代理更新失败: {}，尝试使用系统代理更新",
                     ),
                     Strategy::System => (
                         "system",
@@ -281,9 +281,9 @@ async fn perform_profile_update(
                 };
                 match strategy {
                     Strategy::Configured => {}
-                    Strategy::Clash | Strategy::System => {
+                    Strategy::Flux | Strategy::System => {
                         let option = options.get_or_insert_with(PrfOption::default);
-                        option.self_proxy = Some(matches!(strategy, Strategy::Clash));
+                        option.self_proxy = Some(matches!(strategy, Strategy::Flux));
                         option.with_proxy = Some(matches!(strategy, Strategy::System));
                     }
                 }
@@ -292,7 +292,7 @@ async fn perform_profile_update(
                 let result = PrfItem::from_url(url, None, None, options.as_ref()).await;
                 let elapsed_field = match strategy {
                     Strategy::Configured => "configured_elapsed",
-                    Strategy::Clash => "clash_elapsed",
+                    Strategy::Flux => "flux_elapsed",
                     Strategy::System => "system_elapsed",
                 };
                 tracing::Span::current().record(elapsed_field, tracing::field::debug(started.elapsed()));
@@ -314,7 +314,7 @@ async fn perform_profile_update(
             // A persistence error must not replay a successful download with another transport.
             profiles_update_item_safe(uid, &mut item).await?;
             if !matches!(strategy, Strategy::Configured) {
-                handle::Handle::notice(NoticeStatus::UpdateWithClashProxy, profile_name.as_str());
+                handle::Handle::notice(NoticeStatus::UpdateWithFluxProxy, profile_name.as_str());
             }
             return Ok(());
         }
@@ -324,7 +324,7 @@ async fn perform_profile_update(
     let last_err = mask_err(&last_err.to_string());
     if is_mannual_trigger {
         handle::Handle::notice(
-            NoticeStatus::UpdateFailedEvenWithClash,
+            NoticeStatus::UpdateFailedEvenWithFlux,
             format!("{profile_name} - {last_err}"),
         );
     }
@@ -349,7 +349,7 @@ pub async fn update_profile(uid: &str, option: Option<&PrfOption>, is_mannual_tr
     if should_refresh {
         logging!(debug, Type::Config, "[订阅更新] 更新内核配置");
         match CoreManager::global().update_config_with_force(is_mannual_trigger).await {
-            Ok(outcome) if outcome.is_valid() => announce(Refresh::Clash),
+            Ok(outcome) if outcome.is_valid() => announce(Refresh::Core),
             Ok(outcome @ (ValidationOutcome::Skipped { .. } | ValidationOutcome::Busy)) if !is_mannual_trigger => {
                 logging!(info, Type::Config, "[订阅更新] 本次配置刷新已跳过: {}", outcome);
             }

@@ -4,9 +4,9 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::new()
         .types(&platform_types())
         .commands(tauri_specta::collect_commands![
-            tauri_plugin_clash_verge_sysinfo::commands::get_system_info,
-            tauri_plugin_clash_verge_sysinfo::commands::get_app_uptime,
-            tauri_plugin_clash_verge_sysinfo::commands::export_diagnostic_info::<tauri::Wry>,
+            tauri_plugin_flux_sysinfo::commands::get_system_info,
+            tauri_plugin_flux_sysinfo::commands::get_app_uptime,
+            tauri_plugin_flux_sysinfo::commands::export_diagnostic_info::<tauri::Wry>,
             cmd::probe_listener,
             cmd::save_proxy_ports,
             cmd::get_sys_proxy,
@@ -21,7 +21,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::install_update,
             cmd::cancel_update_download,
             cmd::restart_core,
-            cmd::upgrade_clash_core,
+            cmd::upgrade_flux_core,
             cmd::get_runtime_state,
             cmd::get_pending_failures,
             cmd::get_sidecar_failure,
@@ -32,11 +32,11 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::repair_service,
             cmd::continue_with_sidecar,
             cmd::sync_runtime_providers,
-            cmd::get_clash_info,
-            cmd::patch_clash_config,
-            cmd::patch_clash_mode,
-            cmd::get_clash_mode,
-            cmd::change_clash_core,
+            cmd::get_flux_info,
+            cmd::patch_flux_core_config,
+            cmd::patch_flux_mode,
+            cmd::get_flux_mode,
+            cmd::change_flux_core,
             cmd::get_runtime_config,
             cmd::get_proxy_view,
             cmd::get_runtime_yaml,
@@ -44,7 +44,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::get_runtime_proxy_chain_config,
             cmd::update_proxy_chain_config_in_runtime,
             cmd::invoke_uwp_tool,
-            cmd::copy_clash_env,
+            cmd::copy_flux_env,
             cmd::record_selected_node,
             cmd::switch_proxy_node,
             cmd::save_dns_config,
@@ -58,9 +58,9 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
             cmd::take_discarded_keys_notice,
             cmd::get_dns_config_content,
             cmd::validate_dns_config,
-            cmd::get_clash_logs,
-            cmd::get_verge_config,
-            cmd::patch_verge_config,
+            cmd::get_flux_logs,
+            cmd::get_flux_config,
+            cmd::patch_flux_config,
             cmd::test_delay,
             cmd::get_app_dir,
             cmd::copy_icon_file,
@@ -98,7 +98,7 @@ pub fn builder() -> tauri_specta::Builder<tauri::Wry> {
         ])
         .error_handling(tauri_specta::ErrorHandlingMode::Throw)
         .dangerously_cast_bigints_to_number()
-        .typ::<crate::core::notify::notification::VergeEventPayloads>()
+        .typ::<crate::core::notify::notification::FluxEventPayloads>()
 }
 
 // Tauri transports YAML values as JSON; keep YAML storage out of the IPC type graph.
@@ -173,11 +173,11 @@ pub struct DelayHistory {
 
 fn platform_types() -> specta::Types {
     use specta::datatype::{DataType, Fields};
-    let mut types = specta::Types::default().register::<crate::config::IVerge>();
-    <PlatformVergeFields as specta::Type>::definition(&mut types);
+    let mut types = specta::Types::default().register::<crate::config::IFlux>();
+    <PlatformFluxFields as specta::Type>::definition(&mut types);
     let platform = types
         .into_unsorted_iter()
-        .find(|ty| ty.name == "PlatformVergeFields")
+        .find(|ty| ty.name == "PlatformFluxFields")
         .and_then(|ty| ty.ty.clone());
     let Some(DataType::Struct(platform)) = platform else {
         unreachable!()
@@ -186,7 +186,7 @@ fn platform_types() -> specta::Types {
         unreachable!()
     };
     types.iter_mut(|ty| {
-        if ty.name != "IVerge" {
+        if ty.name != "IFlux" {
             return;
         }
         let Some(DataType::Struct(config)) = &mut ty.ty else {
@@ -205,17 +205,17 @@ fn platform_types() -> specta::Types {
 
 // These fields exist only on some hosts; IPC generation covers every desktop target.
 #[derive(serde::Serialize, serde::Deserialize, specta::Type)]
-struct PlatformVergeFields {
+struct PlatformFluxFields {
     #[specta(optional)]
     tray_icon: Option<String>,
     #[specta(optional)]
-    verge_redir_port: Option<u16>,
+    flux_redir_port: Option<u16>,
     #[specta(optional)]
-    verge_redir_enabled: Option<bool>,
+    flux_redir_enabled: Option<bool>,
     #[specta(optional)]
-    verge_tproxy_port: Option<u16>,
+    flux_tproxy_port: Option<u16>,
     #[specta(optional)]
-    verge_tproxy_enabled: Option<bool>,
+    flux_tproxy_enabled: Option<bool>,
     #[specta(optional)]
     enable_tray_speed: Option<bool>,
 }

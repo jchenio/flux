@@ -136,11 +136,11 @@ interface ILogItem {
   payload: string
 }
 
-type LogLevel = import('tauri-plugin-mihomo-api').LogLevel
+type LogLevel = import('tauri-plugin-flux-core-api').LogLevel
 type LogFilter = 'all' | 'debug' | 'info' | 'warn' | 'err'
 type LogOrder = 'asc' | 'desc'
 
-interface IClashLog {
+interface IFluxLog {
   enable: boolean
   logLevel: LogLevel
   logFilter: LogFilter
@@ -181,7 +181,7 @@ interface IConnectionSetting {
   layout: 'table' | 'list'
 }
 
-type IClashInfo = import('@/services/bindings').ClashInfo
+type IFluxInfo = import('@/services/bindings').FluxInfo
 
 type IProfileItem = import('@/services/bindings').PrfItem_Serialize
 
@@ -191,7 +191,7 @@ type IProfilesConfig = Partial<
   import('@/services/bindings').IProfiles_Serialize
 >
 
-type IVergeTestItem = import('@/services/bindings').IVergeTestItem
+type IFluxTestItem = import('@/services/bindings').IFluxTestItem
 type IAddress = import('@/services/bindings').InterfaceAddress
 type INetworkInterface = import('@/services/bindings').NetworkInterfaceView
 
@@ -761,12 +761,12 @@ interface IProxyConfig
     | 'sudoku'
 }
 
-type IVergeConfig = Omit<
-  Partial<import('@/services/bindings').IVerge_Serialize>,
+type IFluxConfig = Omit<
+  Partial<import('@/services/bindings').IFlux_Serialize>,
   'theme_setting'
 > & {
   theme_setting?:
-    | (import('@/services/bindings').IVergeTheme & {
+    | (import('@/services/bindings').IFluxTheme & {
         background_image?: string
         background_blend_mode?: string
         background_opacity?: number

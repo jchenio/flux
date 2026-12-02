@@ -8,8 +8,8 @@ use crate::{
     core::{CoreManager, proxy_control},
     process::AsyncHandler,
 };
-use clash_verge_logging::{Type, logging};
-use clash_verge_task::scheduled_task::{self, CoalescingJob};
+use flux_logging::{Type, logging};
+use flux_task::scheduled_task::{self, CoalescingJob};
 use parking_lot::Mutex;
 use std::sync::LazyLock;
 use sysproxy::NetworkServiceMonitor;
@@ -55,7 +55,7 @@ async fn reapply() {
     let manager = CoreManager::global();
     let _life = manager.lifecycle_lock.lock().await;
     // Checked under the locks: a task that queued behind a restart may be stale by now.
-    if !Config::verge()
+    if !Config::flux()
         .await
         .latest_arc()
         .enable_system_proxy

@@ -1,4 +1,4 @@
-use super::{Config, IClashTemp, IVerge, MixedPort};
+use super::{Config, IFluxCoreTemp, IFlux, MixedPort};
 use crate::core::notify::NoticeStatus;
 use crate::{
     constants::timing,
@@ -13,8 +13,8 @@ use crate::{
     utils::port::find_next_available_port,
 };
 use anyhow::{Context as _, Result, anyhow, bail};
-use clash_verge_draft::DraftTransaction;
-use clash_verge_logging::{Type, logging};
+use flux_draft::DraftTransaction;
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 use serde_yaml_ng::Value;
 use std::{collections::HashSet, net::SocketAddr, str::FromStr as _};
@@ -31,13 +31,13 @@ static STARTUP_CORE_BLOCK_REASON: Mutex<Option<String>> = Mutex::new(None);
 impl Config {
     pub(crate) async fn resolve_startup_mixed_port() -> Result<bool> {
         let _config_write = Self::lock_config_write().await;
-        let clash = Self::clash().await.latest_arc();
-        let verge = Self::verge().await.latest_arc();
+        let flux = Self::flux().await.latest_arc();
+        let flux = Self::flux().await.latest_arc();
         // A retry must re-examine the port this session actually tried, not the one still named
         // on disk, or it keeps picking the same replacement instead of walking past it.
-        let selected_port = MixedPort::session_fallback().unwrap_or_else(|| clash.get_mixed_port());
+        let selected_port = MixedPort::session_fallback().unwrap_or_else(|| flux.get_mixed_port());
         let bind_scope =
-            ListenerBindScope::from_mapping(&clash.0).context("failed to derive mixed proxy listener scope")?;
+            ListenerBindScope::from_mapping(&flux.0).context("failed to derive mixed proxy listener scope")?;
 
         if owned_service_core_uses_port(selected_port).await {
             logging!(
@@ -70,7 +70,7 @@ impl Config {
             }
         }
 
-        let reserved = configured_listener_ports(&clash, &verge);
+        let reserved = configured_listener_ports(&flux, &flux);
         let candidate = AsyncHandler::spawn_blocking(move || {
             find_next_available_port(selected_port, &reserved, |port| {
                 bind_scope.mixed_port_is_available(port)
@@ -87,7 +87,7 @@ impl Config {
     /// Move this session onto `new_port` without touching what is on disk.
     ///
     /// Only the Runtime Configuration changes — the Core is its only reader and it is rebuilt
-    /// every launch. `config.yaml` and `verge.yaml` keep naming `old_port` so the next launch
+    /// every launch. `config.yaml` and `flux.yaml` keep naming `old_port` so the next launch
     /// asks for it again.
     async fn apply_startup_mixed_port_fallback(old_port: u16, new_port: u16) -> Result<()> {
         let runtime = Self::runtime().await;
@@ -107,7 +107,7 @@ impl Config {
 
         transaction.commit();
         record_fallback(old_port, new_port);
-        Handle::refresh_clash();
+        Handle::refresh_core();
         logging!(
             warn,
             Type::Config,
@@ -213,7 +213,7 @@ async fn owned_service_core_uses_port(port: u16) -> bool {
             return false;
         }
     };
-    let response = match clash_verge_service_ipc::get_status(&credentials).await {
+    let response = match flux_service_ipc::get_status(&credentials).await {
         Ok(response) => response,
         Err(error) => {
             logging!(
@@ -248,7 +248,7 @@ async fn owned_service_core_uses_port(port: u16) -> bool {
         return false;
     }
 
-    match Handle::mihomo().get_base_config().await {
+    match Handle::flux_core().get_base_config().await {
         Ok(config) => config.mixed_port == port,
         Err(error) => {
             logging!(
@@ -262,26 +262,26 @@ async fn owned_service_core_uses_port(port: u16) -> bool {
     }
 }
 
-fn configured_listener_ports(clash: &IClashTemp, verge: &IVerge) -> HashSet<u16> {
+fn configured_listener_ports(flux: &IFluxCoreTemp, flux: &IFlux) -> HashSet<u16> {
     let mut ports = HashSet::new();
     // Exclude the Mixed Port because it is being reassigned.
     for key in proxy_listener_keys().filter(|key| *key != MIXED_PORT_KEY) {
-        if let Some(port) = mapping_port(&clash.0, key) {
+        if let Some(port) = mapping_port(&flux.0, key) {
             ports.insert(port);
         }
     }
 
-    if let Ok(controller) = SocketAddr::from_str(IClashTemp::guard_server_ctrl(&clash.0).as_str()) {
+    if let Ok(controller) = SocketAddr::from_str(IFluxCoreTemp::guard_server_ctrl(&flux.0).as_str()) {
         ports.insert(controller.port());
     }
 
-    ports.extend([verge.verge_socks_port, verge.verge_port].into_iter().flatten());
+    ports.extend([flux.flux_socks_port, flux.flux_port].into_iter().flatten());
     #[cfg(not(target_os = "windows"))]
-    if let Some(port) = verge.verge_redir_port {
+    if let Some(port) = flux.flux_redir_port {
         ports.insert(port);
     }
     #[cfg(target_os = "linux")]
-    if let Some(port) = verge.verge_tproxy_port {
+    if let Some(port) = flux.flux_tproxy_port {
         ports.insert(port);
     }
     ports
@@ -319,11 +319,11 @@ mod listener_key_tests {
 #[cfg(test)]
 mod tests {
     use super::configured_listener_ports;
-    use crate::config::{IClashTemp, IVerge};
+    use crate::config::{IFluxCoreTemp, IFlux};
 
     #[test]
     fn configured_ports_include_disabled_listener_assignments() {
-        let ports = configured_listener_ports(&IClashTemp::template(), &IVerge::template());
+        let ports = configured_listener_ports(&IFluxCoreTemp::template(), &IFlux::template());
         assert!(ports.contains(&7898));
         assert!(ports.contains(&7899));
         assert!(ports.contains(&9097));

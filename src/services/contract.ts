@@ -1,4 +1,4 @@
 export type {
   NoticeStatus,
-  VergeEventPayloads_Serialize as VergeEventPayloads,
+  FluxEventPayloads_Serialize as FluxEventPayloads,
 } from './bindings'

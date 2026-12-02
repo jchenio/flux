@@ -1,8 +1,8 @@
 import { useMemo, useRef } from 'react'
 
-import { useRuntimeConfig } from '@/hooks/use-clash'
+import { useRuntimeConfig } from '@/hooks/use-flux-core'
 import { useGroupsDelays } from '@/hooks/use-group-delays'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
 import { type DelaySnapshot } from '@/services/delay'
 import {
@@ -126,18 +126,18 @@ export const useRenderList = (
 ) => {
   const { proxyView } = useProxiesData()
   const { refreshProxy } = useAppRefreshers()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const { width } = useWindowWidth()
   const [headStates, setHeadState] = useHeadStateNew()
-  const latencyTimeout = verge?.default_latency_timeout
+  const latencyTimeout = flux?.default_latency_timeout
   const { data: runtimeConfig } = useRuntimeConfig(!!isChainMode)
   const runtimeProxies = (
     runtimeConfig as RuntimeConfigWithProxySequence | null
   )?.proxies
 
   const col = useMemo(
-    () => calculateColumns(width, verge?.proxy_layout_column || 6),
-    [width, verge?.proxy_layout_column],
+    () => calculateColumns(width, flux?.proxy_layout_column || 6),
+    [width, flux?.proxy_layout_column],
   )
 
   const chainOccurrences = useMemo(() => {
@@ -171,7 +171,7 @@ export const useRenderList = (
 
   const renderGroups = useMemo(() => {
     if (!proxyView) return []
-    // A profile whose only group is GLOBAL (mihomo then skips its built-in one)
+    // A profile whose only group is GLOBAL (flux_core then skips its built-in one)
     // or that has no proxy-groups has nothing else to show in rule mode.
     if (mode === 'rule') {
       return proxyView.groups.length || !proxyView.global

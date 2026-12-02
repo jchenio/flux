@@ -1,13 +1,13 @@
 import { useRef } from 'react'
-import { closeAllConnections } from 'tauri-plugin-mihomo-api'
+import { closeAllConnections } from 'tauri-plugin-flux-core-api'
 
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useSystemData } from '@/providers/app-data-context'
 import {
   getAutoProxy,
   getEmbeddedServerPort,
-  patchVergeConfig,
+  patchFluxConfig,
 } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import {
@@ -17,7 +17,7 @@ import {
 } from '@/services/query-client'
 
 export const useSystemProxyState = () => {
-  const { verge, mutateVerge } = useVerge()
+  const { flux, mutateFlux } = useFlux()
   const { sysproxy } = useSystemData()
   const displayedMixedPort = useDisplayedMixedPort()
   const { data: autoproxy } = useQuery({
@@ -31,7 +31,7 @@ export const useSystemProxyState = () => {
     queryFn: getEmbeddedServerPort,
   })
 
-  const { proxy_auto_config, proxy_host } = verge ?? {}
+  const { proxy_auto_config, proxy_host } = flux ?? {}
 
   const indicator = (() => {
     const host = proxy_host || '127.0.0.1'
@@ -50,13 +50,13 @@ export const useSystemProxyState = () => {
   const busyRef = useRef(false)
   // The drain loop outlives the render it started in; reading the config
   // through a ref keeps mid-loop revalidations visible to later iterations.
-  const vergeRef = useRef(verge)
-  vergeRef.current = verge
+  const fluxRef = useRef(flux)
+  fluxRef.current = flux
 
   const toggleSystemProxy = async (enabled: boolean) => {
     // Roll failed optimistic writes back to the latest confirmed state.
-    let confirmed = vergeRef.current?.enable_system_proxy ?? false
-    mutateVerge((prev) =>
+    let confirmed = fluxRef.current?.enable_system_proxy ?? false
+    mutateFlux((prev) =>
       prev ? { ...prev, enable_system_proxy: enabled } : prev,
     )
     pendingRef.current = enabled
@@ -68,12 +68,12 @@ export const useSystemProxyState = () => {
       while (pendingRef.current !== null) {
         const target = pendingRef.current
         pendingRef.current = null
-        await mutate(() => patchVergeConfig({ enable_system_proxy: target }), {
+        await mutate(() => patchFluxConfig({ enable_system_proxy: target }), {
           id: 'toggle-system-proxy',
           errorNotice: false,
         })
         confirmed = target
-        if (!target && vergeRef.current?.auto_close_connection) {
+        if (!target && fluxRef.current?.auto_close_connection) {
           await mutate(() => closeAllConnections(), {
             id: 'close-all-connections',
             errorNotice: false,
@@ -81,7 +81,7 @@ export const useSystemProxyState = () => {
         }
       }
     } catch (error) {
-      mutateVerge((prev) =>
+      mutateFlux((prev) =>
         prev ? { ...prev, enable_system_proxy: confirmed } : prev,
       )
       // Queued requests were based on a state that never landed.
@@ -92,7 +92,7 @@ export const useSystemProxyState = () => {
       // Refreshing cached state is not part of the toggle's result: a failed read must not
       // turn a write that landed into a reported failure.
       try {
-        await revalidateQueries([['getVergeConfig']])
+        await revalidateQueries([['getFluxConfig']])
       } catch (error) {
         console.warn(
           '[system-proxy] rereading the config after a toggle failed:',

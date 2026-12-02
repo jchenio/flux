@@ -1,5 +1,5 @@
 use super::NoticeStatus;
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use parking_lot::Mutex;
 #[cfg(test)]
 use serde_json::json;
@@ -11,8 +11,8 @@ use tristr::alias::String;
 
 #[derive(Debug, Clone)]
 pub enum FrontendEvent<'a> {
-    RefreshClash,
-    RefreshVerge,
+    RefreshCore,
+    RefreshApp,
     RefreshProfiles,
     RefreshProxyConfig,
     NoticeMessage {
@@ -377,12 +377,12 @@ fn sample_frontend_events(uid: &str) -> Vec<(FrontendEvent<'_>, &'static str, se
     }
     .to_view();
     vec![
-        (FrontendEvent::RefreshClash, "verge://refresh-clash-config", json!(null)),
-        (FrontendEvent::RefreshVerge, "verge://refresh-verge-config", json!(null)),
-        (FrontendEvent::RefreshProfiles, "verge://refresh-profiles", json!(null)),
+        (FrontendEvent::RefreshCore, "flux://refresh-core-config", json!(null)),
+        (FrontendEvent::RefreshApp, "flux://refresh-app-config", json!(null)),
+        (FrontendEvent::RefreshProfiles, "flux://refresh-profiles", json!(null)),
         (
             FrontendEvent::RefreshProxyConfig,
-            "verge://refresh-proxy-config",
+            "flux://refresh-proxy-config",
             json!(null),
         ),
         (
@@ -390,22 +390,22 @@ fn sample_frontend_events(uid: &str) -> Vec<(FrontendEvent<'_>, &'static str, se
                 status: NoticeStatus::UpdateFailed,
                 message: Arc::from("ok"),
             },
-            "verge://notice-message",
+            "flux://notice-message",
             json!(["update_failed", "ok"]),
         ),
         (
             FrontendEvent::TimerUpdated { profile_index: uid },
-            "verge://timer-updated",
+            "flux://timer-updated",
             json!("profile"),
         ),
         (
             FrontendEvent::RunStateChanged { state: state.clone() },
-            "verge://run-state-changed",
+            "flux://run-state-changed",
             serde_json::to_value(state).unwrap_or(serde_json::Value::Null),
         ),
         (
             FrontendEvent::PendingFailuresChanged,
-            "verge://pending-failures-changed",
+            "flux://pending-failures-changed",
             json!(null),
         ),
         (
@@ -431,7 +431,7 @@ fn sample_frontend_events(uid: &str) -> Vec<(FrontendEvent<'_>, &'static str, se
 macro_rules! frontend_events {
     ($( $field:ident: $payload:ty = $name:literal, $pattern:pat => $value:expr; )*) => {
         #[derive(serde::Serialize, specta::Type)]
-        pub struct VergeEventPayloads {
+        pub struct FluxEventPayloads {
             $(#[serde(rename = $name)] pub $field: $payload,)*
         }
 
@@ -449,17 +449,17 @@ macro_rules! frontend_events {
 }
 
 frontend_events! {
-    refresh_clash: () = "verge://refresh-clash-config", FrontendEvent::RefreshClash => ();
-    refresh_verge: () = "verge://refresh-verge-config", FrontendEvent::RefreshVerge => ();
-    refresh_profiles: () = "verge://refresh-profiles", FrontendEvent::RefreshProfiles => ();
-    refresh_proxy: () = "verge://refresh-proxy-config", FrontendEvent::RefreshProxyConfig => ();
-    notice: (NoticeStatus, std::string::String) = "verge://notice-message", FrontendEvent::NoticeMessage { status, ref message } => (status, message.to_string());
+    refresh_core: () = "flux://refresh-core-config", FrontendEvent::RefreshCore => ();
+    refresh_app: () = "flux://refresh-app-config", FrontendEvent::RefreshApp => ();
+    refresh_profiles: () = "flux://refresh-profiles", FrontendEvent::RefreshProfiles => ();
+    refresh_proxy: () = "flux://refresh-proxy-config", FrontendEvent::RefreshProxyConfig => ();
+    notice: (NoticeStatus, std::string::String) = "flux://notice-message", FrontendEvent::NoticeMessage { status, ref message } => (status, message.to_string());
     profile_changed: std::string::String = "profile-changed", FrontendEvent::ProfileChanged { current_profile_id } => current_profile_id.to_string();
-    timer_updated: std::string::String = "verge://timer-updated", FrontendEvent::TimerUpdated { profile_index } => profile_index.to_string();
+    timer_updated: std::string::String = "flux://timer-updated", FrontendEvent::TimerUpdated { profile_index } => profile_index.to_string();
     profile_started: ProfileUpdatePayload = "profile-update-started", FrontendEvent::ProfileUpdateStarted { uid } => ProfileUpdatePayload { uid: uid.to_string() };
     profile_completed: ProfileUpdatePayload = "profile-update-completed", FrontendEvent::ProfileUpdateCompleted { uid } => ProfileUpdatePayload { uid: uid.to_string() };
-    run_state: crate::core::runstate::RunStateView = "verge://run-state-changed", FrontendEvent::RunStateChanged { state } => state;
-    pending_failures: () = "verge://pending-failures-changed", FrontendEvent::PendingFailuresChanged => ();
+    run_state: crate::core::runstate::RunStateView = "flux://run-state-changed", FrontendEvent::RunStateChanged { state } => state;
+    pending_failures: () = "flux://pending-failures-changed", FrontendEvent::PendingFailuresChanged => ();
 }
 
 #[derive(serde::Serialize, specta::Type)]

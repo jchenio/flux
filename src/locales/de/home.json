@@ -19,7 +19,7 @@
         "traffic": "Verkehrsstatistik-Karte",
         "tests": "Website-Tests-Karte",
         "ip": "IP-Informationen-Karte",
-        "clashInfo": "Clash-Informationen-Karten",
+        "fluxInfo": "Flux-Informationen-Karten",
         "systemInfo": "Systeminformationen-Karten"
       },
       "title": "Startseite-Einstellungen"
@@ -40,8 +40,8 @@
         "tunMode": "Der TUN-Modus kann den gesamten Anwendungsverkehr übernehmen und eignet sich für spezielle Anwendungen, die die Systemproxy-Einstellungen nicht befolgen."
       }
     },
-    "clashInfo": {
-      "title": "Clash-Informationen",
+    "fluxInfo": {
+      "title": "Flux-Informationen",
       "fields": {
         "coreVersion": "Kernversion",
         "systemProxyAddress": "Systemproxy-Adresse",
@@ -57,7 +57,7 @@
         "autoLaunch": "Beim Start automatisch starten",
         "runningMode": "Betriebsmodus",
         "lastCheckUpdate": "Letzte Aktualitätsprüfung",
-        "vergeVersion": "Verge-Version"
+        "fluxVersion": "Flux-Version"
       },
       "actions": {
         "settings": "Einstellungen"
@@ -140,7 +140,7 @@
       },
       "diagnostics": "Punkte: {{points}} | Komprimiert: {{compressed}} | FPS: {{fps}}"
     },
-    "clashMode": {
+    "fluxMode": {
       "errors": {
         "communication": "Kernkommunikationsfehler, bitte starten Sie den Computer neu und versuchen Sie es erneut"
       },

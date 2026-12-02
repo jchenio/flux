@@ -5,7 +5,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 use tauri::AppHandle;
-use tauri_plugin_mihomo::{Mihomo, MihomoExt as _};
+use tauri_plugin_flux_core::{FluxCore, FluxCoreExt as _};
 #[cfg(target_os = "macos")]
 use tristr::alias::String;
 
@@ -36,16 +36,16 @@ impl Handle {
         APP_HANDLE.get().expect("App handle not initialized")
     }
 
-    pub fn mihomo() -> &'static Mihomo {
-        Self::app_handle().mihomo()
+    pub fn flux_core() -> &'static FluxCore {
+        Self::app_handle().flux_core()
     }
 
-    pub fn refresh_clash() {
-        super::announce(super::Refresh::Clash);
+    pub fn refresh_core() {
+        super::announce(super::Refresh::Core);
     }
 
-    pub fn refresh_verge() {
-        super::announce(super::Refresh::Verge);
+    pub fn refresh_app() {
+        super::announce(super::Refresh::App);
     }
 
     /// Push a Run State snapshot to the frontend.

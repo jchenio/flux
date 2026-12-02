@@ -1,6 +1,6 @@
 # CONTRIBUTING
 
-Thank you for your interest in contributing to **Clash Verge Rev**! This guide provides instructions to help you set up your development environment and start contributing effectively.
+Thank you for your interest in contributing to **Flux**! This guide provides instructions to help you set up your development environment and start contributing effectively.
 
 ## Internationalization (i18n)
 
@@ -74,20 +74,20 @@ Ubuntu-only system packages:
 sudo apt-get install -y libxslt1.1 libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 ```
 
-### Download the Mihomo Core Binary (Automatic)
+### Download the FluxCore Core Binary (Automatic)
 
 ```bash
 pnpm run prebuild
-pnpm run prebuild --force  # Re-download and overwrite Mihomo core and service binaries
+pnpm run prebuild --force  # Re-download and overwrite FluxCore core and service binaries
 ```
 
 ### Service Development
 
-The app consumes the published `clash_verge_service_ipc` crate from its git tag (see [`src-tauri/Cargo.toml`](src-tauri/Cargo.toml)). To work on the Service itself, clone [`clash-verge-service-ipc`](https://github.com/clash-verge-rev/clash-verge-service-ipc) alongside `clash-verge-rev`, check out the matching tag, and temporarily point the dependency at the local path before building.
+The app consumes the published `flux_service_ipc` crate from its git tag (see [`src-tauri/Cargo.toml`](src-tauri/Cargo.toml)). To work on the Service itself, clone [`flux-service-ipc`](https://github.com/jchenio/flux-service-ipc) alongside `flux`, check out the matching tag, and temporarily point the dependency at the local path before building.
 
 ### Run the Development Server
 
-Run these commands from the root of `clash-verge-rev`:
+Run these commands from the root of `flux`:
 
 ```bash
 pnpm dev           # Start the desktop app in debug mode

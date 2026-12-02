@@ -1,9 +1,9 @@
 use crate::core::notify::NoticeStatus;
 use crate::utils::help;
 use anyhow::Result;
-use clash_verge_draft::DraftTransaction;
-use clash_verge_logging::{Type, logging, logging_error};
-use clash_verge_task::scheduled_task::{self, CoalescingJob};
+use flux_draft::DraftTransaction;
+use flux_logging::{Type, logging, logging_error};
+use flux_task::scheduled_task::{self, CoalescingJob};
 use serde::{Deserialize, Serialize};
 use serde_yaml_ng::{Mapping, Value};
 use sha2::{Digest as _, Sha256};
@@ -13,7 +13,7 @@ use std::sync::{
 };
 use tristr::alias::String;
 
-use super::{Config, IVerge};
+use super::{Config, IFlux};
 use crate::{core::handle::Handle, process::AsyncHandler};
 
 static PENDING_DNS_OVERRIDE_NOTICE: AtomicBool = AtomicBool::new(false);
@@ -79,11 +79,11 @@ impl DnsOverrideState {
         }
     }
 
-    fn apply_to(&self, verge: &mut IVerge) -> bool {
+    fn apply_to(&self, flux: &mut IFlux) -> bool {
         if self.profile_uid.is_empty() {
             return false;
         }
-        let settings = verge.dns_settings_for(&self.profile_uid);
+        let settings = flux.dns_settings_for(&self.profile_uid);
         // A later settings write must not be overwritten by an earlier runtime generation.
         if (settings.enabled, settings.confirmation.as_ref()) != (self.requested, self.confirmation.as_ref()) {
             return false;
@@ -91,11 +91,11 @@ impl DnsOverrideState {
         let clear_confirmation = self.confirmation.is_some() && self.source != self.confirmation;
         if self.enabled == self.requested
             && !clear_confirmation
-            && verge.profile_dns_settings.contains_key(&self.profile_uid)
+            && flux.profile_dns_settings.contains_key(&self.profile_uid)
         {
             return false;
         }
-        verge.profile_dns_settings.insert(
+        flux.profile_dns_settings.insert(
             self.profile_uid.clone(),
             ProfileDnsSettings {
                 enabled: self.enabled,
@@ -117,7 +117,7 @@ pub struct ProfileDnsSettings {
     pub confirmation: Option<String>,
 }
 
-impl IVerge {
+impl IFlux {
     pub(crate) fn dns_settings_for(&self, profile_uid: &str) -> ProfileDnsSettings {
         self.profile_dns_settings
             .get(profile_uid)
@@ -147,9 +147,9 @@ impl Config {
         let Some(state) = state else {
             return Ok(());
         };
-        let verge = Self::verge().await;
-        let transaction = DraftTransaction::begin(vec![&verge])?;
-        if !verge.edit_draft(|draft| state.apply_to(draft)) {
+        let flux = Self::flux().await;
+        let transaction = DraftTransaction::begin(vec![&flux])?;
+        if !flux.edit_draft(|draft| state.apply_to(draft)) {
             return Ok(());
         }
         // The runtime is already committed; a disk failure cannot undo its effective settings.
@@ -158,8 +158,8 @@ impl Config {
             PENDING_DNS_OVERRIDE_NOTICE.store(true, Ordering::Relaxed);
             Handle::notice(NoticeStatus::DnsOverrideAutoDisabled, "");
         }
-        let result = verge.data_arc().save_file().await;
-        Handle::refresh_verge();
+        let result = flux.data_arc().save_file().await;
+        Handle::refresh_app();
         result
     }
 }
@@ -168,7 +168,7 @@ impl Config {
 #[allow(clippy::expect_used, reason = "tests assert by panicking")]
 mod tests {
     use super::{DnsOverrideState, ProfileDnsSettings, dns_override_source};
-    use crate::config::IVerge;
+    use crate::config::IFlux;
     use anyhow::Result;
     use serde_yaml_ng::Mapping;
 
@@ -213,7 +213,7 @@ mod tests {
     #[test]
     fn dns_override_confirmation_survives_restart_only_for_the_same_source() -> Result<()> {
         let source = Some("provider-dns".into());
-        let confirmed = IVerge {
+        let confirmed = IFlux {
             profile_dns_settings: [(
                 "one".into(),
                 ProfileDnsSettings {
@@ -222,10 +222,10 @@ mod tests {
                 },
             )]
             .into(),
-            ..IVerge::default()
+            ..IFlux::default()
         };
         let saved = serde_yaml_ng::to_string(&confirmed)?;
-        let mut restarted: IVerge = serde_yaml_ng::from_str(&saved)?;
+        let mut restarted: IFlux = serde_yaml_ng::from_str(&saved)?;
         let settings = restarted.dns_settings_for("one");
         let state = DnsOverrideState::new("one", source.clone(), settings.enabled, settings.confirmation);
         assert!(state.enabled);
@@ -237,7 +237,7 @@ mod tests {
                 source,
             ),
         ] {
-            let mut restarted: IVerge = serde_yaml_ng::from_str(&saved)?;
+            let mut restarted: IFlux = serde_yaml_ng::from_str(&saved)?;
             let settings = restarted.dns_settings_for("one");
             let state = DnsOverrideState::new("one", source, settings.enabled, settings.confirmation);
             assert!(!state.enabled, "a previous session must not bypass startup protection");
@@ -249,49 +249,49 @@ mod tests {
 
     #[test]
     fn dns_override_applies_only_to_current_preferences() {
-        let mut verge = IVerge {
+        let mut flux = IFlux {
             enable_dns_settings: Some(true),
-            ..IVerge::default()
+            ..IFlux::default()
         };
         let state = DnsOverrideState::new("one", Some("provider-dns".into()), true, None);
-        assert!(state.apply_to(&mut verge));
-        assert!(!verge.dns_settings_for("one").enabled);
-        assert!(!state.apply_to(&mut verge));
+        assert!(state.apply_to(&mut flux));
+        assert!(!flux.dns_settings_for("one").enabled);
+        assert!(!state.apply_to(&mut flux));
         let disabled = DnsOverrideState::new("one", None, false, None);
-        assert!(!disabled.apply_to(&mut verge));
+        assert!(!disabled.apply_to(&mut flux));
         assert!(!disabled.enabled);
 
-        verge.profile_dns_settings.insert(
+        flux.profile_dns_settings.insert(
             "one".into(),
             ProfileDnsSettings {
                 enabled: true,
                 confirmation: Some("provider-dns".into()),
             },
         );
-        assert!(!state.apply_to(&mut verge));
-        let settings = verge.dns_settings_for("one");
+        assert!(!state.apply_to(&mut flux));
+        let settings = flux.dns_settings_for("one");
         assert!(settings.enabled);
         assert_eq!(settings.confirmation.as_deref(), Some("provider-dns"));
         let leaving = DnsOverrideState::new("one", None, true, settings.confirmation);
-        assert!(leaving.apply_to(&mut verge));
-        assert!(verge.dns_settings_for("one").confirmation.is_none());
+        assert!(leaving.apply_to(&mut flux));
+        assert!(flux.dns_settings_for("one").confirmation.is_none());
     }
 
     #[test]
     fn automatic_disable_is_saved_only_for_the_affected_profile() -> Result<()> {
-        let mut verge = IVerge {
+        let mut flux = IFlux {
             enable_dns_settings: Some(true),
-            ..IVerge::default()
+            ..IFlux::default()
         };
         let first = DnsOverrideState::new("one", None, true, None);
-        assert!(first.apply_to(&mut verge));
+        assert!(first.apply_to(&mut flux));
         let protected = DnsOverrideState::new("two", Some("provider-dns".into()), true, None);
-        assert!(protected.apply_to(&mut verge));
-        assert!(verge.dns_settings_for("one").enabled);
-        assert!(!verge.dns_settings_for("two").enabled);
-        assert!(verge.dns_settings_for("unvisited").enabled);
-        assert_eq!(verge.enable_dns_settings, Some(true));
-        let restarted: IVerge = serde_yaml_ng::from_str(&serde_yaml_ng::to_string(&verge)?)?;
+        assert!(protected.apply_to(&mut flux));
+        assert!(flux.dns_settings_for("one").enabled);
+        assert!(!flux.dns_settings_for("two").enabled);
+        assert!(flux.dns_settings_for("unvisited").enabled);
+        assert_eq!(flux.enable_dns_settings, Some(true));
+        let restarted: IFlux = serde_yaml_ng::from_str(&serde_yaml_ng::to_string(&flux)?)?;
         assert!(restarted.dns_settings_for("one").enabled);
         assert!(!restarted.dns_settings_for("two").enabled);
         Ok(())
@@ -299,9 +299,9 @@ mod tests {
 
     #[test]
     fn switching_profiles_preserves_each_confirmation_until_its_source_changes() {
-        let mut verge = IVerge::default();
+        let mut flux = IFlux::default();
         for uid in ["one", "two"] {
-            verge.profile_dns_settings.insert(
+            flux.profile_dns_settings.insert(
                 uid.into(),
                 ProfileDnsSettings {
                     enabled: true,
@@ -310,17 +310,17 @@ mod tests {
             );
         }
         for uid in ["one", "two", "one"] {
-            let settings = verge.dns_settings_for(uid);
+            let settings = flux.dns_settings_for(uid);
             let state = DnsOverrideState::new(uid, Some(uid.into()), settings.enabled, settings.confirmation);
             assert!(state.enabled);
-            assert!(!state.apply_to(&mut verge));
+            assert!(!state.apply_to(&mut flux));
         }
-        let settings = verge.dns_settings_for("two");
+        let settings = flux.dns_settings_for("two");
         let updated = DnsOverrideState::new("two", Some("updated".into()), settings.enabled, settings.confirmation);
-        assert!(updated.apply_to(&mut verge));
-        assert!(!verge.dns_settings_for("two").enabled);
-        assert!(verge.dns_settings_for("two").confirmation.is_none());
-        assert!(verge.dns_settings_for("one").enabled);
-        assert_eq!(verge.dns_settings_for("one").confirmation.as_deref(), Some("one"));
+        assert!(updated.apply_to(&mut flux));
+        assert!(!flux.dns_settings_for("two").enabled);
+        assert!(flux.dns_settings_for("two").confirmation.is_none());
+        assert!(flux.dns_settings_for("one").enabled);
+        assert_eq!(flux.dns_settings_for("one").confirmation.as_deref(), Some("one"));
     }
 }

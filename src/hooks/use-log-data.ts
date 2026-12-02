@@ -1,11 +1,11 @@
 import dayjs from 'dayjs'
 import { useEffect, useRef } from 'react'
-import { MihomoWebSocket, type LogLevel } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket, type LogLevel } from 'tauri-plugin-flux-core-api'
 
-import { getClashLogs } from '@/services/cmds'
+import { getFluxLogs } from '@/services/cmds'
 
-import { useClashLog } from './use-clash-log'
-import { useMihomoWsSubscription } from './use-mihomo-ws-subscription'
+import { useFluxLog } from './use-flux-log'
+import { useFluxCoreWsSubscription } from './use-flux_core-ws-subscription'
 
 const MAX_LOG_NUM = 1000
 const FLUSH_DELAY_MS = 50
@@ -50,16 +50,16 @@ const appendLogs = (
 }
 
 export const useLogData = () => {
-  const [clashLog] = useClashLog()
-  const enableLog = clashLog.enable
-  const logLevel = clashLog.logLevel.toUpperCase() as LogLevel
+  const [fluxLog] = useFluxLog()
+  const enableLog = fluxLog.enable
+  const logLevel = fluxLog.logLevel.toUpperCase() as LogLevel
   const allowedTypes = LOG_LEVEL_FILTERS[logLevel] ?? DEFAULT_LOG_TYPES
   const hasLoadedInitialLogsRef = useRef(false)
 
-  const { response, refresh, setData } = useMihomoWsSubscription<ILogItem[]>({
-    subscriptionKey: enableLog ? 'getClashLog' : null,
+  const { response, refresh, setData } = useFluxCoreWsSubscription<ILogItem[]>({
+    subscriptionKey: enableLog ? 'getFluxLog' : null,
     fallbackData: EMPTY_LOGS,
-    connect: () => MihomoWebSocket.connect_logs(logLevel),
+    connect: () => FluxCoreWebSocket.connect_logs(logLevel),
     setupHandlers: ({ next, scheduleReconnect, isMounted }) => {
       let flushTimer: ReturnType<typeof setTimeout> | null = null
       const buffer: ILogItem[] = []
@@ -115,7 +115,7 @@ export const useLogData = () => {
           if (hasLoadedInitialLogsRef.current) {
             return
           }
-          const logs = await getClashLogs()
+          const logs = await getFluxLogs()
           hasLoadedInitialLogsRef.current = true
           if (isMounted()) {
             next((current) => {
@@ -148,7 +148,7 @@ export const useLogData = () => {
     refresh()
   }, [logLevel, refresh])
 
-  const refreshGetClashLog = (clear = false) => {
+  const refreshGetFluxLog = (clear = false) => {
     if (clear) {
       setData([])
     } else {
@@ -157,5 +157,5 @@ export const useLogData = () => {
     }
   }
 
-  return { response, refreshGetClashLog }
+  return { response, refreshGetFluxLog }
 }

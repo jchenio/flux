@@ -30,8 +30,8 @@ export type {
   UnlockItem,
 } from './bindings'
 
-export async function copyClashEnv() {
-  return commands.copyClashEnv()
+export async function copyFluxEnv() {
+  return commands.copyFluxEnv()
 }
 
 export async function getProfiles(): Promise<IProfilesConfig> {
@@ -106,13 +106,13 @@ export async function patchProfile(index: string, profile: ProfilePatch) {
   })
 }
 
-export async function getClashInfo() {
-  return commands.getClashInfo()
+export async function getFluxInfo() {
+  return commands.getFluxInfo()
 }
 
-// Fallback mode read independent of strict mihomo `/configs` deserialization.
-export async function getClashMode() {
-  return commands.getClashMode()
+// Fallback mode read independent of strict flux_core `/configs` deserialization.
+export async function getFluxMode() {
+  return commands.getFluxMode()
 }
 
 export async function getRuntimeConfig() {
@@ -144,12 +144,12 @@ export async function updateProxyChainConfigInRuntime(
   return outcome
 }
 
-export async function patchClashConfig(payload: Partial<IConfigData>) {
-  return commands.patchClashConfig(payload as Record<string, JsonValue>)
+export async function patchFluxCoreConfig(payload: Partial<IConfigData>) {
+  return commands.patchFluxCoreConfig(payload as Record<string, JsonValue>)
 }
 
-export async function patchClashMode(payload: string) {
-  return commands.patchClashMode(payload)
+export async function patchFluxMode(payload: string) {
+  return commands.patchFluxMode(payload)
 }
 
 /** Sends one selection pair so the backend can merge against current profile state. */
@@ -173,15 +173,15 @@ export async function getProxyView(): Promise<ProxyViewV1> {
   return view
 }
 
-// getClashLogs matches both patterns against every log line.
-const CLASH_LOG_REGEX = /time="(.+?)"\s+level=(.+?)\s+msg="(.+?)"/
-const CLASH_LOG_NEW_REGEX = /(.+?)\s+(.+?)\s+(.+)/
+// getFluxLogs matches both patterns against every log line.
+const FLUX_LOG_REGEX = /time="(.+?)"\s+level=(.+?)\s+msg="(.+?)"/
+const FLUX_LOG_NEW_REGEX = /(.+?)\s+(.+?)\s+(.+)/
 
-export async function getClashLogs() {
-  const logs = await commands.getClashLogs()
+export async function getFluxLogs() {
+  const logs = await commands.getFluxLogs()
 
   return logs.reduce<ILogItem[]>((acc, log) => {
-    const result = log.match(CLASH_LOG_REGEX)
+    const result = log.match(FLUX_LOG_REGEX)
     if (result) {
       const [_, _time, type, payload] = result
       const time = dayjs(_time).format('MM-DD HH:mm:ss')
@@ -189,7 +189,7 @@ export async function getClashLogs() {
       return acc
     }
 
-    const result2 = log.match(CLASH_LOG_NEW_REGEX)
+    const result2 = log.match(FLUX_LOG_NEW_REGEX)
     if (result2) {
       const [_, time, type, payload] = result2
       acc.push({ time, type, payload })
@@ -198,12 +198,12 @@ export async function getClashLogs() {
   }, [])
 }
 
-export async function getVergeConfig(): Promise<IVergeConfig> {
-  return commands.getVergeConfig()
+export async function getFluxConfig(): Promise<IFluxConfig> {
+  return commands.getFluxConfig()
 }
 
-export async function patchVergeConfig(payload: IVergeConfig) {
-  return commands.patchVergeConfig(payload)
+export async function patchFluxConfig(payload: IFluxConfig) {
+  return commands.patchFluxConfig(payload)
 }
 
 export async function setDnsOverride(
@@ -277,16 +277,16 @@ export async function getEmbeddedServerPort() {
   return commands.getEmbeddedServerPort()
 }
 
-export async function changeClashCore(clashCore: string) {
-  return commands.changeClashCore(clashCore)
+export async function changeFluxCore(fluxCore: string) {
+  return commands.changeFluxCore(fluxCore)
 }
 
 export async function restartCore() {
   return commands.restartCore()
 }
 
-export async function upgradeClashCore(force = false) {
-  return commands.upgradeClashCore(force)
+export async function upgradeFluxCore(force = false) {
+  return commands.upgradeFluxCore(force)
 }
 
 export async function restartApp() {

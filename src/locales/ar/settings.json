@@ -96,8 +96,8 @@
       "dark": "Dark",
       "system": "System"
     },
-    "clash": {
-      "title": "إعدادات Clash",
+    "flux": {
+      "title": "إعدادات Flux",
       "form": {
         "fields": {
           "allowLan": "السماح بالشبكة المحلية",
@@ -108,7 +108,7 @@
           "portConfig": "تكوين المنافذ",
           "external": "خارجي",
           "webUI": "واجهة الويب",
-          "clashCore": "نواة Clash",
+          "fluxCore": "نواة Flux",
           "openUwpTool": "فتح أداة UWP",
           "updateGeoData": "تحديث البيانات الجغرافية",
           "tunnels": {
@@ -155,9 +155,9 @@
     }
   },
   "components": {
-    "verge": {
+    "flux": {
       "basic": {
-        "title": "الإعدادات الأساسية  Verge",
+        "title": "الإعدادات الأساسية  Flux",
         "actions": {
           "browse": "استعراض"
         },
@@ -180,7 +180,7 @@
         }
       },
       "advanced": {
-        "title": "الإعدادات الأساسية  Verge",
+        "title": "الإعدادات الأساسية  Flux",
         "tooltips": {
           "backupInfo": "Support local or WebDAV backup of configuration files",
           "openConfDir": "إذا عمل البرنامج بشكل غير طبيعي، قم بالنسخ الاحتياطي ثم حذف جميع الملفات في هذا المجلد ثم أعد تشغيل البرنامج",
@@ -204,7 +204,7 @@
           "liteModeSettings": "LightWeight Mode Settings",
           "exit": "خروج",
           "exportDiagnostics": "Export Diagnostic Info",
-          "vergeVersion": "إصدار Verge"
+          "fluxVersion": "إصدار Flux"
         }
       },
       "theme": {
@@ -276,7 +276,7 @@
     }
   },
   "modals": {
-    "clashPort": {
+    "fluxPort": {
       "title": "تكوين المنافذ",
       "fields": {
         "mixed": "منفذ مختلط",
@@ -301,7 +301,7 @@
         "portTooHigh": "يجب ألا يزيد المنفذ عن 65535"
       }
     },
-    "clashCore": {
+    "fluxCore": {
       "variants": {
         "release": "الإصدار المستقر",
         "alpha": "الإصدار التجريبي"
@@ -625,7 +625,7 @@
         "placeholderInstruction": "استبدل المضيف والمنفذ والمفتاح بـ %host و%port و%secret"
       },
       "errors": {
-        "clashInfoUnavailable": "معلومات اتصال النواة غير متاحة",
+        "fluxInfoUnavailable": "معلومات اتصال النواة غير متاحة",
         "invalidServer": "عنوان خادم النواة \"{{server}}\" غير صالح",
         "openFailed": "تعذّر فتح واجهة الويب"
       }
@@ -656,7 +656,7 @@
   },
   "feedback": {
     "errors": {
-      "clash": {
+      "flux": {
         "configUpdateFailed": "تعذّر تحديث إعدادات النواة",
         "modeUpdateFailed": "تعذّر تغيير وضع الوكيل",
         "restartFailed": "تعذّر إعادة تشغيل النواة",
@@ -664,7 +664,7 @@
         "serviceCoreStopped": "توقفت النواة التي تشغّلها الخدمة بشكل غير متوقع",
         "stopFailed": "تعذّر إيقاف النواة"
       },
-      "clashService": {
+      "fluxService": {
         "installFailed": "تعذّر تثبيت الخدمة",
         "uninstallFailed": "تعذّر إلغاء تثبيت الخدمة",
         "reinstallFailed": "تعذّر إعادة تثبيت الخدمة",
@@ -673,24 +673,24 @@
         "coreAlreadyRunning": "تعذّر بدء النواة: توجد عملية نواة قيد التشغيل بالفعل. أغلق التطبيق المعني أو أنهِ العملية المتبقية، ثم أعد المحاولة. إذا استمرت المشكلة، فأعد تشغيل الكمبيوتر."
       },
       "sysproxy": {
-        "privilegeRequired": "تعذّر ضبط وكيل النظام: رفض macOS التغيير لعدم كفاية الصلاحيات. ثبّت خدمة Clash Verge؛ وإن كنت مسؤولًا فيمكنك أيضًا إيقاف اشتراط كلمة سر المسؤول للإعدادات على مستوى النظام من الخيارات المتقدمة في إعدادات النظام ← الخصوصية والأمان.",
+        "privilegeRequired": "تعذّر ضبط وكيل النظام: رفض macOS التغيير لعدم كفاية الصلاحيات. ثبّت خدمة Flux؛ وإن كنت مسؤولًا فيمكنك أيضًا إيقاف اشتراط كلمة سر المسؤول للإعدادات على مستوى النظام من الخيارات المتقدمة في إعدادات النظام ← الخصوصية والأمان.",
         "directFallback": "تعذّر ضبط وكيل النظام؛ تمت إعادة حركة البيانات إلى اتصال مباشر.",
         "guardStopped": "توقف حارس وكيل النظام بعد عدة إخفاقات متتالية. لم يعد وكيل النظام يُحفَظ تلقائيًا.",
-        "sidecarWhileServiceReady": "تعذّر ضبط وكيل النظام: خدمة Clash Verge جاهزة لكن النواة ما زالت تعمل بوضع Sidecar. أعد تشغيل النواة للتبديل إلى وضع الخدمة.",
-        "coreNotReady": "تعذّر تفعيل وكيل النظام لأن النواة لا تعمل. شغّل النواة (أو ثبّت/أصلح خدمة Clash Verge) ثم أعد المحاولة.",
+        "sidecarWhileServiceReady": "تعذّر ضبط وكيل النظام: خدمة Flux جاهزة لكن النواة ما زالت تعمل بوضع Sidecar. أعد تشغيل النواة للتبديل إلى وضع الخدمة.",
+        "coreNotReady": "تعذّر تفعيل وكيل النظام لأن النواة لا تعمل. شغّل النواة (أو ثبّت/أصلح خدمة Flux) ثم أعد المحاولة.",
         "systemCallFailed": "تعذّرت كتابة وكيل النظام لأن استدعاء نظام Windows أخفق. عادةً ما يكون هذا عارضًا، فأعد المحاولة."
       }
     },
     "notifications": {
-      "clash": {
-        "restartSuccess": "تم إعادة تشغيل نواة Clash",
+      "flux": {
+        "restartSuccess": "تم إعادة تشغيل نواة Flux",
         "versionUpdated": "تم تحديث إصدار النواة",
         "alreadyLatestVersion": "أنت تستخدم بالفعل أحدث إصدار من النواة",
         "changeSuccess": "تم تغيير النواة بنجاح",
         "changeFailed": "فشل تغيير النواة",
         "geoDataUpdated": "تم تحديث البيانات الجغرافية"
       },
-      "clashService": {
+      "fluxService": {
         "appDataNotOwned": "رفضت الخدمة تشغيل النواة لأن مالك مجلد بيانات التطبيق على القرص ليس حسابك (يحدث غالبًا عندما يكون مجلد المنزل على محرك أقراص خارجي). لن يؤدي إصلاح الخدمة إلى حل المشكلة. شغّل هذا الأمر في الطرفية، ثم أعد تشغيل التطبيق:",
         "installSuccess": "تم تثبيت الخدمة بنجاح",
         "permissionFallback": "{{reason}} تم التبديل إلى وضع Sidecar؛ يتطلب TUN صلاحيات المسؤول. اتبع الدليل للإصلاح وإعادة تثبيت الخدمة، أو شغّل التطبيق كمسؤول دون تثبيت الخدمة.",
@@ -701,17 +701,17 @@
         "uninstallSuccess": "تم إلغاء تثبيت الخدمة بنجاح"
       },
       "updater": {
-        "withClashProxySuccess": "Update with Clash proxy successfully",
-        "withClashProxyFailed": "Update failed even with Clash proxy"
+        "withFluxProxySuccess": "Update with Flux proxy successfully",
+        "withFluxProxyFailed": "Update failed even with Flux proxy"
       }
     }
   },
   "statuses": {
-    "clash": {
+    "flux": {
       "stopping": "Stopping Core...",
       "restarting": "Restarting Core..."
     },
-    "clashService": {
+    "fluxService": {
       "installing": "جاري تثبيت الخدمة...",
       "uninstalling": "Uninstalling Service..."
     }

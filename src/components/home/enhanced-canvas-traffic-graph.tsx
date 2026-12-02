@@ -13,7 +13,7 @@ import {
 import { useTranslation } from 'react-i18next'
 
 import { useTrafficGraphDataEnhanced } from '@/hooks/use-traffic-monitor'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import parseTraffic from '@/utils/parse-traffic'
 import {
   formatTrafficHourMinute,
@@ -272,9 +272,9 @@ export const EnhancedCanvasTrafficGraph = memo(
   }: EnhancedCanvasTrafficGraphProps) {
     const theme = useTheme()
     const { t } = useTranslation()
-    const verge = useVerge()
+    const flux = useFlux()
     const pause_render_traffic_stats_on_blur =
-      verge.verge?.pause_render_traffic_stats_on_blur ?? true
+      flux.flux?.pause_render_traffic_stats_on_blur ?? true
 
     const [timeRange, setTimeRange] = useState<TimeRange>(10)
     const [chartStyle, setChartStyle] = useState<'bezier' | 'line'>('bezier')

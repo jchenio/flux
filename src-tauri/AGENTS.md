@@ -4,7 +4,7 @@ Use [Workspace Crate Architecture](../crates/AGENTS.md) when extracting backend
 capabilities or changing background task ownership.
 
 - **Configuration and effects.** `config` owns source configuration, drafts, and
-  persistence. The effects layer classifies every Verge patch field, including
+  persistence. The effects layer classifies every Flux patch field, including
   fields without effects and platform-specific fields, and reconciles requested
   state in dependency order. Publish rollbackable state after persistence and
   commit. On failure, preserve already applied runtime effects, independently

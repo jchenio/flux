@@ -19,7 +19,7 @@ import {
   updateLastCheckTime,
   readLastCheckTime,
 } from '@/hooks/use-update'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { getSystemInfo } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
 import { useQuery } from '@/services/query-client'
@@ -41,7 +41,7 @@ const getOsInfo = async () => {
 
 export const SystemInfoCard = () => {
   const { t } = useTranslation()
-  const { verge, patchVerge } = useVerge()
+  const { flux, patchFlux } = useFlux()
   const navigate = useNavigate()
   const { runningMode, isAdminMode, isSidecarMode, mutateSystemState } =
     useSystemState()
@@ -60,7 +60,7 @@ export const SystemInfoCard = () => {
   )
 
   useEffect(() => {
-    if (!verge?.auto_check_update) return
+    if (!flux?.auto_check_update) return
     if (readLastCheckTime() !== null) return
 
     updateLastCheckTime()
@@ -68,20 +68,20 @@ export const SystemInfoCard = () => {
       triggerCheckUpdate().catch(console.error)
     }, 5000)
     return () => window.clearTimeout(timeoutId)
-  }, [verge?.auto_check_update, triggerCheckUpdate])
+  }, [flux?.auto_check_update, triggerCheckUpdate])
 
   const goToSettings = useCallback(() => {
     navigate('/settings')
   }, [navigate])
 
   const toggleAutoLaunch = useCallback(async () => {
-    if (!verge) return
+    if (!flux) return
     try {
-      await patchVerge({ enable_auto_launch: !verge.enable_auto_launch })
+      await patchFlux({ enable_auto_launch: !flux.enable_auto_launch })
     } catch (err) {
       showNotice.error(err)
     }
-  }, [verge, patchVerge])
+  }, [flux, patchFlux])
 
   const handleRunningModeClick = useCallback(async () => {
     if (isSidecarMode) {
@@ -96,7 +96,7 @@ export const SystemInfoCard = () => {
       const info = result.data
       if (!info?.available) {
         showNotice.success(
-          'settings.components.verge.advanced.notifications.latestVersion',
+          'settings.components.flux.advanced.notifications.latestVersion',
         )
       } else {
         showNotice.info('shared.feedback.notifications.updateAvailable', 2000)
@@ -109,8 +109,8 @@ export const SystemInfoCard = () => {
   })
 
   const autoLaunchEnabled = useMemo(
-    () => verge?.enable_auto_launch || false,
-    [verge],
+    () => flux?.enable_auto_launch || false,
+    [flux],
   )
 
   const runningModeStyle = useMemo(
@@ -190,7 +190,7 @@ export const SystemInfoCard = () => {
     }
   }
 
-  if (!verge) return null
+  if (!flux) return null
 
   return (
     <EnhancedCard
@@ -277,7 +277,7 @@ export const SystemInfoCard = () => {
         <Divider />
         <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
           <Typography variant="body2" color="text.secondary">
-            {t('home.components.systemInfo.fields.vergeVersion')}
+            {t('home.components.systemInfo.fields.fluxVersion')}
           </Typography>
           <Typography variant="body2" sx={{ fontWeight: 'medium' }}>
             v{appVersion}

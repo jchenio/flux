@@ -48,10 +48,10 @@ import type { ProxySortType } from '@/components/proxy/use-filter-sort'
 import { useGroupDelays } from '@/hooks/use-group-delays'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import {
   useAppRefreshers,
-  useClashConfigData,
+  useFluxConfigData,
   useCoreDataStatus,
   useProxiesData,
   useRulesData,
@@ -71,8 +71,8 @@ import {
 import { debugLog } from '@/utils/debug'
 import { compareByDelay, DEFAULT_DELAY_TIMEOUT } from '@/utils/delay'
 
-const STORAGE_KEY_GROUP = 'clash-verge-selected-proxy-group'
-const STORAGE_KEY_SORT_TYPE = 'clash-verge-proxy-sort-type'
+const STORAGE_KEY_GROUP = 'flux-selected-proxy-group'
+const STORAGE_KEY_SORT_TYPE = 'flux-proxy-sort-type'
 
 const AUTO_CHECK_DEFAULT_INTERVAL_MINUTES = 5
 const AUTO_CHECK_INITIAL_DELAY_MS = 100
@@ -641,21 +641,21 @@ export const CurrentProxyCard = () => {
   const theme = useTheme()
   const { proxyView } = useProxiesData()
   const { rules } = useRulesData()
-  const { clashConfig } = useClashConfigData()
+  const { fluxConfig } = useFluxConfigData()
   const { refreshProxy } = useAppRefreshers()
   const { isCoreDataPending } = useCoreDataStatus()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const { current: currentProfile } = useProfiles()
-  const autoDelayEnabled = verge?.enable_auto_delay_detection ?? false
-  const defaultLatencyTimeout = verge?.default_latency_timeout
+  const autoDelayEnabled = flux?.enable_auto_delay_detection ?? false
+  const defaultLatencyTimeout = flux?.default_latency_timeout
   const autoDelayIntervalMs = useMemo(() => {
-    const rawInterval = verge?.auto_delay_detection_interval_minutes
+    const rawInterval = flux?.auto_delay_detection_interval_minutes
     const intervalMinutes =
       typeof rawInterval === 'number' && rawInterval > 0
         ? rawInterval
         : AUTO_CHECK_DEFAULT_INTERVAL_MINUTES
     return Math.max(1, Math.round(intervalMinutes)) * 60 * 1000
-  }, [verge?.auto_delay_detection_interval_minutes])
+  }, [flux?.auto_delay_detection_interval_minutes])
   const currentProfileId = currentProfile?.uid || null
 
   const getProfileStorageKey = useCallback(
@@ -710,7 +710,7 @@ export const CurrentProxyCard = () => {
   )
   const { select } = useProxySelection({ onError: onSelectionError })
 
-  const mode = clashConfig?.mode?.toLowerCase() || 'rule'
+  const mode = fluxConfig?.mode?.toLowerCase() || 'rule'
   const isGlobalMode = mode === 'global'
   const isDirectMode = mode === 'direct'
 
@@ -877,7 +877,7 @@ export const CurrentProxyCard = () => {
 
     autoCheckInProgressRef.current = true
 
-    const timeout = verge?.default_latency_timeout || 10000
+    const timeout = flux?.default_latency_timeout || 10000
 
     try {
       debugLog(
@@ -947,7 +947,7 @@ export const CurrentProxyCard = () => {
 
     debugLog(`[CurrentProxyCard] 开始测试所有延迟，组: ${groupName}`)
 
-    const timeout = verge?.default_latency_timeout || 10000
+    const timeout = flux?.default_latency_timeout || 10000
 
     const interactable = delayLevel.group.members
       .map((member) => resolveMember(proxyView, member))

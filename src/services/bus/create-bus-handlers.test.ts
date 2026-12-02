@@ -101,7 +101,7 @@ it.each([
     })
     const bus = await mountBus()
     bus.onSubscribed()
-    bus.handlers['verge://notice-message'](['core_start::error', ''])
+    bus.handlers['flux://notice-message'](['core_start::error', ''])
     await flush()
     expect(showNotice.error).not.toHaveBeenCalled()
     nativeWindow.isVisible.mockResolvedValue(true)
@@ -109,7 +109,7 @@ it.each([
     bus.onWindowFocus()
     await flush()
     expect(showNotice.error).toHaveBeenCalledExactlyOnceWith(
-      'settings.feedback.errors.clash.startFailed',
+      'settings.feedback.errors.flux.startFailed',
       detail,
     )
   },
@@ -123,10 +123,10 @@ it('delivers an early core startup failure once after listeners mount', async ()
   })
   const bus = await mountBus()
   bus.onSubscribed()
-  bus.handlers['verge://notice-message'](['core_start::error', ''])
+  bus.handlers['flux://notice-message'](['core_start::error', ''])
   await flush()
   expect(showNotice.error).toHaveBeenCalledExactlyOnceWith(
-    'settings.feedback.errors.clash.startFailed',
+    'settings.feedback.errors.flux.startFailed',
     detail,
   )
 })
@@ -135,12 +135,12 @@ it('shows the same core failure again after the core has started in between', as
   const failure = { kind: 'serviceCoreStopped', detail: 'stopped' } as const
   vi.mocked(getCoreStartupError).mockResolvedValue(failure)
   const bus = await mountBus()
-  bus.handlers['verge://notice-message'](['core_start::error', ''])
+  bus.handlers['flux://notice-message'](['core_start::error', ''])
   await flush()
 
   // The core started and stopped again before the window handled either event.
-  bus.handlers['verge://run-state-changed']({ mode: 'Service' } as RunState)
-  bus.handlers['verge://notice-message'](['core_start::error', ''])
+  bus.handlers['flux://run-state-changed']({ mode: 'Service' } as RunState)
+  bus.handlers['flux://notice-message'](['core_start::error', ''])
   await flush()
   expect(showNotice.error).toHaveBeenCalledTimes(2)
 })
@@ -155,13 +155,13 @@ it('drains a DNS notice after listeners mount without duplicating its live event
   expect(takeDnsOverrideNotice).not.toHaveBeenCalled()
   bus.onSubscribed()
   expect(takeDnsOverrideNotice).toHaveBeenCalledOnce()
-  bus.handlers['verge://notice-message'](['dns_override::auto_disabled', ''])
+  bus.handlers['flux://notice-message'](['dns_override::auto_disabled', ''])
   await flush()
 
   expect(showNotice.info).toHaveBeenCalledExactlyOnceWith(
     'settings.modals.dns.protection.autoDisabled',
   )
-  expect(revalidateQueries).toHaveBeenCalledWith([['getVergeConfig']])
+  expect(revalidateQueries).toHaveBeenCalledWith([['getFluxConfig']])
 })
 
 it('offers service reinstallation for a startup path refusal even before listeners mount', async () => {
@@ -172,7 +172,7 @@ it('offers service reinstallation for a startup path refusal even before listene
   const bus = await mountBus()
 
   bus.onSubscribed()
-  bus.handlers['verge://notice-message'](['service_core::repair_required', ''])
+  bus.handlers['flux://notice-message'](['service_core::repair_required', ''])
   await flush()
 
   expect(requestService).toHaveBeenCalledExactlyOnceWith({
@@ -189,11 +189,11 @@ it('explains a startup core rejection instead of the generic fallback notice', a
 
   const bus = await mountBus()
   bus.onSubscribed()
-  bus.handlers['verge://notice-message'](['service_core::sidecar_fallback', ''])
+  bus.handlers['flux://notice-message'](['service_core::sidecar_fallback', ''])
   await flush()
 
   expect(showNotice.warning).toHaveBeenCalledExactlyOnceWith(
-    'settings.feedback.notifications.clashService.permissionFallback',
+    'settings.feedback.notifications.fluxService.permissionFallback',
     { reason },
     0,
   )

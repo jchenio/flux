@@ -96,8 +96,8 @@
       "dark": "Dark",
       "system": "System"
     },
-    "clash": {
-      "title": "Clash設定",
+    "flux": {
+      "title": "Flux設定",
       "form": {
         "fields": {
           "allowLan": "LAN接続を許可",
@@ -108,7 +108,7 @@
           "portConfig": "ポート設定",
           "external": "外部制御",
           "webUI": "Webインターフェース",
-          "clashCore": "Clashコア",
+          "fluxCore": "Fluxコア",
           "openUwpTool": "UWPツールを開く",
           "updateGeoData": "GeoDataを更新",
           "tunnels": {
@@ -155,9 +155,9 @@
     }
   },
   "components": {
-    "verge": {
+    "flux": {
       "basic": {
-        "title": "Verge基本設定",
+        "title": "Flux基本設定",
         "actions": {
           "browse": "参照"
         },
@@ -180,7 +180,7 @@
         }
       },
       "advanced": {
-        "title": "Verge詳細設定",
+        "title": "Flux詳細設定",
         "tooltips": {
           "backupInfo": "WebDAVを使用した設定ファイルのバックアップをサポートします。",
           "openConfDir": "アプリケーションが正常に動作しない場合は、このフォルダ内のすべてのファイルを!バックアップ!して削除し、アプリケーションを再起動してください。",
@@ -204,7 +204,7 @@
           "liteModeSettings": "軽量モード設定",
           "exit": "終了",
           "exportDiagnostics": "診断情報をエクスポート",
-          "vergeVersion": "Vergeバージョン"
+          "fluxVersion": "Fluxバージョン"
         }
       },
       "theme": {
@@ -276,7 +276,7 @@
     }
   },
   "modals": {
-    "clashPort": {
+    "fluxPort": {
       "title": "ポート設定",
       "fields": {
         "mixed": "混合プロキシポート",
@@ -301,7 +301,7 @@
         "portTooHigh": "ポート番号は 65535 以下である必要があります"
       }
     },
-    "clashCore": {
+    "fluxCore": {
       "variants": {
         "release": "正式版",
         "alpha": "アルファ版"
@@ -625,7 +625,7 @@
         "placeholderInstruction": "%host, %port, %secretを使用してホスト、ポート、アクセスキーを表します。"
       },
       "errors": {
-        "clashInfoUnavailable": "コアの接続情報を取得できません",
+        "fluxInfoUnavailable": "コアの接続情報を取得できません",
         "invalidServer": "コアサーバーアドレス「{{server}}」が無効です",
         "openFailed": "Web UI を開けませんでした"
       }
@@ -656,7 +656,7 @@
   },
   "feedback": {
     "errors": {
-      "clash": {
+      "flux": {
         "configUpdateFailed": "コア設定の更新に失敗しました",
         "modeUpdateFailed": "プロキシモードの変更に失敗しました",
         "restartFailed": "コアの再起動に失敗しました",
@@ -664,7 +664,7 @@
         "serviceCoreStopped": "サービスで実行中のコアが予期せず停止しました",
         "stopFailed": "コアの停止に失敗しました"
       },
-      "clashService": {
+      "fluxService": {
         "installFailed": "サービスのインストールに失敗しました",
         "uninstallFailed": "サービスのアンインストールに失敗しました",
         "reinstallFailed": "サービスの再インストールに失敗しました",
@@ -673,24 +673,24 @@
         "coreAlreadyRunning": "コアを起動できません：コアプロセスが実行中です。関連アプリまたは残存プロセスを終了して再試行してください。解決しない場合は、コンピューターを再起動してください。"
       },
       "sysproxy": {
-        "privilegeRequired": "システムプロキシを設定できません: 権限が不足しているため macOS が変更を拒否しました。Clash Verge サービスをインストールしてください。管理者であれば、システム設定 → プライバシーとセキュリティの詳細オプションで、システム全体の設定に管理者パスワードを要求する設定をオフにすることもできます。",
+        "privilegeRequired": "システムプロキシを設定できません: 権限が不足しているため macOS が変更を拒否しました。Flux サービスをインストールしてください。管理者であれば、システム設定 → プライバシーとセキュリティの詳細オプションで、システム全体の設定に管理者パスワードを要求する設定をオフにすることもできます。",
         "directFallback": "システムプロキシの設定に失敗したため、直接接続に戻しました。",
         "guardStopped": "システムプロキシガードが連続して失敗したため停止しました。システムプロキシは自動的に維持されなくなりました。",
-        "sidecarWhileServiceReady": "システムプロキシを設定できませんでした: Clash Verge サービスは準備できていますが、コアはまだ Sidecar で動作しています。コアを再起動するとサービスモードに切り替わります。",
-        "coreNotReady": "コアが実行されていないため、システムプロキシを有効にできませんでした。コアを起動する（または Clash Verge サービスをインストール／修復する）してから再試行してください。",
+        "sidecarWhileServiceReady": "システムプロキシを設定できませんでした: Flux サービスは準備できていますが、コアはまだ Sidecar で動作しています。コアを再起動するとサービスモードに切り替わります。",
+        "coreNotReady": "コアが実行されていないため、システムプロキシを有効にできませんでした。コアを起動する（または Flux サービスをインストール／修復する）してから再試行してください。",
         "systemCallFailed": "Windows のシステムコールが失敗したため、システムプロキシを書き込めませんでした。多くは一時的な問題です。再試行してください。"
       }
     },
     "notifications": {
-      "clash": {
-        "restartSuccess": "Clashコアが再起動されました。",
+      "flux": {
+        "restartSuccess": "Fluxコアが再起動されました。",
         "versionUpdated": "コアバージョンが更新されました。",
         "alreadyLatestVersion": "すでに最新のコアバージョンを使用しています。",
         "changeSuccess": "コアの切り替えに成功しました。",
         "changeFailed": "コアの切り替えに失敗しました。",
         "geoDataUpdated": "GeoDataが更新されました。"
       },
-      "clashService": {
+      "fluxService": {
         "appDataNotOwned": "サービスがコアの起動を拒否しました。ディスク上のアプリデータフォルダーの所有者が現在のアカウントではありません（ホームフォルダーが外付けドライブにある場合によく起こります）。サービスを修復しても解決しません。ターミナルで次のコマンドを実行してから、アプリを再起動してください：",
         "installSuccess": "サービスのインストールに成功しました。",
         "permissionFallback": "{{reason}} 通常モード（Sidecar）に切り替えました。TUN には管理者権限が必要です。手順に従って修復しサービスを再インストールするか、サービスをインストールせずにアプリを管理者として実行してください。",
@@ -701,17 +701,17 @@
         "uninstallSuccess": "サービスのアンインストールに成功しました。"
       },
       "updater": {
-        "withClashProxySuccess": "Clashプロキシを使用して更新に成功しました。",
-        "withClashProxyFailed": "Clashプロキシを使用しても更新に失敗しました。"
+        "withFluxProxySuccess": "Fluxプロキシを使用して更新に成功しました。",
+        "withFluxProxyFailed": "Fluxプロキシを使用しても更新に失敗しました。"
       }
     }
   },
   "statuses": {
-    "clash": {
+    "flux": {
       "stopping": "コアを停止中...",
       "restarting": "コアを再起動中..."
     },
-    "clashService": {
+    "fluxService": {
       "installing": "サービスをインストール中...",
       "uninstalling": "サービスをアンインストール中..."
     }

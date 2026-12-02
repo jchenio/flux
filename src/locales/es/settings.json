@@ -96,8 +96,8 @@
       "dark": "Dark",
       "system": "System"
     },
-    "clash": {
-      "title": "Ajustes de Clash",
+    "flux": {
+      "title": "Ajustes de Flux",
       "form": {
         "fields": {
           "allowLan": "Conexión a la red local",
@@ -108,7 +108,7 @@
           "portConfig": "Configuración de puerto",
           "external": "Control externo",
           "webUI": "Interfaz web",
-          "clashCore": "Núcleo de Clash",
+          "fluxCore": "Núcleo de Flux",
           "openUwpTool": "Abrir herramienta UWP",
           "updateGeoData": "Actualizar GeoData",
           "tunnels": {
@@ -155,9 +155,9 @@
     }
   },
   "components": {
-    "verge": {
+    "flux": {
       "basic": {
-        "title": "Ajustes básicos de Verge",
+        "title": "Ajustes básicos de Flux",
         "actions": {
           "browse": "Examinar"
         },
@@ -180,7 +180,7 @@
         }
       },
       "advanced": {
-        "title": "Ajustes avanzados de Verge",
+        "title": "Ajustes avanzados de Flux",
         "tooltips": {
           "backupInfo": "Soporte para la copia de seguridad de archivos de configuración a través de WebDAV",
           "openConfDir": "Si el software no funciona correctamente, !realice una copia de seguridad! y elimine todos los archivos de esta carpeta, luego reinicie el software.",
@@ -204,7 +204,7 @@
           "liteModeSettings": "Configuración del modo ligero",
           "exit": "Salir",
           "exportDiagnostics": "Exportar información de diagnóstico",
-          "vergeVersion": "Versión de Verge"
+          "fluxVersion": "Versión de Flux"
         }
       },
       "theme": {
@@ -276,7 +276,7 @@
     }
   },
   "modals": {
-    "clashPort": {
+    "fluxPort": {
       "title": "Configuración de puerto",
       "fields": {
         "mixed": "Puerto de proxy mixto",
@@ -301,7 +301,7 @@
         "portTooHigh": "El puerto debe ser 65535 o inferior"
       }
     },
-    "clashCore": {
+    "fluxCore": {
       "variants": {
         "release": "Versión estable",
         "alpha": "Versión alfa"
@@ -625,7 +625,7 @@
         "placeholderInstruction": "Utilice %host, %port, %secret para representar el host, el puerto y la clave de acceso."
       },
       "errors": {
-        "clashInfoUnavailable": "La información de conexión del núcleo no está disponible",
+        "fluxInfoUnavailable": "La información de conexión del núcleo no está disponible",
         "invalidServer": "La dirección del servidor del núcleo «{{server}}» no es válida",
         "openFailed": "No se pudo abrir la interfaz web"
       }
@@ -656,7 +656,7 @@
   },
   "feedback": {
     "errors": {
-      "clash": {
+      "flux": {
         "configUpdateFailed": "No se pudo actualizar la configuración del núcleo",
         "modeUpdateFailed": "No se pudo cambiar el modo de proxy",
         "restartFailed": "No se pudo reiniciar el núcleo",
@@ -664,7 +664,7 @@
         "serviceCoreStopped": "El núcleo ejecutado por el servicio se detuvo inesperadamente",
         "stopFailed": "No se pudo detener el núcleo"
       },
-      "clashService": {
+      "fluxService": {
         "installFailed": "No se pudo instalar el servicio",
         "uninstallFailed": "No se pudo desinstalar el servicio",
         "reinstallFailed": "No se pudo reinstalar el servicio",
@@ -673,24 +673,24 @@
         "coreAlreadyRunning": "No se puede iniciar el núcleo: ya hay un proceso del núcleo en ejecución. Cierre la aplicación correspondiente o finalice el proceso restante y vuelva a intentarlo. Si el problema persiste, reinicie el equipo."
       },
       "sysproxy": {
-        "privilegeRequired": "No se puede establecer el proxy del sistema: macOS rechazó el cambio por falta de permisos. Instale el servicio de Clash Verge; si es administrador, también puede desactivar la exigencia de contraseña de administrador para los ajustes de todo el sistema en las opciones avanzadas de Ajustes del Sistema → Privacidad y seguridad.",
+        "privilegeRequired": "No se puede establecer el proxy del sistema: macOS rechazó el cambio por falta de permisos. Instale el servicio de Flux; si es administrador, también puede desactivar la exigencia de contraseña de administrador para los ajustes de todo el sistema en las opciones avanzadas de Ajustes del Sistema → Privacidad y seguridad.",
         "directFallback": "No se pudo establecer el proxy del sistema; el tráfico volvió a una conexión directa.",
         "guardStopped": "El guardián del proxy del sistema se detuvo tras varios fallos seguidos. El proxy del sistema ya no se mantiene automáticamente.",
-        "sidecarWhileServiceReady": "No se pudo establecer el proxy del sistema: el servicio de Clash Verge está listo, pero el núcleo sigue ejecutándose como Sidecar. Reinicie el núcleo para cambiar al modo de servicio.",
-        "coreNotReady": "No se pudo activar el proxy del sistema porque el núcleo no está en ejecución. Inicie el núcleo (o instale/repare el servicio de Clash Verge) e inténtelo de nuevo.",
+        "sidecarWhileServiceReady": "No se pudo establecer el proxy del sistema: el servicio de Flux está listo, pero el núcleo sigue ejecutándose como Sidecar. Reinicie el núcleo para cambiar al modo de servicio.",
+        "coreNotReady": "No se pudo activar el proxy del sistema porque el núcleo no está en ejecución. Inicie el núcleo (o instale/repare el servicio de Flux) e inténtelo de nuevo.",
         "systemCallFailed": "No se pudo escribir el proxy del sistema porque falló una llamada al sistema de Windows. Suele ser transitorio; inténtelo de nuevo."
       }
     },
     "notifications": {
-      "clash": {
-        "restartSuccess": "Núcleo de Clash reiniciado",
+      "flux": {
+        "restartSuccess": "Núcleo de Flux reiniciado",
         "versionUpdated": "Versión del núcleo actualizada",
         "alreadyLatestVersion": "Ya estás utilizando la versión más reciente del núcleo",
         "changeSuccess": "Núcleo cambiado con éxito",
         "changeFailed": "No se pudo cambiar el núcleo",
         "geoDataUpdated": "GeoData actualizado"
       },
-      "clashService": {
+      "fluxService": {
         "appDataNotOwned": "El servicio se negó a iniciar el núcleo porque, en el disco, la carpeta de datos de la aplicación no pertenece a su cuenta (es habitual cuando la carpeta de inicio está en una unidad externa). Reparar el servicio no lo soluciona. Ejecute este comando en una terminal y luego reinicie la aplicación:",
         "installSuccess": "Servicio instalado con éxito",
         "permissionFallback": "{{reason}} Se ha cambiado al modo Sidecar; TUN requiere permisos de administrador. Siga la guía para reparar y reinstalar el servicio, o ejecute la aplicación como administrador sin instalar el servicio.",
@@ -701,17 +701,17 @@
         "uninstallSuccess": "Servicio desinstalado con éxito"
       },
       "updater": {
-        "withClashProxySuccess": "Actualización con el proxy de Clash exitosa",
-        "withClashProxyFailed": "Error al actualizar incluso con el proxy de Clash"
+        "withFluxProxySuccess": "Actualización con el proxy de Flux exitosa",
+        "withFluxProxyFailed": "Error al actualizar incluso con el proxy de Flux"
       }
     }
   },
   "statuses": {
-    "clash": {
+    "flux": {
       "stopping": "Deteniendo núcleo...",
       "restarting": "Reiniciando núcleo..."
     },
-    "clashService": {
+    "fluxService": {
       "installing": "Instalando servicio...",
       "uninstalling": "Desinstalando servicio..."
     }

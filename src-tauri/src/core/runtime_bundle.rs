@@ -1,6 +1,6 @@
 use anyhow::{Context as _, Result, bail};
-use clash_verge_logging::{Type, logging};
-use clash_verge_service_ipc::{RemoteProvider, RuntimeAsset, RuntimeBundle};
+use flux_logging::{Type, logging};
+use flux_service_ipc::{RemoteProvider, RuntimeAsset, RuntimeBundle};
 use serde_yaml_ng::{Mapping, Value};
 use sha2::{Digest as _, Sha256};
 use std::collections::{BTreeMap, HashSet};
@@ -207,7 +207,7 @@ fn collect_provider_assets(
         let Some(raw_path) = provider.get("path").and_then(Value::as_str) else {
             continue;
         };
-        // Match mihomo's `type` classification and leave malformed-but-accepted providers untouched.
+        // Match flux_core's `type` classification and leave malformed-but-accepted providers untouched.
         let is_remote = provider.get("type").and_then(Value::as_str) == Some("http");
         let url = provider.get("url").and_then(Value::as_str).map(str::to_owned);
         let destination = match (is_remote, url) {
@@ -270,7 +270,7 @@ fn collect_provider_assets(
     Ok(())
 }
 
-/// Stages file-based ssh keys, which mihomo resolves against the core home directory.
+/// Stages file-based ssh keys, which flux_core resolves against the core home directory.
 fn collect_ssh_private_keys(
     config: &mut Value,
     config_root: &Path,
@@ -280,7 +280,7 @@ fn collect_ssh_private_keys(
     let Some(config) = config.as_mapping_mut() else {
         return;
     };
-    // mihomo parses `payload` for every provider type, eagerly as fallback proxies for file and http.
+    // flux_core parses `payload` for every provider type, eagerly as fallback proxies for file and http.
     let mut proxy_lists = Vec::new();
     for (key, value) in config.iter_mut() {
         match key.as_str() {
@@ -300,7 +300,7 @@ fn collect_ssh_private_keys(
         if proxy.get("type").and_then(Value::as_str) != Some("ssh") {
             continue;
         }
-        // mihomo reads any value containing "PRIVATE KEY" as inline key material.
+        // flux_core reads any value containing "PRIVATE KEY" as inline key material.
         let Some(raw_path) = proxy
             .get("private-key")
             .and_then(Value::as_str)
@@ -320,7 +320,7 @@ fn collect_ssh_private_keys(
             );
             continue;
         };
-        // A root-level alias keeps the user's path away from service name rules and mihomo's inline-key test.
+        // A root-level alias keeps the user's path away from service name rules and flux_core's inline-key test.
         let source = source.to_string_lossy().into_owned();
         let destination = allocate_provider_destination("ssh-private-key", &source, destinations);
         assets.push(RuntimeAsset {
@@ -417,7 +417,7 @@ mod tests {
 
     #[tokio::test]
     async fn conflicting_sources_get_separate_paths_in_config_bundle_and_readback() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("clash-verge-provider-paths-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-provider-paths-{}", std::process::id()));
         std::fs::create_dir_all(&root)?;
         let mut config: serde_yaml_ng::Mapping = serde_yaml_ng::from_str(
             "rule-providers:\n  AppleDev:\n    type: http\n    url: https://one.example/AppleDev.yaml\n    path: ./providers/rule/AppleDev.yaml\n  mirror:\n    type: http\n    url: https://two.example/AppleDev.yaml\n    path: providers/rule/AppleDev.yaml\n",
@@ -433,7 +433,7 @@ mod tests {
         resolve_provider_path_conflicts(&mut config, &root)?;
         let config_file = root.join("config.yaml");
         std::fs::write(&config_file, serde_yaml_ng::to_string(&config)?)?;
-        let bundle = collect_runtime_bundle(&config_file, &root.join("mihomo")).await?;
+        let bundle = collect_runtime_bundle(&config_file, &root.join("flux_core")).await?;
         let paths = &config["rule-providers"];
         assert_ne!(paths["AppleDev"]["path"], paths["mirror"]["path"]);
         resolve_provider_path_conflicts(&mut reordered, &root)?;
@@ -501,7 +501,7 @@ mod tests {
 
     #[tokio::test]
     async fn collects_only_local_providers_and_existing_geo_assets() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("clash-verge-runtime-bundle-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-runtime-bundle-{}", std::process::id()));
         std::fs::create_dir_all(root.join("providers"))?;
         std::fs::write(root.join("providers/local.yaml"), b"proxies: []\n")?;
         std::fs::write(root.join("Country.mmdb"), b"geo")?;
@@ -516,7 +516,7 @@ mod tests {
                 absolute_remote.display()
             ),
         )?;
-        let core = root.join("mihomo");
+        let core = root.join("flux_core");
         std::fs::write(&core, b"core")?;
 
         let bundle = collect_runtime_bundle(&config, &core).await?;
@@ -562,7 +562,7 @@ mod tests {
     #[tokio::test]
     async fn two_names_for_one_remote_file_are_folded_rather_than_refused() -> anyhow::Result<()> {
         // Identical repeats are one service-side file and are safe to fold.
-        let root = std::env::temp_dir().join(format!("clash-verge-bundle-dup-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-bundle-dup-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root)?;
         let config = root.join("config.yaml");
@@ -570,7 +570,7 @@ mod tests {
             &config,
             "rule-providers:\n  a:\n    type: http\n    url: https://one.example/x.yaml\n    path: ./rules/x.yaml\n  b:\n    type: http\n    url: https://one.example/x.yaml\n    path: ./rules/x.yaml\n",
         )?;
-        let core = root.join("mihomo");
+        let core = root.join("flux_core");
         std::fs::write(&core, b"core")?;
 
         let bundle = collect_runtime_bundle(&config, &core).await?;
@@ -583,7 +583,7 @@ mod tests {
 
     #[tokio::test]
     async fn two_sources_for_one_remote_file_are_refused() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("clash-verge-bundle-conflict-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-bundle-conflict-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root)?;
         let config = root.join("config.yaml");
@@ -591,7 +591,7 @@ mod tests {
             &config,
             "rule-providers:\n  a:\n    type: http\n    url: https://one.example/x.yaml\n    path: ./rules/x.yaml\n  b:\n    type: http\n    url: https://two.example/x.yaml\n    path: ./rules/x.yaml\n",
         )?;
-        let core = root.join("mihomo");
+        let core = root.join("flux_core");
         std::fs::write(&core, b"core")?;
 
         let Err(error) = collect_runtime_bundle(&config, &core).await else {
@@ -605,8 +605,8 @@ mod tests {
 
     #[tokio::test]
     async fn an_odd_provider_is_left_alone_instead_of_failing_the_whole_bundle() -> anyhow::Result<()> {
-        // Odd providers accepted by mihomo must not block the rest of the bundle.
-        let root = std::env::temp_dir().join(format!("clash-verge-bundle-odd-{}", std::process::id()));
+        // Odd providers accepted by flux_core must not block the rest of the bundle.
+        let root = std::env::temp_dir().join(format!("flux-bundle-odd-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root)?;
         let config = root.join("config.yaml");
@@ -614,7 +614,7 @@ mod tests {
             &config,
             "rule-providers:\n  nourl:\n    type: http\n    path: ./rules/nourl.yaml\n  missing:\n    type: inline\n    url: https://one.example/i.yaml\n    path: ./rules/missing.yaml\n  good:\n    type: http\n    url: https://one.example/g.yaml\n    path: ./rules/g.yaml\n",
         )?;
-        let core = root.join("mihomo");
+        let core = root.join("flux_core");
         std::fs::write(&core, b"core")?;
 
         let bundle = collect_runtime_bundle(&config, &core).await?;
@@ -637,7 +637,7 @@ mod tests {
 
     #[tokio::test]
     async fn rejects_provider_paths_outside_the_config_root() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("clash-verge-runtime-bundle-outside-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("flux-runtime-bundle-outside-{}", std::process::id()));
         std::fs::create_dir_all(&root)?;
         let config = root.join("config.yaml");
         let outside = root
@@ -651,7 +651,7 @@ mod tests {
                 outside.display()
             ),
         )?;
-        let core = root.join("mihomo");
+        let core = root.join("flux_core");
         std::fs::write(&core, b"core")?;
 
         let Err(error) = collect_runtime_bundle(&config, &core).await else {

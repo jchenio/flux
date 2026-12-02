@@ -33,9 +33,9 @@ export const commands = {
     }),
   cancelUpdateDownload: () => __TAURI_INVOKE<void>('cancel_update_download'),
   restartCore: () => __TAURI_INVOKE<null>('restart_core'),
-  /**  Replaces the managed core binary atomically instead of letting mihomo overwrite itself. */
-  upgradeClashCore: (force: boolean) =>
-    __TAURI_INVOKE<CoreUpgradeReport>('upgrade_clash_core', { force }),
+  /**  Replaces the managed core binary atomically instead of letting flux_core overwrite itself. */
+  upgradeFluxCore: (force: boolean) =>
+    __TAURI_INVOKE<CoreUpgradeReport>('upgrade_flux_core', { force }),
   /**  Returns one coherent core/service snapshot instead of independently refreshed state. */
   getRuntimeState: () =>
     __TAURI_INVOKE<RunStateView_Serialize>('get_runtime_state'),
@@ -52,16 +52,16 @@ export const commands = {
   repairService: () => __TAURI_INVOKE<ServiceInstallOutcome>('repair_service'),
   continueWithSidecar: () => __TAURI_INVOKE<null>('continue_with_sidecar'),
   syncRuntimeProviders: () => __TAURI_INVOKE<void>('sync_runtime_providers'),
-  getClashInfo: () => __TAURI_INVOKE<ClashInfo_Serialize>('get_clash_info'),
-  patchClashConfig: (payload: YamlMapping) =>
-    __TAURI_INVOKE<null>('patch_clash_config', { payload }),
-  patchClashMode: (payload: string) =>
-    __TAURI_INVOKE<null>('patch_clash_mode', { payload }),
-  /**  Reads the saved mode without depending on strict mihomo `/configs` deserialization. */
-  getClashMode: () => __TAURI_INVOKE<string | null>('get_clash_mode'),
-  changeClashCore: (clashCore: string) =>
-    __TAURI_INVOKE<CommandFailure_Serialize | null>('change_clash_core', {
-      clashCore,
+  getFluxInfo: () => __TAURI_INVOKE<FluxInfo_Serialize>('get_flux_info'),
+  patchFluxCoreConfig: (payload: YamlMapping) =>
+    __TAURI_INVOKE<null>('patch_flux_core_config', { payload }),
+  patchFluxMode: (payload: string) =>
+    __TAURI_INVOKE<null>('patch_flux_mode', { payload }),
+  /**  Reads the saved mode without depending on strict flux_core `/configs` deserialization. */
+  getFluxMode: () => __TAURI_INVOKE<string | null>('get_flux_mode'),
+  changeFluxCore: (fluxCore: string) =>
+    __TAURI_INVOKE<CommandFailure_Serialize | null>('change_flux_core', {
+      fluxCore,
     }),
   getRuntimeConfig: () =>
     __TAURI_INVOKE<YamlMapping | null>('get_runtime_config'),
@@ -77,7 +77,7 @@ export const commands = {
       proxyChainConfig,
     }),
   invokeUwpTool: () => __TAURI_INVOKE<null>('invoke_uwp_tool'),
-  copyClashEnv: () => __TAURI_INVOKE<null>('copy_clash_env'),
+  copyFluxEnv: () => __TAURI_INVOKE<null>('copy_flux_env'),
   /**  Merges one selection pair into fresh backend state to avoid stale-list overwrites. */
   recordSelectedNode: (groupName: string, node: string) =>
     __TAURI_INVOKE<null>('record_selected_node', { groupName, node }),
@@ -115,12 +115,12 @@ export const commands = {
     __TAURI_INVOKE<string | null>('get_dns_config_content'),
   validateDnsConfig: () =>
     __TAURI_INVOKE<ValidationOutcome>('validate_dns_config'),
-  getClashLogs: () => __TAURI_INVOKE<string[]>('get_clash_logs'),
-  /**  获取Verge配置 */
-  getVergeConfig: () => __TAURI_INVOKE<IVerge_Serialize>('get_verge_config'),
-  /**  修改Verge配置 */
-  patchVergeConfig: (payload: IVerge_Deserialize) =>
-    __TAURI_INVOKE<null>('patch_verge_config', { payload }),
+  getFluxLogs: () => __TAURI_INVOKE<string[]>('get_flux_logs'),
+  /**  获取Flux配置 */
+  getFluxConfig: () => __TAURI_INVOKE<IFlux_Serialize>('get_flux_config'),
+  /**  修改Flux配置 */
+  patchFluxConfig: (payload: IFlux_Deserialize) =>
+    __TAURI_INVOKE<null>('patch_flux_config', { payload }),
   testDelay: (url: string) => __TAURI_INVOKE<number>('test_delay', { url }),
   getAppDir: () => __TAURI_INVOKE<string>('get_app_dir'),
   copyIconFile: (path: string, iconInfo: IconInfo) =>
@@ -192,27 +192,27 @@ export type AutoProxy = {
   url: string
 }
 
-export type ClashInfo = ClashInfo_Serialize | ClashInfo_Deserialize
+export type FluxInfo = FluxInfo_Serialize | FluxInfo_Deserialize
 
-export type ClashInfo_Deserialize = {
-  /**  clash core port */
+export type FluxInfo_Deserialize = {
+  /**  flux core port */
   mixed_port: number
   socks_port: number
   port: number
   /**  same as `external-controller` */
   server: string
-  /**  clash secret */
+  /**  flux secret */
   secret?: string | null
 }
 
-export type ClashInfo_Serialize = {
-  /**  clash core port */
+export type FluxInfo_Serialize = {
+  /**  flux core port */
   mixed_port: number
   socks_port: number
   port: number
   /**  same as `external-controller` */
   server: string
-  /**  clash secret */
+  /**  flux secret */
   secret: string | null
 }
 
@@ -328,30 +328,30 @@ export type IProfiles_Serialize = {
   items: PrfItem_Serialize[] | null
 }
 
-/**  ### `verge.yaml` schema */
-export type IVerge = IVerge_Serialize | IVerge_Deserialize
+/**  ### `flux.yaml` schema */
+export type IFlux = IFlux_Serialize | IFlux_Deserialize
 
-export type IVergeTestItem =
-  | IVergeTestItem_Serialize
-  | IVergeTestItem_Deserialize
+export type IFluxTestItem =
+  | IFluxTestItem_Serialize
+  | IFluxTestItem_Deserialize
 
-export type IVergeTestItem_Deserialize = {
+export type IFluxTestItem_Deserialize = {
   uid?: string | null
   name?: string | null
   icon?: string | null
   url?: string | null
 }
 
-export type IVergeTestItem_Serialize = {
+export type IFluxTestItem_Serialize = {
   uid: string | null
   name: string | null
   icon: string | null
   url: string | null
 }
 
-export type IVergeTheme = IVergeTheme_Serialize | IVergeTheme_Deserialize
+export type IFluxTheme = IFluxTheme_Serialize | IFluxTheme_Deserialize
 
-export type IVergeTheme_Deserialize = {
+export type IFluxTheme_Deserialize = {
   primary_color?: string | null
   secondary_color?: string | null
   primary_text?: string | null
@@ -364,7 +364,7 @@ export type IVergeTheme_Deserialize = {
   css_injection?: string | null
 }
 
-export type IVergeTheme_Serialize = {
+export type IFluxTheme_Serialize = {
   primary_color: string | null
   secondary_color: string | null
   primary_text: string | null
@@ -377,8 +377,8 @@ export type IVergeTheme_Serialize = {
   css_injection: string | null
 }
 
-/**  ### `verge.yaml` schema */
-export type IVerge_Deserialize = {
+/**  ### `flux.yaml` schema */
+export type IFlux_Deserialize = {
   /**  silent | error | warn | info | debug | trace */
   app_log_level?: string | null
   /**  Maximum app log size in KiB. */
@@ -392,7 +392,7 @@ export type IVerge_Deserialize = {
   start_page?: string | null
   startup_script?: string | null
   traffic_graph?: boolean | null
-  /**  show memory info (only for Mihomo) */
+  /**  show memory info (only for FluxCore) */
   enable_memory_usage?: boolean | null
   enable_group_icon?: boolean | null
   pause_render_traffic_stats_on_blur?: boolean | null
@@ -419,9 +419,9 @@ export type IVerge_Deserialize = {
   proxy_auto_config?: boolean | null
   pac_file_content?: string | null
   proxy_host?: string | null
-  theme_setting?: IVergeTheme_Deserialize | null
+  theme_setting?: IFluxTheme_Deserialize | null
   web_ui_list?: string[] | null
-  clash_core?: string | null
+  flux_core?: string | null
   /**  format: {func},{key} */
   hotkeys?: string[] | null
   enable_global_hotkey?: boolean | null
@@ -436,18 +436,18 @@ export type IVerge_Deserialize = {
   auto_delay_detection_interval_minutes?: number | null
   enable_builtin_enhanced?: boolean | null
   proxy_layout_column?: number | null
-  test_list?: IVergeTestItem_Deserialize[] | null
+  test_list?: IFluxTestItem_Deserialize[] | null
   /**  0: 不清理; 1: 1天；2: 7天; 3: 30天; 4: 90天 */
   auto_log_clean?: number | null
   enable_auto_backup_schedule?: boolean | null
   /**  Automatic backup interval in hours */
   auto_backup_interval_hours?: number | null
   auto_backup_on_change?: boolean | null
-  verge_mixed_port?: number | null
-  verge_socks_port?: number | null
-  verge_socks_enabled?: boolean | null
-  verge_port?: number | null
-  verge_http_enabled?: boolean | null
+  flux_mixed_port?: number | null
+  flux_socks_port?: number | null
+  flux_socks_enabled?: boolean | null
+  flux_port?: number | null
+  flux_http_enabled?: boolean | null
   webdav_url?: string | null
   webdav_username?: string | null
   webdav_password?: string | null
@@ -461,15 +461,15 @@ export type IVerge_Deserialize = {
   hover_jump_navigator_delay?: number | null
   enable_external_controller?: boolean | null
   tray_icon?: string | null
-  verge_redir_port?: number | null
-  verge_redir_enabled?: boolean | null
-  verge_tproxy_port?: number | null
-  verge_tproxy_enabled?: boolean | null
+  flux_redir_port?: number | null
+  flux_redir_enabled?: boolean | null
+  flux_tproxy_port?: number | null
+  flux_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
 }
 
-/**  ### `verge.yaml` schema */
-export type IVerge_Serialize = {
+/**  ### `flux.yaml` schema */
+export type IFlux_Serialize = {
   /**  silent | error | warn | info | debug | trace */
   app_log_level: string | null
   /**  Maximum app log size in KiB. */
@@ -483,7 +483,7 @@ export type IVerge_Serialize = {
   start_page: string | null
   startup_script: string | null
   traffic_graph: boolean | null
-  /**  show memory info (only for Mihomo) */
+  /**  show memory info (only for FluxCore) */
   enable_memory_usage: boolean | null
   enable_group_icon?: boolean
   pause_render_traffic_stats_on_blur: boolean | null
@@ -510,9 +510,9 @@ export type IVerge_Serialize = {
   proxy_auto_config: boolean | null
   pac_file_content: string | null
   proxy_host: string | null
-  theme_setting: IVergeTheme_Serialize | null
+  theme_setting: IFluxTheme_Serialize | null
   web_ui_list: string[] | null
-  clash_core?: string
+  flux_core?: string
   /**  format: {func},{key} */
   hotkeys?: string[]
   enable_global_hotkey: boolean | null
@@ -527,18 +527,18 @@ export type IVerge_Serialize = {
   auto_delay_detection_interval_minutes: number | null
   enable_builtin_enhanced: boolean | null
   proxy_layout_column: number | null
-  test_list: IVergeTestItem_Serialize[] | null
+  test_list: IFluxTestItem_Serialize[] | null
   /**  0: 不清理; 1: 1天；2: 7天; 3: 30天; 4: 90天 */
   auto_log_clean: number | null
   enable_auto_backup_schedule: boolean | null
   /**  Automatic backup interval in hours */
   auto_backup_interval_hours: number | null
   auto_backup_on_change: boolean | null
-  verge_mixed_port: number | null
-  verge_socks_port: number | null
-  verge_socks_enabled: boolean | null
-  verge_port: number | null
-  verge_http_enabled: boolean | null
+  flux_mixed_port: number | null
+  flux_socks_port: number | null
+  flux_socks_enabled: boolean | null
+  flux_port: number | null
+  flux_http_enabled: boolean | null
   webdav_url?: string
   webdav_username?: string
   webdav_password?: string
@@ -552,10 +552,10 @@ export type IVerge_Serialize = {
   hover_jump_navigator_delay: number | null
   enable_external_controller: boolean | null
   tray_icon?: string | null
-  verge_redir_port?: number | null
-  verge_redir_enabled?: boolean | null
-  verge_tproxy_port?: number | null
-  verge_tproxy_enabled?: boolean | null
+  flux_redir_port?: number | null
+  flux_redir_enabled?: boolean | null
+  flux_tproxy_port?: number | null
+  flux_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
 }
 
@@ -634,8 +634,8 @@ export type NoticeStatus =
   | 'tun_mode::auto_disable_failed'
   | 'app_restart::core_stop_failed'
   | 'app_quit::core_stop_failed'
-  | 'update_with_clash_proxy'
-  | 'update_failed_even_with_clash'
+  | 'update_with_flux_proxy'
+  | 'update_failed_even_with_flux'
   | 'reactivate_profiles::error'
   | 'update_failed'
   | 'config_validate::boot_error'
@@ -672,25 +672,25 @@ export type PendingFailure = {
   sequence: number
 }
 
-export type PlatformVergeFields =
-  | PlatformVergeFields_Serialize
-  | PlatformVergeFields_Deserialize
+export type PlatformFluxFields =
+  | PlatformFluxFields_Serialize
+  | PlatformFluxFields_Deserialize
 
-export type PlatformVergeFields_Deserialize = {
+export type PlatformFluxFields_Deserialize = {
   tray_icon?: string | null
-  verge_redir_port?: number | null
-  verge_redir_enabled?: boolean | null
-  verge_tproxy_port?: number | null
-  verge_tproxy_enabled?: boolean | null
+  flux_redir_port?: number | null
+  flux_redir_enabled?: boolean | null
+  flux_tproxy_port?: number | null
+  flux_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
 }
 
-export type PlatformVergeFields_Serialize = {
+export type PlatformFluxFields_Serialize = {
   tray_icon?: string | null
-  verge_redir_port?: number | null
-  verge_redir_enabled?: boolean | null
-  verge_tproxy_port?: number | null
-  verge_tproxy_enabled?: boolean | null
+  flux_redir_port?: number | null
+  flux_redir_enabled?: boolean | null
+  flux_tproxy_port?: number | null
+  flux_tproxy_enabled?: boolean | null
   enable_tray_speed?: boolean | null
 }
 
@@ -1125,36 +1125,36 @@ export type ValidationOutcome =
 
 export type ValidationSkipReason = 'exiting' | 'debounced'
 
-export type VergeEventPayloads =
-  | VergeEventPayloads_Serialize
-  | VergeEventPayloads_Deserialize
+export type FluxEventPayloads =
+  | FluxEventPayloads_Serialize
+  | FluxEventPayloads_Deserialize
 
-export type VergeEventPayloads_Deserialize = {
-  'verge://refresh-clash-config': null
-  'verge://refresh-verge-config': null
-  'verge://refresh-profiles': null
-  'verge://refresh-proxy-config': null
-  'verge://notice-message': [NoticeStatus, string]
+export type FluxEventPayloads_Deserialize = {
+  'flux://refresh-core-config': null
+  'flux://refresh-app-config': null
+  'flux://refresh-profiles': null
+  'flux://refresh-proxy-config': null
+  'flux://notice-message': [NoticeStatus, string]
   'profile-changed': string
-  'verge://timer-updated': string
+  'flux://timer-updated': string
   'profile-update-started': ProfileUpdatePayload
   'profile-update-completed': ProfileUpdatePayload
-  'verge://run-state-changed': RunStateView_Deserialize
-  'verge://pending-failures-changed': null
+  'flux://run-state-changed': RunStateView_Deserialize
+  'flux://pending-failures-changed': null
 }
 
-export type VergeEventPayloads_Serialize = {
-  'verge://refresh-clash-config': null
-  'verge://refresh-verge-config': null
-  'verge://refresh-profiles': null
-  'verge://refresh-proxy-config': null
-  'verge://notice-message': [NoticeStatus, string]
+export type FluxEventPayloads_Serialize = {
+  'flux://refresh-core-config': null
+  'flux://refresh-app-config': null
+  'flux://refresh-profiles': null
+  'flux://refresh-proxy-config': null
+  'flux://notice-message': [NoticeStatus, string]
   'profile-changed': string
-  'verge://timer-updated': string
+  'flux://timer-updated': string
   'profile-update-started': ProfileUpdatePayload
   'profile-update-completed': ProfileUpdatePayload
-  'verge://run-state-changed': RunStateView_Serialize
-  'verge://pending-failures-changed': null
+  'flux://run-state-changed': RunStateView_Serialize
+  'flux://pending-failures-changed': null
 }
 
 export type WebDavFile = {

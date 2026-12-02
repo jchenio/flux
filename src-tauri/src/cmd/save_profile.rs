@@ -10,7 +10,7 @@ use crate::{
     },
     utils::dirs,
 };
-use clash_verge_logging::{Type, logging};
+use flux_logging::{Type, logging};
 use tokio::fs;
 use tristr::alias::String;
 
@@ -168,7 +168,7 @@ async fn handle_saved_profile_file(
     );
     match CoreManager::global().update_config_forced().await {
         Ok(outcome) if outcome.is_valid() => {
-            handle::Handle::refresh_clash();
+            handle::Handle::refresh_core();
             Ok(ValidationOutcome::Valid)
         }
         Ok(outcome) => {

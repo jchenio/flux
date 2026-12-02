@@ -2,7 +2,7 @@ import {
   delayProxyByName,
   healthcheckNodeInProvider,
   type ProxyDelay,
-} from 'tauri-plugin-mihomo-api'
+} from 'tauri-plugin-flux-core-api'
 
 import {
   memberDetails,

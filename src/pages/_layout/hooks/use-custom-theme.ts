@@ -6,7 +6,7 @@ import {
 import { Theme as TauriOsTheme } from '@tauri-apps/api/window'
 import { useEffect, useMemo } from 'react'
 
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { defaultDarkTheme, defaultTheme } from '@/pages/_theme'
 import { useSetThemeMode, useThemeMode } from '@/services/states'
 import getSystem from '@/utils/get-system'
@@ -68,8 +68,8 @@ ${css}
  */
 export const useCustomTheme = () => {
   const appWindow: WebviewWindow = useMemo(() => getCurrentWebviewWindow(), [])
-  const { verge } = useVerge()
-  const { theme_mode, theme_setting } = verge ?? {}
+  const { flux } = useFlux()
+  const { theme_mode, theme_setting } = flux ?? {}
   const mode = useThemeMode()
   const setMode = useSetThemeMode()
   const userBackgroundImage = theme_setting?.background_image || ''
@@ -251,10 +251,10 @@ export const useCustomTheme = () => {
       rootEle.setAttribute('data-css-injection-root', 'true')
     }
 
-    let styleElement = document.querySelector('style#verge-theme')
+    let styleElement = document.querySelector('style#flux-theme')
     if (!styleElement) {
       styleElement = document.createElement('style')
-      styleElement.id = 'verge-theme'
+      styleElement.id = 'flux-theme'
       document.head.appendChild(styleElement!)
     }
 

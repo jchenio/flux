@@ -13,7 +13,7 @@ import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import {
   createLocalBackup,
   createWebdavBackup,
@@ -33,7 +33,7 @@ type BackupSource = 'local' | 'webdav'
 
 export function BackupViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { t } = useTranslation()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const [open, setOpen] = useState(false)
   const [busyAction, setBusyAction] = useState<BackupSource | null>(null)
   const [localImporting, setLocalImporting] = useState(false)
@@ -50,7 +50,7 @@ export function BackupViewer({ ref }: { ref?: Ref<DialogRef> }) {
       setOpen(false)
     }
   }
-  const webdavSignature = buildWebdavSignature(verge)
+  const webdavSignature = buildWebdavSignature(flux)
 
   useSettingDialog(ref, 'backup-viewer', open, () => ({
     open: () => setOpen(true),

@@ -2,7 +2,7 @@ use super::effects::{AfterCommit, Effect, EffectPlan};
 use crate::core::notify::{Refresh, announce};
 use crate::{
     config::{
-        Config, IVerge,
+        Config, IFlux,
         snapshot::{capture_config_files, restore_files},
     },
     core::auto_backup,
@@ -12,15 +12,15 @@ use crate::{
     },
 };
 use anyhow::Result;
-use clash_verge_draft::DraftTransaction;
-use clash_verge_logging::{Type, logging_error};
+use flux_draft::DraftTransaction;
+use flux_logging::{Type, logging_error};
 use serde_yaml_ng::Mapping;
 use std::sync::Arc;
 use tokio::sync::MutexGuard;
 
 pub(super) enum Patch<'a> {
-    Verge { patch: &'a IVerge, persist: bool },
-    Clash(&'a Mapping),
+    App { patch: &'a IFlux, persist: bool },
+    Core(&'a Mapping),
 }
 
 async fn ensure_restart(manager: &CoreManager) -> Result<()> {
@@ -40,7 +40,7 @@ async fn ensure_restart(manager: &CoreManager) -> Result<()> {
 
 async fn ensure_effect(
     effect: Effect,
-    patch: &IVerge,
+    patch: &IFlux,
     manager: &CoreManager,
     update: &ConfigUpdateGuard<'_>,
 ) -> Result<()> {
@@ -48,19 +48,19 @@ async fn ensure_effect(
         Effect::RestartCore => {
             ensure_restart(manager).await?;
         }
-        Effect::ClashConfig => {
+        Effect::FluxConfig => {
             manager.update_config_in_patch(update).await?;
         }
         Effect::Autostart => autostart::update_launch().await?,
         Effect::Language => {
             if let Some(language) = &patch.language {
-                clash_verge_i18n::set_locale(language.as_str());
+                flux_i18n::set_locale(language.as_str());
             }
         }
         Effect::SystemProxy => {
             let _lifecycle = manager.lifecycle_lock.lock().await;
             // Disabling only writes OS state and must remain available when the Core is stopped.
-            if Config::verge()
+            if Config::flux()
                 .await
                 .latest_arc()
                 .enable_system_proxy
@@ -80,7 +80,7 @@ async fn ensure_effect(
         Effect::TrayMenu => tray::Tray::global().update_menu().await?,
         Effect::TrayIcon => {
             tray::Tray::global()
-                .update_icon(&Config::verge().await.latest_arc())
+                .update_icon(&Config::flux().await.latest_arc())
                 .await?;
             #[cfg(target_os = "macos")]
             if let Some(enabled) = patch.enable_tray_speed {
@@ -111,38 +111,38 @@ async fn ensure_effect(
 pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, effects: EffectPlan) -> Result<()> {
     let manager = CoreManager::global();
     let update = manager.claim_config_update(config_write)?;
-    let clash = Config::clash().await;
-    let verge = Config::verge().await;
+    let flux = Config::flux_core().await;
+    let flux = Config::flux().await;
     let runtime = Config::runtime().await;
     let transaction = match patch {
-        Patch::Verge { .. } => DraftTransaction::begin(vec![&verge, &runtime])?,
-        Patch::Clash(_) => DraftTransaction::begin(vec![&clash, &runtime])?,
+        Patch::App { .. } => DraftTransaction::begin(vec![&flux, &runtime])?,
+        Patch::Core(_) => DraftTransaction::begin(vec![&flux, &runtime])?,
     };
     let original_runtime = runtime.data_arc();
     let mut snapshots = capture_config_files().await?;
-    let empty = IVerge::default();
-    let verge_patch = match &patch {
-        Patch::Verge { patch, .. } => patch,
-        Patch::Clash(_) => &empty,
+    let empty = IFlux::default();
+    let flux_patch = match &patch {
+        Patch::App { patch, .. } => patch,
+        Patch::Core(_) => &empty,
     };
     match &patch {
-        Patch::Verge { patch, .. } => verge.edit_draft(|draft| draft.patch_config(patch)),
-        Patch::Clash(patch) => clash.edit_draft(|draft| draft.patch_config(patch)),
+        Patch::App { patch, .. } => flux.edit_draft(|draft| draft.patch_config(patch)),
+        Patch::Core(patch) => flux.edit_draft(|draft| draft.patch_config(patch)),
     }
     let result: Result<()> = async {
         for effect in effects.before_commit.iter().copied() {
-            let result = Box::pin(ensure_effect(effect, verge_patch, manager, &update)).await;
-            if matches!(patch, Patch::Clash(_)) && matches!(effect, Effect::TrayMenu | Effect::TrayIcon) {
-                // Tray failures must not reject an applied Clash mode change.
+            let result = Box::pin(ensure_effect(effect, flux_patch, manager, &update)).await;
+            if matches!(patch, Patch::Core(_)) && matches!(effect, Effect::TrayMenu | Effect::TrayIcon) {
+                // Tray failures must not reject an applied Flux mode change.
                 logging_error!(Type::Tray, result);
             } else {
                 result?;
             }
         }
         match patch {
-            Patch::Verge { persist: true, .. } => verge.latest_arc().save_file().await?,
-            Patch::Verge { persist: false, .. } => {}
-            Patch::Clash(_) => clash.latest_arc().save_config().await?,
+            Patch::App { persist: true, .. } => flux.latest_arc().save_file().await?,
+            Patch::App { persist: false, .. } => {}
+            Patch::Core(_) => flux.latest_arc().save_config().await?,
         }
         Ok(())
     }
@@ -150,7 +150,7 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
     if let Err(error) = result {
         transaction.rollback();
         if !Arc::ptr_eq(&original_runtime, &runtime.data_arc()) {
-            announce(Refresh::Clash);
+            announce(Refresh::Core);
             // The Core already loaded this runtime; restoring its file would only hide that state.
             let runtime_path = crate::utils::dirs::app_home_dir()?.join(crate::constants::files::RUNTIME_CONFIG);
             snapshots.retain(|snapshot| snapshot.path != runtime_path);
@@ -162,21 +162,21 @@ pub(super) async fn apply(config_write: &MutexGuard<'_, ()>, patch: Patch<'_>, e
     }
     transaction.commit();
     match patch {
-        Patch::Verge { patch, .. } => {
+        Patch::App { patch, .. } => {
             if patch.auto_check_update == Some(false) {
                 SilentUpdater::global().discard_pending().await;
             }
-            if effects.before_commit.contains(&Effect::ClashConfig) {
-                announce(Refresh::Clash);
+            if effects.before_commit.contains(&Effect::FluxConfig) {
+                announce(Refresh::Core);
             }
             for effect in effects.after_commit {
                 match effect {
-                    AfterCommit::BackupSettings => auto_backup::publish_settings(&verge.data_arc()),
+                    AfterCommit::BackupSettings => auto_backup::publish_settings(&flux.data_arc()),
                 }
             }
-            announce(Refresh::Verge);
+            announce(Refresh::App);
         }
-        Patch::Clash(_) => announce(Refresh::Clash),
+        Patch::Core(_) => announce(Refresh::Core),
     }
     Ok(())
 }

@@ -24,7 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, BaseLoadingOverlay } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import {
   deleteLocalBackup,
   deleteWebdavBackup,
@@ -82,7 +82,7 @@ export const BackupHistoryViewer = ({
   onClose,
 }: BackupHistoryViewerProps) => {
   const { t } = useTranslation()
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const [rows, setRows] = useState<BackupRow[]>([])
   const [loading, setLoading] = useState(false)
   const [isRestoring, setIsRestoring] = useState(false)
@@ -92,9 +92,9 @@ export const BackupHistoryViewer = ({
     useState<PendingConfirmation>(null)
   const isLocal = source === 'local'
   const isWebDavConfigured = Boolean(
-    verge?.webdav_url && verge?.webdav_username && verge?.webdav_password,
+    flux?.webdav_url && flux?.webdav_username && flux?.webdav_password,
   )
-  const webdavSignature = buildWebdavSignature(verge)
+  const webdavSignature = buildWebdavSignature(flux)
   const webdavStatus = getWebdavStatus(webdavSignature)
   const shouldSkipWebDav = !isLocal && !isWebDavConfigured
   const pageSize = 8

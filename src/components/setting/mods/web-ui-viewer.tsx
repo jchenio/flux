@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, BaseEmpty, DialogRef } from '@/components/base'
-import { useClashInfo } from '@/hooks/use-clash'
-import { useVerge } from '@/hooks/use-verge'
+import { useFluxInfo } from '@/hooks/use-flux-core'
+import { useFlux } from '@/hooks/use-flux'
 import { showNotice } from '@/services/notice-service'
 import { openExternalUrl } from '@/utils/open-external-url'
 
@@ -23,8 +23,8 @@ const DEFAULT_WEB_UI_LIST = [
 export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { t } = useTranslation()
 
-  const { clashInfo } = useClashInfo()
-  const { verge, patchVerge, mutateVerge } = useVerge()
+  const { fluxInfo } = useFluxInfo()
+  const { flux, patchFlux, mutateFlux } = useFlux()
 
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
@@ -34,7 +34,7 @@ export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
     close: () => setOpen(false),
   }))
 
-  const webUIList = verge?.web_ui_list || DEFAULT_WEB_UI_LIST
+  const webUIList = flux?.web_ui_list || DEFAULT_WEB_UI_LIST
 
   const webUIEntries = useMemo(() => {
     const counts: Record<string, number> = {}
@@ -52,22 +52,22 @@ export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
 
   const handleAdd = useLockFn(async (value: string) => {
     const newList = [...webUIList, value]
-    mutateVerge((old) => (old ? { ...old, web_ui_list: newList } : old))
-    await patchVerge({ web_ui_list: newList })
+    mutateFlux((old) => (old ? { ...old, web_ui_list: newList } : old))
+    await patchFlux({ web_ui_list: newList })
   })
 
   const handleChange = useLockFn(async (index: number, value?: string) => {
     const newList = [...webUIList]
     newList[index] = value ?? ''
-    mutateVerge((old) => (old ? { ...old, web_ui_list: newList } : old))
-    await patchVerge({ web_ui_list: newList })
+    mutateFlux((old) => (old ? { ...old, web_ui_list: newList } : old))
+    await patchFlux({ web_ui_list: newList })
   })
 
   const handleDelete = useLockFn(async (index: number) => {
     const newList = [...webUIList]
     newList.splice(index, 1)
-    mutateVerge((old) => (old ? { ...old, web_ui_list: newList } : old))
-    await patchVerge({ web_ui_list: newList })
+    mutateFlux((old) => (old ? { ...old, web_ui_list: newList } : old))
+    await patchFlux({ web_ui_list: newList })
   })
 
   const handleOpenUrl = useLockFn(async (value?: string) => {
@@ -76,27 +76,27 @@ export function WebUIViewer({ ref }: { ref?: Ref<DialogRef> }) {
       let url = value.trim().replaceAll('%host', '127.0.0.1')
 
       if (url.includes('%port') || url.includes('%secret')) {
-        if (!clashInfo) {
+        if (!fluxInfo) {
           throw new Error(
-            t('settings.modals.webUI.errors.clashInfoUnavailable'),
+            t('settings.modals.webUI.errors.fluxInfoUnavailable'),
           )
         }
-        if (!clashInfo.server?.includes(':')) {
+        if (!fluxInfo.server?.includes(':')) {
           throw new Error(
             t('settings.modals.webUI.errors.invalidServer', {
-              server: clashInfo.server,
+              server: fluxInfo.server,
             }),
           )
         }
 
-        const port = clashInfo.server
-          .slice(clashInfo.server.indexOf(':') + 1)
+        const port = fluxInfo.server
+          .slice(fluxInfo.server.indexOf(':') + 1)
           .trim()
 
         url = url.replaceAll('%port', port || '9097')
         url = url.replaceAll(
           '%secret',
-          encodeURIComponent(clashInfo.secret || ''),
+          encodeURIComponent(fluxInfo.secret || ''),
         )
       }
 

@@ -9,7 +9,7 @@ use crate::{
     core::{CoreManager, handle, timer::Timer},
     utils::help,
 };
-use clash_verge_logging::{Type, logging, logging_error};
+use flux_logging::{Type, logging, logging_error};
 
 pub(super) async fn resolve_scheme(param: &str) -> Result<()> {
     let param_str = if param.starts_with("[") && param.len() > 4 {
@@ -40,7 +40,7 @@ pub(super) async fn resolve_scheme(param: &str) -> Result<()> {
 }
 
 fn extract_subscription_info(link_parsed: &Url) -> Option<(std::string::String, Option<String>)> {
-    if !matches!(link_parsed.scheme(), "clash" | "clash-verge") {
+    if !matches!(link_parsed.scheme(), "flux") {
         return None;
     }
 
@@ -124,7 +124,7 @@ async fn fetch_profile_item(url: &str, name: Option<&String>) -> Option<PrfItem>
 }
 
 async fn post_import_updates(uid: &str, had_current_profile: bool) {
-    handle::Handle::refresh_verge();
+    handle::Handle::refresh_app();
     handle::Handle::notify_profile_changed(uid);
 
     let should_update_core = if uid.is_empty() || had_current_profile {
@@ -146,7 +146,7 @@ async fn refresh_core_config() {
         "Deep link import set current profile; refreshing core config"
     );
     match CoreManager::global().update_config_forced().await {
-        Ok(outcome) if outcome.is_valid() => handle::Handle::refresh_clash(),
+        Ok(outcome) if outcome.is_valid() => handle::Handle::refresh_core(),
         Ok(outcome) => {
             let message = outcome.to_string();
             logging!(warn, Type::Config, "Apply config failed: {}", message);

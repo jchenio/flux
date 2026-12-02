@@ -19,7 +19,7 @@ import {
   DialogRef,
   Switch,
 } from '@/components/base'
-import { useClash } from '@/hooks/use-clash'
+import { useFluxCore } from '@/hooks/use-flux-core'
 import { enhanceProfiles } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
@@ -42,12 +42,12 @@ const splitRouteExcludeAddress = (value: string) =>
 export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { t } = useTranslation()
 
-  const { clash, mutateClash, patchClash } = useClash()
+  const { flux, mutateFluxCore, patchFluxCore } = useFluxCore()
 
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({
     stack: 'mips',
-    device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+    device: OS === 'macos' ? 'utun1024' : 'FluxCore',
     autoRoute: true,
     routeExcludeAddress: '',
     autoRedirect: false,
@@ -73,23 +73,23 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
   useSettingDialog(ref, 'tun-viewer', open, () => ({
     open: () => {
       setOpen(true)
-      const nextAutoRoute = clash?.tun['auto-route'] ?? true
-      const rawAutoRedirect = clash?.tun['auto-redirect'] ?? false
+      const nextAutoRoute = flux?.tun['auto-route'] ?? true
+      const rawAutoRedirect = flux?.tun['auto-redirect'] ?? false
       const computedAutoRedirect =
         OS === 'linux' ? (nextAutoRoute ? rawAutoRedirect : false) : false
       setValues({
-        stack: clash?.tun.stack ?? 'mips',
-        device: clash?.tun.device ?? (OS === 'macos' ? 'utun1024' : 'Mihomo'),
+        stack: flux?.tun.stack ?? 'mips',
+        device: flux?.tun.device ?? (OS === 'macos' ? 'utun1024' : 'FluxCore'),
         autoRoute: nextAutoRoute,
-        routeExcludeAddress: (clash?.tun['route-exclude-address'] ?? []).join(
+        routeExcludeAddress: (flux?.tun['route-exclude-address'] ?? []).join(
           ',',
         ),
         autoRedirect: computedAutoRedirect,
-        autoDetectInterface: clash?.tun['auto-detect-interface'] ?? true,
-        dnsHijack: clash?.tun['dns-hijack'] ?? ['any:53'],
-        strictRoute: clash?.tun['strict-route'] ?? false,
-        mtu: clash?.tun.mtu ?? 1500,
-        dnsMode: clash?.tun['dns-mode'] ?? '',
+        autoDetectInterface: flux?.tun['auto-detect-interface'] ?? true,
+        dnsHijack: flux?.tun['dns-hijack'] ?? ['any:53'],
+        strictRoute: flux?.tun['strict-route'] ?? false,
+        mtu: flux?.tun.mtu ?? 1500,
+        dnsMode: flux?.tun['dns-mode'] ?? '',
       })
     },
     close: () => setOpen(false),
@@ -112,7 +112,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
           values.device === ''
             ? OS === 'macos'
               ? 'utun1024'
-              : 'Mihomo'
+              : 'FluxCore'
             : values.device,
         'auto-route': values.autoRoute,
         'route-exclude-address': routeExcludeAddress,
@@ -127,8 +127,8 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
         'strict-route': values.strictRoute,
         mtu: values.mtu ?? 1500,
       }
-      await patchClash({ tun })
-      await mutateClash(
+      await patchFluxCore({ tun })
+      await mutateFluxCore(
         (old) => ({
           ...old!,
           tun,
@@ -161,7 +161,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
             onClick={async () => {
               const tun: IConfigData['tun'] = {
                 stack: 'mips',
-                device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+                device: OS === 'macos' ? 'utun1024' : 'FluxCore',
                 'auto-route': true,
                 ...(OS === 'linux'
                   ? {
@@ -177,7 +177,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
               }
               setValues({
                 stack: 'mips',
-                device: OS === 'macos' ? 'utun1024' : 'Mihomo',
+                device: OS === 'macos' ? 'utun1024' : 'FluxCore',
                 autoRoute: true,
                 routeExcludeAddress: '',
                 autoRedirect: false,
@@ -187,8 +187,8 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
                 mtu: 1500,
                 dnsMode: '',
               })
-              await patchClash({ tun })
-              await mutateClash(
+              await patchFluxCore({ tun })
+              await mutateFluxCore(
                 (old) => ({
                   ...old!,
                   tun,
@@ -261,7 +261,7 @@ export function TunViewer({ ref }: { ref?: Ref<DialogRef> }) {
             spellCheck="false"
             sx={{ width: 250 }}
             value={values.device}
-            placeholder="Mihomo"
+            placeholder="FluxCore"
             onChange={(e) =>
               setValues((v) => ({ ...v, device: e.target.value }))
             }

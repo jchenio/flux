@@ -28,21 +28,21 @@ afterEach(() => {
 it.each([
   [
     'startup',
-    'process verge-mihomo remains after IPC failure; refusing a second core',
+    'process flux-core remains after IPC failure; refusing a second core',
   ],
   [
     'restart',
-    'process verge-mihomo-alpha remains after IPC failure; refusing a second core',
+    'process flux-core-alpha remains after IPC failure; refusing a second core',
   ],
   [
     'sidecar',
-    'Service core rejected: permission denied; Sidecar fallback failed: process verge-mihomo.exe (PID 123) is still running; refusing a second core',
+    'Service core rejected: permission denied; Sidecar fallback failed: process flux-core.exe (PID 123) is still running; refusing a second core',
   ],
 ])(
   'explains an occupied core during %s and preserves diagnostics',
   async (operation, detail) => {
     if (operation === 'startup') {
-      showNotice.error('settings.feedback.errors.clash.startFailed', detail)
+      showNotice.error('settings.feedback.errors.flux.startFailed', detail)
     } else if (operation === 'restart') {
       showNotice.error({ code: 'CORE_RESTART_FAILED', detail })
     } else {

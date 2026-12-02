@@ -19,7 +19,7 @@ export const supportedLanguages = [
 ]
 
 export const FALLBACK_LANGUAGE = 'zh'
-const LANGUAGE_STORAGE_KEY = 'verge-language'
+const LANGUAGE_STORAGE_KEY = 'flux-language'
 
 const normalizeLanguage = (language?: string) =>
   language?.toLowerCase().replace(/_/g, '-')

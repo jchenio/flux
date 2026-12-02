@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch, TooltipIcon } from '@/components/base'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { entry_lightweight_mode } from '@/services/cmds'
 import { mutate } from '@/services/mutate'
 import { showNotice } from '@/services/notice-service'
@@ -21,7 +21,7 @@ import { useSettingDialog } from '../settings-search-context'
 
 export function LiteModeViewer({ ref }: { ref?: Ref<DialogRef> }) {
   const { t } = useTranslation()
-  const { verge, patchVerge } = useVerge()
+  const { flux, patchFlux } = useFlux()
 
   const [open, setOpen] = useState(false)
   const [values, setValues] = useState({
@@ -33,8 +33,8 @@ export function LiteModeViewer({ ref }: { ref?: Ref<DialogRef> }) {
     open: () => {
       setOpen(true)
       setValues({
-        autoEnterLiteMode: verge?.enable_auto_light_weight_mode ?? false,
-        autoEnterLiteModeDelay: verge?.auto_light_weight_minutes ?? 10,
+        autoEnterLiteMode: flux?.enable_auto_light_weight_mode ?? false,
+        autoEnterLiteModeDelay: flux?.auto_light_weight_minutes ?? 10,
       })
     },
     close: () => setOpen(false),
@@ -42,7 +42,7 @@ export function LiteModeViewer({ ref }: { ref?: Ref<DialogRef> }) {
 
   const onSave = useLockFn(async () => {
     try {
-      await patchVerge({
+      await patchFlux({
         enable_auto_light_weight_mode: values.autoEnterLiteMode,
         auto_light_weight_minutes: values.autoEnterLiteModeDelay,
       })

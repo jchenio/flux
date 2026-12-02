@@ -1,18 +1,18 @@
-import { useClashInfo, useRuntimeConfig } from '@/hooks/use-clash'
-import { useVerge } from '@/hooks/use-verge'
-import { useClashConfigData } from '@/providers/app-data-context'
+import { useFluxInfo, useRuntimeConfig } from '@/hooks/use-flux-core'
+import { useFlux } from '@/hooks/use-flux'
+import { useFluxConfigData } from '@/providers/app-data-context'
 import { resolveDisplayedMixedPort } from '@/utils/mixed-port'
 
 export const useDisplayedMixedPort = () => {
-  const { clashConfig } = useClashConfigData()
+  const { fluxConfig } = useFluxConfigData()
   const { data: runtimeConfig } = useRuntimeConfig()
-  const { clashInfo } = useClashInfo()
-  const { verge } = useVerge()
+  const { fluxInfo } = useFluxInfo()
+  const { flux } = useFlux()
 
   return resolveDisplayedMixedPort({
-    live: clashConfig?.mixedPort,
+    live: fluxConfig?.mixedPort,
     runtime: runtimeConfig?.['mixed-port'],
-    selected: verge?.verge_mixed_port,
-    merge: clashInfo?.mixed_port,
+    selected: flux?.flux_mixed_port,
+    merge: fluxInfo?.mixed_port,
   })
 }

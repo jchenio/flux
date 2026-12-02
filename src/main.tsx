@@ -5,7 +5,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { RouterProvider } from 'react-router'
 import { SWRConfig } from 'swr'
-import { MihomoWebSocket } from 'tauri-plugin-mihomo-api'
+import { FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
 
 import { BaseErrorBoundary } from './components/base'
 import { router } from './pages/_routers'
@@ -96,11 +96,11 @@ window.addEventListener('unhandledrejection', (event) => {
 // Page close/refresh events
 window.addEventListener('beforeunload', () => {
   // Clean up all WebSocket instances to prevent memory leaks
-  MihomoWebSocket.cleanupAll()
+  FluxCoreWebSocket.cleanupAll()
 })
 
 // Page loaded event
 window.addEventListener('DOMContentLoaded', () => {
   // Clean up all WebSocket instances to prevent memory leaks
-  MihomoWebSocket.cleanupAll()
+  FluxCoreWebSocket.cleanupAll()
 })

@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next'
 import iconDark from '@/assets/image/icon_dark.svg?react'
 import iconLight from '@/assets/image/icon_light.svg?react'
 import LogoSvg from '@/assets/image/logo.svg?react'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useNavMenuOrder } from '@/pages/_layout/hooks'
 import { navItems } from '@/pages/_navigation'
 
@@ -28,21 +28,21 @@ const SENSORS = [PointerSensor, KeyboardSensor]
 export const LayoutSidebar = (props: LayoutSidebarProps) => {
   const { isDark, isCollapsed } = props
   const { t } = useTranslation()
-  const { verge, mutateVerge, patchVerge } = useVerge()
+  const { flux, mutateFlux, patchFlux } = useFlux()
   const [menuUnlocked, setMenuUnlocked] = useState(false)
   const [menuContextPosition, setMenuContextPosition] =
     useState<MenuContextPosition | null>(null)
 
   const handleMenuOrderOptimisticUpdate = useCallback(
     (order: string[]) => {
-      mutateVerge((prev) => (prev ? { ...prev, menu_order: order } : prev))
+      mutateFlux((prev) => (prev ? { ...prev, menu_order: order } : prev))
     },
-    [mutateVerge],
+    [mutateFlux],
   )
 
   const handleMenuOrderPersist = useCallback(
-    (order: string[]) => patchVerge({ menu_order: order }),
-    [patchVerge],
+    (order: string[]) => patchFlux({ menu_order: order }),
+    [patchFlux],
   )
 
   const {
@@ -54,7 +54,7 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
   } = useNavMenuOrder({
     enabled: menuUnlocked,
     items: navItems,
-    storedOrder: verge?.menu_order,
+    storedOrder: flux?.menu_order,
     onOptimisticUpdate: handleMenuOrderOptimisticUpdate,
     onPersist: handleMenuOrderPersist,
   })
@@ -89,8 +89,8 @@ export const LayoutSidebar = (props: LayoutSidebarProps) => {
 
   const handleToggleNavCollapsed = useCallback(() => {
     setMenuContextPosition(null)
-    void patchVerge({ collapse_navbar: !isCollapsed })
-  }, [isCollapsed, patchVerge])
+    void patchFlux({ collapse_navbar: !isCollapsed })
+  }, [isCollapsed, patchFlux])
 
   // Navigation menu items
   const navMenuItems = menuOrder.map((path, index) => {

@@ -346,7 +346,7 @@ export function UpdateViewer({ ref }: { ref?: Ref<UpdateViewerRef> }) {
         } else {
           setOpen(false)
           showNotice.info(
-            'settings.components.verge.advanced.notifications.latestVersion',
+            'settings.components.flux.advanced.notifications.latestVersion',
           )
         }
       } else if (result.ok && result.value === 'installed') {
@@ -396,7 +396,7 @@ export function UpdateViewer({ ref }: { ref?: Ref<UpdateViewerRef> }) {
             sx={{ whiteSpace: 'nowrap' }}
             onClick={() => {
               openUrlWithNotice(
-                `https://github.com/clash-verge-rev/clash-verge-rev/releases/tag/v${updateInfo?.version}`,
+                `https://github.com/jchenio/flux/releases/tag/v${updateInfo?.version}`,
               )
             }}
           >

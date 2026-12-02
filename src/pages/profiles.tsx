@@ -25,7 +25,7 @@ import { throttle } from 'lodash-es'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router'
-import { closeAllConnections } from 'tauri-plugin-mihomo-api'
+import { closeAllConnections } from 'tauri-plugin-flux-core-api'
 
 import {
   BasePage,
@@ -247,7 +247,7 @@ const ProfilePage = () => {
           },
         )
         await handleImportSuccess(
-          'shared.feedback.notifications.importWithClashProxy',
+          'shared.feedback.notifications.importWithFluxProxy',
         )
       } catch (retryErr) {
         showNotice.error(

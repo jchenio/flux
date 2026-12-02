@@ -19,7 +19,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
-  useClashConfigData,
+  useFluxConfigData,
   useProxiesData,
 } from '@/providers/app-data-context'
 import { getProfiles, readProfileFile, saveProfileFile } from '@/services/cmds'
@@ -65,7 +65,7 @@ export function ConnectionRuleDialog({
 }) {
   const { t } = useTranslation()
   const { proxyView } = useProxiesData()
-  const { clashConfig } = useClashConfigData()
+  const { fluxConfig } = useFluxConfigData()
   const targets = getConnectionRuleTargets(target.metadata)
   const [rootDomain, setRootDomain] = useState<string>()
   const [kind, setKind] = useState<ConnectionRuleKind>(() =>
@@ -452,7 +452,7 @@ export function ConnectionRuleDialog({
             />
           )}
         />
-        {clashConfig && clashConfig.mode !== 'rule' && (
+        {fluxConfig && fluxConfig.mode !== 'rule' && (
           <Alert severity="info" sx={{ mt: 2 }}>
             {t('connections.ruleDialog.ruleModeHint')}
           </Alert>

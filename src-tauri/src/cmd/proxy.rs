@@ -43,7 +43,7 @@ fn runtime_group_order(config: Option<&Mapping>) -> Vec<String> {
         .collect()
 }
 
-/// Mirrors Mihomo: `include-all`/`include-all-providers` replace `use` with every provider, sorted.
+/// Mirrors FluxCore: `include-all`/`include-all-providers` replace `use` with every provider, sorted.
 fn runtime_group_scopes(config: Option<&Mapping>) -> BTreeMap<String, GroupScope> {
     let Some(config) = config else {
         return BTreeMap::new();
@@ -103,8 +103,8 @@ pub async fn get_proxy_view() -> CmdResult<ProxyViewV1> {
     let runtime_group_order = runtime_group_order(latest_runtime.config.as_ref());
     let group_scopes = runtime_group_scopes(latest_runtime.config.as_ref());
 
-    let mihomo = Handle::mihomo();
-    let (proxies, providers) = tokio::join!(mihomo.get_proxies(), mihomo.get_proxy_providers(),);
+    let flux_core = Handle::flux_core();
+    let (proxies, providers) = tokio::join!(flux_core.get_proxies(), flux_core.get_proxy_providers(),);
     let proxies = proxies.stringify_err()?;
 
     Ok(ProxyViewBuilder::build(ProxyViewInput {

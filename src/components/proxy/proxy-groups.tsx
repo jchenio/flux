@@ -21,7 +21,7 @@ import {
 } from '@/components/base'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useProxiesData, useSystemData } from '@/providers/app-data-context'
 import delayManager from '@/services/delay'
 import {
@@ -106,7 +106,7 @@ function useProxyRenderState(
   isChainMode: boolean,
   activeSelectedGroup: string | null,
 ) {
-  const { verge } = useVerge()
+  const { flux } = useFlux()
   const { proxyView } = useProxiesData()
   const {
     renderList,
@@ -129,7 +129,7 @@ function useProxyRenderState(
     [onProxies, setListHeadState],
   )
 
-  const timeout = verge?.default_latency_timeout || 10000
+  const timeout = flux?.default_latency_timeout || 10000
 
   const handleCheckAll = useStableCallback(
     useLockFn(async (groupName: string) => {
@@ -191,7 +191,7 @@ function useProxyRenderState(
   }, [scrollPositionKey])
 
   return {
-    verge,
+    flux,
     renderList,
     onProxies,
     onHeadState,
@@ -394,7 +394,7 @@ function NormalProxyGroups(props: { mode: string }) {
   const { mode } = props
   const stickyListRef = useRef<StickyVirtualListHandle>(null)
   const {
-    verge,
+    flux,
     renderList,
     onProxies,
     onHeadState,
@@ -664,8 +664,8 @@ function NormalProxyGroups(props: { mode: string }) {
         <ProxyGroupNavigator
           proxyGroupNames={proxyGroupNames}
           onGroupLocation={handleGroupLocationByName}
-          enableHoverJump={verge?.enable_hover_jump_navigator ?? true}
-          hoverDelay={verge?.hover_jump_navigator_delay ?? DEFAULT_HOVER_DELAY}
+          enableHoverJump={flux?.enable_hover_jump_navigator ?? true}
+          hoverDelay={flux?.hover_jump_navigator_delay ?? DEFAULT_HOVER_DELAY}
         />
       )}
     </div>

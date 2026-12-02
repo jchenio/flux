@@ -14,7 +14,7 @@ import {
   WindowResizeHandles,
 } from '@/components/layout/window-controller'
 import { useI18n } from '@/hooks/use-i18n'
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import { useWindowDecorations } from '@/hooks/use-window'
 import { useEventBus } from '@/services/bus'
 import { handleNoticeMessage } from '@/services/notice-handlers'
@@ -38,9 +38,9 @@ const Layout = () => {
   const mode = useThemeMode()
   const isDark = mode !== 'light'
   const { theme } = useCustomTheme()
-  const { verge } = useVerge()
-  const { language } = verge ?? {}
-  const navCollapsed = verge?.collapse_navbar ?? false
+  const { flux } = useFlux()
+  const { language } = flux ?? {}
+  const navCollapsed = flux?.collapse_navbar ?? false
   const { switchLanguage } = useI18n()
   const navigate = useNavigate()
   const themeReady = useMemo(() => Boolean(theme), [theme])
@@ -104,7 +104,7 @@ const Layout = () => {
   return (
     <ThemeProvider theme={theme}>
       {/* 左侧底部窗口控制按钮 */}
-      <NoticeManager position={verge?.notice_position} />
+      <NoticeManager position={flux?.notice_position} />
       <ServiceMigrationDialog />
       <SysproxyPrivilegeDialog />
       <Paper

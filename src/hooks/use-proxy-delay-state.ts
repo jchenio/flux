@@ -1,7 +1,7 @@
 import { useLockFn } from 'ahooks'
 import { useCallback, useEffect, useReducer } from 'react'
 
-import { useVerge } from '@/hooks/use-verge'
+import { useFlux } from '@/hooks/use-flux'
 import delayManager, { type DelayUpdate } from '@/services/delay'
 import {
   isInteractableMember,
@@ -43,8 +43,8 @@ export function useProxyDelayState(
   const unresolved = member.kind === 'unresolved'
   const isPreset = unresolved || PRESET_PROXY_NAMES.includes(name)
   const [delayState, setDelayState] = useReducer(identity, INITIAL_DELAY)
-  const { verge } = useVerge()
-  const timeout = verge?.default_latency_timeout || 10000
+  const { flux } = useFlux()
+  const timeout = flux?.default_latency_timeout || 10000
 
   useEffect(() => {
     if (isPreset) return
