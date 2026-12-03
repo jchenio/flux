@@ -1,15 +1,42 @@
-## v1.0.0
-
-- **Flux 首个正式版发布**，内置 FluxCore v1.19.34，支持 Windows、macOS（Apple Silicon / Intel）与 Linux（x64 / ARM64 / ARMv7）全平台。
+<!-- Release-notes skeleton. Entries accumulate in ./Changelog.md as PRs land;
+     before publishing a release, distill them:
+     - user-visible changes only — no dev tooling, CI fixes, or refactors whose
+       effect is already covered by another entry
+     - describe outcomes, not internals: no internal module names, IPC or
+       protocol details, or implementation mechanics — write what the user
+       observes, not how the code achieves it
+     - one line per theme: merge entries that share a root cause
+     - each entry fits a single readable line (about 60 CJK characters); if it
+       overflows, it is packing multiple themes or detail that belongs in the
+       linked issue/PR — split it or drop the detail
+     - line grammar: open with a verb (修复/新增/优化), with the platform
+       first (Windows/macOS/Linux) when the change is platform-specific;
+       merge sub-symptoms as 主题：症状、症状; full-width punctuation,
+       「」 for UI labels, backticks for config keys and commands
+     - omit the redundant suffix 「的问题」; end with the concrete symptom
+       or outcome instead
+     - platform entries sit under their platform heading (bold, emoji
+       prefixed, ordered Windows/macOS/Linux, combined for pairs like
+       macOS/Linux) at the end of their section;
+       scripts-workflow/group_platforms.sh regroups, --check verifies
+     HTML comments are stripped by the update dialog's sanitizer and hidden on
+     GitHub, so they never reach users. -->
+## v1.0.1
 
 <details>
-<summary><strong> ✨ 核心特性 </strong></summary>
+<summary><strong> 🐞 修复问题 </strong></summary>
 
-- 全新 Flux 视觉体系：液态玻璃应用图标、自适应系统托盘图标、深浅双色主题及定制安装器背景
-- 首页控制台升级：顶部 Hero 快捷控制栏，一键切换系统代理、TUN 虚拟网卡与规则／全局／直连模式
-- 全新导航与效率体验：分组式侧边栏、底部实时状态胶囊（模式／SYS／TUN）及全局 `⌘K` / `Ctrl+K` 快捷跳转面板
-- 完整代理工作流：支持 YAML 订阅管理、节点延迟测试与自动重测、链式代理、可视化规则与覆写编辑、WebDAV 配置备份与恢复
-- 实时监控能力：流量速率图、按协议筛选的连接管理、规则查询与内核日志查看
-- 内置应用自动更新与系统服务模式支持
+
+</details>
+
+<details>
+<summary><strong> ✨ 新增功能 </strong></summary>
+
+
+</details>
+
+<details>
+<summary><strong> 🚀 优化改进 </strong></summary>
+
 
 </details>
