@@ -611,7 +611,9 @@ async fn fetch_proxies_with_timeout() -> Result<Proxies> {
 
 async fn select_node_with_timeout(group_name: &str, node: &str) -> Result<()> {
     tokio::time::timeout(FLUX_CORE_OPERATION_TIMEOUT, async {
-        handle::Handle::flux_core().select_node_for_group(group_name, node).await
+        handle::Handle::flux_core()
+            .select_node_for_group(group_name, node)
+            .await
     })
     .await
     .with_context(|| format!("timed out while selecting node [{node}] for group [{group_name}]"))?

@@ -1,10 +1,10 @@
 mod backup;
-mod flux_core;
 mod config;
 mod core_upgrade;
 mod dns;
 mod effects;
 mod executor;
+mod flux_core;
 mod icon;
 mod listener;
 mod profile;
@@ -14,10 +14,10 @@ mod window;
 
 // Re-export all functions from modules
 pub use backup::*;
-pub use flux_core::*;
 pub use config::*;
 pub use core_upgrade::*;
 pub use dns::*;
+pub use flux_core::*;
 pub use icon::*;
 pub use listener::*;
 pub use profile::*;

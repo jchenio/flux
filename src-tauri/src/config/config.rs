@@ -1,4 +1,4 @@
-use super::{IFluxCoreTemp, IProfiles, IFlux, MixedPort};
+use super::{IFlux, IFluxCoreTemp, IProfiles, MixedPort};
 use crate::core::notify::NoticeStatus;
 use crate::{
     config::{PrfItem, profiles_append_item_to_safe, runtime::IRuntime},

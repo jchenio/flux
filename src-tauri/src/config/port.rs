@@ -1,4 +1,4 @@
-use super::{Config, IFluxCoreTemp, IFlux, MixedPort};
+use super::{Config, IFlux, IFluxCoreTemp, MixedPort};
 use crate::core::notify::NoticeStatus;
 use crate::{
     constants::timing,
@@ -321,7 +321,7 @@ mod listener_key_tests {
 #[cfg(test)]
 mod tests {
     use super::configured_listener_ports;
-    use crate::config::{IFluxCoreTemp, IFlux};
+    use crate::config::{IFlux, IFluxCoreTemp};
 
     #[test]
     fn configured_ports_include_disabled_listener_assignments() {

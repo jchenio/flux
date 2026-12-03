@@ -210,9 +210,7 @@ pub fn enforce_before_initialization() -> LaunchDisposition {
         }
         LaunchLocation::Rejected { reason } => {
             let reason = match reason {
-                LaunchRejectionReason::NotInApplicationBundle => {
-                    flux_i18n::t!("launchGuard.notInBundle").into_owned()
-                }
+                LaunchRejectionReason::NotInApplicationBundle => flux_i18n::t!("launchGuard.notInBundle").into_owned(),
                 LaunchRejectionReason::CanonicalizeBundleFailed { error } => {
                     flux_i18n::t!("launchGuard.canonicalizeBundleError").replace("{error}", &error)
                 }
@@ -249,8 +247,7 @@ fn move_and_relaunch(bundle: &Path, home: &Path) -> LaunchDisposition {
         return LaunchDisposition::Exit;
     }
     if let Err(error) = std::fs::create_dir_all(&destination_root) {
-        let message =
-            flux_i18n::t!("launchGuard.createApplicationsDirError").replace("{error}", &error.to_string());
+        let message = flux_i18n::t!("launchGuard.createApplicationsDirError").replace("{error}", &error.to_string());
         show_message(&message);
         return LaunchDisposition::Exit;
     }
@@ -515,8 +512,7 @@ mod tests {
 
     #[test]
     fn translocation_and_missing_bundle_are_rejected_before_side_effects() {
-        let translocated =
-            std::path::Path::new("/private/var/folders/AppTranslocation/Flux.app/Contents/MacOS/flux");
+        let translocated = std::path::Path::new("/private/var/folders/AppTranslocation/Flux.app/Contents/MacOS/flux");
         assert_eq!(
             evaluate_install_location_with_roots(
                 translocated,

@@ -94,6 +94,7 @@ pub fn proxy_aware_error(error: &anyhow::Error) -> CommandFailure {
 // Command modules
 pub mod app;
 pub mod backup;
+pub mod flux_app;
 pub mod flux_core;
 pub mod lightweight;
 pub mod listener;
@@ -107,12 +108,12 @@ pub mod service;
 pub mod system;
 pub mod uwp;
 pub mod validate;
-pub mod flux_app;
 pub mod webdav;
 
 // Re-export all command functions for backwards compatibility
 pub use app::*;
 pub use backup::*;
+pub use flux_app::*;
 pub use flux_core::*;
 pub use lightweight::*;
 pub use listener::*;
@@ -125,7 +126,6 @@ pub use save_profile::*;
 pub use service::*;
 pub use system::*;
 pub use uwp::*;
-pub use flux_app::*;
 pub use webdav::*;
 
 pub trait StringifyErr<T> {

@@ -86,12 +86,7 @@ impl WebDavClient {
                 }
 
                 let config = WebDavConfig {
-                    url: flux
-                        .webdav_url
-                        .clone()
-                        .unwrap_or_default()
-                        .trim_end_matches('/')
-                        .into(),
+                    url: flux.webdav_url.clone().unwrap_or_default().trim_end_matches('/').into(),
                     username: flux.webdav_username.clone().unwrap_or_default(),
                     password: flux.webdav_password.clone().unwrap_or_default(),
                 };

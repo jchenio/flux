@@ -24,9 +24,7 @@ pub(crate) fn report_error(error: &anyhow::Error) {
         ),
         Err(log_error) => {
             eprintln!("[flux] failed to write startup log: {log_error:#}");
-            format!(
-                "Flux could not start.\n\n{detail}\n\nThe diagnostic log could not be written:\n{log_error:#}"
-            )
+            format!("Flux could not start.\n\n{detail}\n\nThe diagnostic log could not be written:\n{log_error:#}")
         }
     };
 

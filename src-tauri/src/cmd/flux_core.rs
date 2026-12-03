@@ -4,7 +4,7 @@ use crate::feat;
 use crate::utils::{dirs, yaml_emitter};
 use crate::{
     cmd::StringifyErr as _,
-    config::{FluxInfo, Config, profiles::profiles_save_file_safe},
+    config::{Config, FluxInfo, profiles::profiles_save_file_safe},
     constants,
     core::{
         CoreManager, handle,

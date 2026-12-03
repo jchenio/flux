@@ -1,5 +1,5 @@
 use crate::{
-    config::{Config, IFluxCoreTemp, IProfiles, IFlux},
+    config::{Config, IFlux, IFluxCoreTemp, IProfiles},
     constants,
     core::handle,
     logging,

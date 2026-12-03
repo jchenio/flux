@@ -18,7 +18,7 @@ use crate::config::dns::{DnsOverrideState, dns_override_source};
 use crate::core::handle::Handle;
 use crate::utils::dirs;
 use crate::{
-    config::{Config, IProfiles, IFlux, PrfItem},
+    config::{Config, IFlux, IProfiles, PrfItem},
     constants,
     utils::tmpl,
 };

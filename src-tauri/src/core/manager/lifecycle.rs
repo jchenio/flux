@@ -207,9 +207,8 @@ where
         return Ok(());
     };
     let refusal = error.downcast_ref::<crate::core::service::ServiceStartRefusal>();
-    let location_refused = refusal.is_some_and(|refusal| {
-        refusal.code == flux_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16
-    });
+    let location_refused = refusal
+        .is_some_and(|refusal| refusal.code == flux_service_ipc::ServiceErrorCode::InvalidInstallLocation as u16);
     if refusal.is_some() && !location_refused {
         return Err(error);
     }

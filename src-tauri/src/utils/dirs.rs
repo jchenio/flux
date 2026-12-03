@@ -198,10 +198,7 @@ fn sidecar_ipc_path_for(app_root: &std::path::Path, _identity: &flux_service_ipc
 }
 
 #[cfg(target_os = "macos")]
-fn sidecar_ipc_path_for(
-    _app_root: &std::path::Path,
-    _identity: &flux_service_ipc::OwnerIdentity,
-) -> Result<PathBuf> {
+fn sidecar_ipc_path_for(_app_root: &std::path::Path, _identity: &flux_service_ipc::OwnerIdentity) -> Result<PathBuf> {
     use std::{ffi::OsStr, os::unix::ffi::OsStrExt as _};
 
     // SAFETY: A null buffer with size zero asks confstr for the required buffer length.
@@ -263,10 +260,7 @@ mod ipc_tests {
         let path = sidecar_ipc_path_for(app_root, &identity);
 
         assert_eq!(path, app_root.join("flux-core.sock"));
-        assert_ne!(
-            path.to_string_lossy(),
-            flux_service_ipc::flux_core_ipc_path(&identity)
-        );
+        assert_ne!(path.to_string_lossy(), flux_service_ipc::flux_core_ipc_path(&identity));
     }
 }
 
@@ -279,8 +273,7 @@ mod ipc_tests {
     #[test]
     fn sidecar_ipc_ignores_long_app_root_and_fits_sockaddr_un() -> anyhow::Result<()> {
         let identity = OwnerIdentity::Unix { uid: 501, gid: 20 };
-        let app_root =
-            Path::new("/Users/support/Library/Application Support/io.github.jchenio.flux.dev");
+        let app_root = Path::new("/Users/support/Library/Application Support/io.github.jchenio.flux.dev");
         let path = sidecar_ipc_path_for(app_root, &identity)?;
 
         assert!(!path.starts_with(app_root));

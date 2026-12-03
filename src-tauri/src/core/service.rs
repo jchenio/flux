@@ -262,10 +262,7 @@ fn path_entry_exists_without_follow(path: &Path) -> std::io::Result<bool> {
 #[cfg(target_os = "macos")]
 static MACOS_SERVICE_INSTALL_MARKERS: LazyLock<Vec<String>> = LazyLock::new(|| {
     vec![
-        format!(
-            "/Library/LaunchDaemons/{}.plist",
-            flux_service_ipc::MACOS_SERVICE_ID
-        ),
+        format!("/Library/LaunchDaemons/{}.plist", flux_service_ipc::MACOS_SERVICE_ID),
         format!(
             "/Library/PrivilegedHelperTools/{}.bundle",
             flux_service_ipc::MACOS_SERVICE_ID
@@ -344,9 +341,7 @@ pub(crate) fn service_stop_reason() -> Result<Option<&'static str>> {
 pub(crate) fn trusted_service_evidence() -> Result<bool> {
     // Without systemd, the installer registers an OpenRC script instead of a unit.
     if !Path::new("/run/systemd/system").exists() && Path::new("/run/openrc").exists() {
-        return Ok(Path::new("/etc/init.d")
-            .join(flux_service_ipc::SERVICE_SLUG)
-            .exists());
+        return Ok(Path::new("/etc/init.d").join(flux_service_ipc::SERVICE_SLUG).exists());
     }
     let unit = format!("{}.service", flux_service_ipc::SERVICE_SLUG);
     let output = StdCommand::new("systemctl")
@@ -452,9 +447,8 @@ fn uninstall_service() -> Result<()> {
 fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
-    let uninstall_path = uninstaller_tool_path(|| {
-        Ok(tauri::utils::platform::current_exe()?.with_file_name("flux-service-uninstall"))
-    })?;
+    let uninstall_path =
+        uninstaller_tool_path(|| Ok(tauri::utils::platform::current_exe()?.with_file_name("flux-service-uninstall")))?;
 
     let elevator = crate::utils::help::linux_elevator();
     let status = if linux_running_as_root() {
@@ -500,8 +494,7 @@ fn linux_running_as_root() -> bool {
 fn uninstall_service() -> Result<()> {
     logging!(info, Type::Service, "uninstall service");
 
-    let uninstall_path =
-        uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("flux-service-uninstall")))?;
+    let uninstall_path = uninstaller_tool_path(|| Ok(dirs::service_path()?.with_file_name("flux-service-uninstall")))?;
 
     let uninstall_shell: String = uninstall_path.to_string_lossy().into_owned();
 

@@ -57,8 +57,7 @@ where
     let Err(error) = installation else {
         return Ok(ServiceInstallOutcome::Installed);
     };
-    let Some(failure) = error.downcast_ref::<flux_service_ipc::management::InstallationVerificationError>()
-    else {
+    let Some(failure) = error.downcast_ref::<flux_service_ipc::management::InstallationVerificationError>() else {
         return Err(proxy_aware_coded_error(&error, error_code));
     };
     let reasons = failure

@@ -1,4 +1,4 @@
-use crate::config::{IProfilePreview, IProfiles, IFlux};
+use crate::config::{IFlux, IProfilePreview, IProfiles};
 use crate::core::lightweight;
 use crate::core::tray::menu_def::TrayAction;
 use crate::process::AsyncHandler;

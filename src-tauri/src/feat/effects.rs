@@ -192,10 +192,7 @@ mod tests {
         assert_eq!(flux_effects(&IFlux::default()).before_commit, Effects::new());
 
         let cases: [(IFlux, &[Effect]); 9] = [
-            (
-                flux_patch(|p| p.flux_mixed_port = Some(27899)),
-                &[Effect::RestartCore],
-            ),
+            (flux_patch(|p| p.flux_mixed_port = Some(27899)), &[Effect::RestartCore]),
             (
                 flux_patch(|p| p.language = Some("zh".into())),
                 &[Effect::TrayMenu, Effect::TrayTooltip, Effect::Language],
@@ -298,7 +295,7 @@ mod tests {
         ];
         for (patch, expected) in cases {
             assert_eq!(
-                flux_effects(&patch).before_commit,
+                flux_effects_core(&patch).before_commit,
                 expected.iter().copied().collect::<Effects>(),
                 "flux mapping drifted for {expected:?}"
             );

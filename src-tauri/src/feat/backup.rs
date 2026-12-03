@@ -1,9 +1,9 @@
 use crate::{
-    config::{Config, IFluxCoreTemp, IProfiles, IFlux},
+    config::{Config, IFlux, IFluxCoreTemp, IProfiles},
     core::{CoreManager, auto_backup, backup, proxy_control, proxy_control::SystemProxyStateUnknown},
     process::AsyncHandler,
     utils::{
-        dirs::{PathBufExec as _, app_home_dir, local_backup_dir, flux_path},
+        dirs::{PathBufExec as _, app_home_dir, flux_path, local_backup_dir},
         help,
     },
 };
@@ -422,7 +422,7 @@ mod tests {
     use crate::config::IFlux;
 
     #[test]
-    fn migrates_legacy_verge_keys_and_core_names() {
+    fn migrates_legacy_verge_keys_and_core_names() -> anyhow::Result<()> {
         let legacy = "\
 clash_core: verge-mihomo-alpha
 verge_mixed_port: 7898
@@ -431,13 +431,14 @@ verge_socks_enabled: true
 verge_port: 7890
 verge_http_enabled: true
 ";
-        let migrated = migrate_legacy_verge_yaml(legacy).expect("migration should succeed");
-        let parsed: IFlux = serde_yaml_ng::from_str(&migrated).expect("migrated yaml should parse as IFlux");
+        let migrated = migrate_legacy_verge_yaml(legacy)?;
+        let parsed: IFlux = serde_yaml_ng::from_str(&migrated)?;
         assert_eq!(parsed.flux_core.as_deref(), Some("flux-core-alpha"));
         assert_eq!(parsed.flux_mixed_port, Some(7898));
         assert_eq!(parsed.flux_socks_port, Some(7899));
         assert_eq!(parsed.flux_socks_enabled, Some(true));
         assert_eq!(parsed.flux_port, Some(7890));
         assert_eq!(parsed.flux_http_enabled, Some(true));
+        Ok(())
     }
 }
