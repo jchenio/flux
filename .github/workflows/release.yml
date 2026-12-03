@@ -132,9 +132,6 @@ jobs:
           ### FAQ
           - [常见问题](https://github.com/jchenio/flux#faq)
 
-          ### 稳定机场VPN推荐
-          - [狗狗加速](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
           Created at ${{ env.BUILDTIME }}.
           EOF
 
@@ -417,10 +414,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "$RELEASE_TAG" \
-            target/${{ matrix.target }}/release/bundle/deb/*.deb \
-            target/${{ matrix.target }}/release/bundle/rpm/*.rpm \
-            --clobber
+          shopt -s nullglob
+          files=(
+            target/${{ matrix.target }}/release/bundle/deb/*.deb
+            target/${{ matrix.target }}/release/bundle/deb/*.deb.sig
+            target/${{ matrix.target }}/release/bundle/rpm/*.rpm
+            target/${{ matrix.target }}/release/bundle/rpm/*.rpm.sig
+          )
+          gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
 
   release-for-fixed-webview2:
     name: Release Build for Fixed WebView2
@@ -595,7 +596,7 @@ jobs:
   release-update-for-fixed-webview2:
     if: ${{ needs.update_tag.outputs.channel == 'stable' }}
     runs-on: ubuntu-latest
-    needs: [update_tag]
+    needs: [update_tag, release-update]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -646,7 +647,7 @@ jobs:
           token: ${{ secrets.WINGET_TOKEN  }}
 
   notify-telegram:
-    if: ${{ !cancelled() && needs.update_tag.outputs.channel == 'stable' && needs.release-update.result == 'success' && needs.release-update-for-fixed-webview2.result == 'success' && (needs.submit-to-winget.result == 'success' || needs.submit-to-winget.result == 'skipped') }}
+    if: ${{ !cancelled() && vars.TELEGRAM_RELEASE_CHAT_ID != '' && needs.update_tag.outputs.channel == 'stable' && needs.release-update.result == 'success' && needs.release-update-for-fixed-webview2.result == 'success' && (needs.submit-to-winget.result == 'success' || needs.submit-to-winget.result == 'skipped') }}
     name: Notify Telegram
     runs-on: ubuntu-latest
     needs:
@@ -724,9 +725,6 @@ jobs:
 
           ### FAQ
           - [常见问题](https://github.com/jchenio/flux#faq)
-
-          ### 稳定机场VPN推荐
-          - [狗狗加速](https://cvr.dginv.click/#/register?code=oaxsAGo6)
 
           Created at ${{ env.BUILDTIME }}.
           EOF

@@ -27,10 +27,9 @@
       "dialog": false,
       "endpoints": [
         "https://github.com/jchenio/flux/releases/download/updater/update-fixed-webview2.json",
-        "https://update.hwdns.net/https://github.com/jchenio/flux/releases/download/updater/update-fixed-webview2-proxy.json",
         "https://gh-proxy.org/https://github.com/jchenio/flux/releases/download/updater/update-fixed-webview2-proxy.json"
       ],
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQyOEMyRjBCQkVGOUJEREYKUldUZnZmbStDeStNMHU5Mmo1N24xQXZwSVRYbXA2NUpzZE5oVzlqeS9Bc0t6RVV4MmtwVjBZaHgK"
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDM3OEI2MjNCMENEQ0FGRDcKUldUWHI5d01PMktMTnpZQit5bU04SGlkM1pxbitFYW5OZWIvVFhsMGFMakNOWkJrbWcyNXAxQ3AK"
     }
   }
 }

@@ -181,7 +181,7 @@ async function processRelease(github, options, tag, isAlpha) {
         updateData.platforms['linux-x86'].signature = sig
         updateData.platforms['linux-x86-deb'].signature = sig
         updateData.platforms['linux-i686'].signature = sig
-        updateData.platforms['linux-i686-deb'].signature = browser_download_url
+        updateData.platforms['linux-i686-deb'].signature = sig
       }
       if (name.endsWith('i386.rpm')) {
         updateData.platforms['linux-x86-rpm'].url = browser_download_url
@@ -259,8 +259,7 @@ async function processRelease(github, options, tag, isAlpha) {
 
     Object.entries(updateDataNew.platforms).forEach(([key, value]) => {
       if (value.url) {
-        updateDataNew.platforms[key].url =
-          `https://update.hwdns.net/${value.url}`
+        updateDataNew.platforms[key].url = `https://gh-proxy.org/${value.url}`
       } else {
         console.log(`[Error]: updateDataNew.platforms.${key} is null`)
       }
