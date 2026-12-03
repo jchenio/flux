@@ -6,7 +6,7 @@
 </h1>
 
 <h3 align="center">
-A desktop proxy GUI built with <a href="https://github.com/tauri-apps/tauri">Tauri</a> (forked from <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
+A modern, cross-platform desktop proxy GUI built with <a href="https://github.com/tauri-apps/tauri">Tauri 2</a> and Rust.
 </h3>
 
 <p align="center">
@@ -29,74 +29,37 @@ A desktop proxy GUI built with <a href="https://github.com/tauri-apps/tauri">Tau
 
 ## Install
 
-Visit the [Release page](https://github.com/jchenio/flux/releases) to download the installer that matches your platform.<br>
-We provide packages for Windows (x64/x86), Linux (x64/arm64), and macOS 10.15+ (Intel/Apple).
+Visit the [Release page](https://github.com/jchenio/flux/releases) to download the installer for your platform.
 
-#### Choosing a Release Channel
+Supports Windows (`x64` / `arm64`), Linux (`x64` / `arm64`), and macOS 11+ (`Apple Silicon` / `Intel`).
 
-| Channel     | Description                                                           | Link                                                                                   |
-| :---------- | :-------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| Stable      | Official builds with high reliability, ideal for daily use.           | [Release](https://github.com/jchenio/flux/releases)                 |
-| Alpha (EOL) | Legacy builds used to validate the publish pipeline.                  | [Alpha](https://github.com/jchenio/flux/releases/tag/alpha)         |
-| AutoBuild   | Rolling builds for testing and feedback. Expect experimental changes. | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
+| Channel   | Description                                                    | Link                                                                |
+| :-------- | :------------------------------------------------------------- | :------------------------------------------------------------------ |
+| Stable    | Official releases with high reliability, ideal for daily use.  | [Release](https://github.com/jchenio/flux/releases)                 |
+| AutoBuild | Rolling builds with the latest features and improvements.      | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
-#### Installation Guides & FAQ
-
-Read the [project documentation](https://github.com/jchenio/flux#faq) for install steps, troubleshooting, and frequently asked questions.
-
-
----
-
-## Promotion
-
-### ✈️ [Doggygo VPN — A Technical-Grade Proxy Service](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
-🚀 A high-performance, overseas, technical-grade proxy service offering free trials and discounted plans, fully unlocking streaming platforms and AI services. The world’s first provider to adopt the **QUIC protocol**.
-
-🎁 Register via the **Flux exclusive invitation link** to receive **3 days of free trial**, with **1GB traffic per day**: 👉 [Register here](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
-#### **Core Advantages:**
-
-- 📱 Self-developed iOS client (the industry’s “only one”), with technology proven in production and **significant ongoing R&D investment**
-- 🧑‍💻 **12-hour live customer support** (also assists with Flux usage issues)
-- 💰 Discounted plans at **only CNY 21 per month, 160GB traffic, 20% off with annual billing**
-- 🌍 Overseas team, no risk of shutdown or exit scams, with up to **50% referral commission**
-- ⚙️ **Cluster-based load balancing** architecture with **real-time load monitoring and elastic scaling**, high-speed dedicated lines (compatible with legacy clients), ultra-low latency, unaffected by peak hours, **4K streaming loads instantly**
-- ⚡ The world’s first **QUIC-protocol-based proxy service**, now featuring faster **QUIC-family protocols** (best paired with the Flux client)
-- 🎬 Unlocks **streaming platforms and mainstream AI services**
-
-🌐 Official Website: 👉 [https://狗狗加速.com](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
-### 🤖 [GPTKefu — AI-Powered Customer Service Platform Deeply Integrated with Crisp](https://gptkefu.com)
-
-- 🧠 Deep understanding of full conversation context + image recognition, automatically providing professional and precise replies — no more robotic responses.
-- ♾️ **Unlimited replies**, no quota anxiety — unlike other AI customer service products that charge per message.
-- 💬 Pre-sales inquiries, after-sales support, complex Q&A — covers all scenarios effortlessly, with real user cases to prove it.
-- ⚡ 3-minute setup, zero learning curve — instantly boost customer service efficiency and satisfaction.
-- 🎁 Free 14-day trial of the Premium plan — try before you pay: 👉 [Start Free Trial](https://gptkefu.com)
-- 📢 AI Customer Service TG Channel: [@crisp_ai](https://t.me/crisp_ai)
-
----
+See the [FAQ](#faq) below for troubleshooting and common questions.
 
 ## Features
 
-- Built on high-performance Rust with the Tauri 2 framework
-- Ships with the embedded [mihomo](https://github.com/MetaCubeX/mihomo) core and supports switching to the `Alpha` channel
-- Clean, polished UI with theme color controls, proxy group/tray icons, and `CSS Injection`
-- Enhanced profile management (Merge and Script helpers) with configuration syntax hints
-- System proxy controls, guard mode, and `TUN` (virtual network adapter) support
-- Visual editors for nodes and rules
-- WebDAV-based backup and sync for configurations
+- **Fast & Native**: Built with Rust and Tauri 2 for low overhead and responsive desktop performance.
+- **Refined Interface**: Crafted Dark & Light themes, customizable colors and `CSS Injection`, top hero quick-control bar, grouped navigation, and persistent status capsule.
+- **Keyboard-First Workflows**: Global `⌘K / Ctrl+K` command palette for instant navigation and toggles, plus `/` search focus, node pinning, and one-click unavailable node filtering.
+- **Complete Network Controls**: Seamless `Rule / Global / Direct` mode switching, System Proxy with guard mode, `TUN` virtual network interface, and system service mode.
+- **Profile Management & Extensions**: Subscription URL import, drag-and-drop local YAML files, visual editors for proxies/rules, and Merge / Script enhancement pipelines.
+- **Backup & Sync**: Local configuration snapshots and WebDAV cloud backup & restore.
 
-### FAQ
+## FAQ
 
-See the [FAQ page](https://github.com/jchenio/flux#faq) for platform-specific guidance.
+- **Where are configuration files and logs stored?** Open **Settings → Open Conf Dir / Open Logs Dir** in the app (default directory: `io.github.jchenio.flux` under your system app-data folder).
+- **How do I back up and restore settings?** Use **Settings → Backup Setting** for local snapshots or WebDAV sync.
+- **Need help?** Please open an issue on [GitHub Issues](https://github.com/jchenio/flux/issues).
 
 ## Development
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed contribution guidelines.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for detailed guidelines.
 
-After installing all **Tauri** prerequisites, run the development shell with:
+After installing the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/), run:
 
 ```shell
 pnpm i
@@ -104,26 +67,23 @@ pnpm run prebuild
 pnpm dev
 ```
 
+`pnpm dev` uses an isolated `.dev` application data directory so your daily configuration stays untouched.
+
 ## Contributions
 
 Issues and pull requests are welcome!
 
-## Acknowledgement
+## Tech Stack
 
-Flux builds on or draws inspiration from these projects:
-
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Tauri-based Clash Verge GUI for Windows, macOS, and Linux.
-- [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, more secure desktop apps with a web frontend.
-- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel written in Go.
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel written in Go.
-- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Clash GUI for Windows and macOS.
-- [vitejs/vite](https://github.com/vitejs/vite): Next-generation frontend tooling with blazing-fast DX.
+- [Tauri](https://github.com/tauri-apps/tauri) — Lightweight cross-platform desktop framework
+- [Rust](https://www.rust-lang.org) — High-performance core and service runtime
+- [React](https://react.dev) & [Vite](https://github.com/vitejs/vite) — Modern frontend architecture and bundler
+- [Material UI](https://mui.com) — UI components and theming engine
 
 ## Privacy
 
-Flux does not collect any user data; configuration and logs stay on
-your own device. See the [Privacy Policy](../PRIVACY.md) for details.
+Flux is strictly local-first and collects zero user data. All profiles, settings, and logs remain on your own device. See the [Privacy Policy](../PRIVACY.md) for details.
 
 ## License
 
-GPL-3.0 License. See the [license file](../LICENSE) for details.
+GPL-3.0 License. See [LICENSE](../LICENSE) for details.

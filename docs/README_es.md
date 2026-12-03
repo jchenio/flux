@@ -6,11 +6,11 @@
 </h1>
 
 <h3 align="center">
-Una interfaz gráfica de proxy basada en <a href="https://github.com/tauri-apps/tauri">Tauri</a> (bifurcación de <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
+Cliente gráfico de proxy multiplataforma moderno, desarrollado con <a href="https://github.com/tauri-apps/tauri">Tauri 2</a> y Rust.
 </h3>
 
 <p align="center">
-  Idiomas:
+  Languages:
   <a href="./README_en.md">English</a> ·
   <a href="./README_es.md">Español</a> ·
   <a href="./README_fa.md">فارسی</a> ·
@@ -23,74 +23,32 @@ Una interfaz gráfica de proxy basada en <a href="https://github.com/tauri-apps/
 
 ## Vista previa
 
-| Oscuro                              | Claro                               |
-| ----------------------------------- | ----------------------------------- |
-| ![Vista oscura](./preview_dark.png) | ![Vista clara](./preview_light.png) |
+| Oscuro                                | Claro                                 |
+| ------------------------------------- | ------------------------------------- |
+| ![Vista oscura](./preview_dark.png)   | ![Vista clara](./preview_light.png)   |
 
 ## Instalación
 
-Visita la [página de lanzamientos](https://github.com/jchenio/flux/releases) y descarga el instalador que corresponda a tu plataforma.<br>
-Ofrecemos paquetes para Windows (x64/x86), Linux (x64/arm64) y macOS 10.15+ (Intel/Apple).
+Descarga el instalador correspondiente a tu sistema en la [página de Releases](https://github.com/jchenio/flux/releases).
 
-#### Cómo elegir el canal de lanzamiento
+Compatible con Windows (`x64` / `arm64`), Linux (`x64` / `arm64`) y macOS 11+ (`Apple Silicon` / `Intel`).
 
-| Canal       | Descripción                                                                    | Enlace                                                                                 |
-| :---------- | :----------------------------------------------------------------------------- | :------------------------------------------------------------------------------------- |
-| Stable      | Compilaciones oficiales de alta fiabilidad; ideales para el uso diario.        | [Release](https://github.com/jchenio/flux/releases)                 |
-| Alpha (EOL) | Compilaciones heredadas usadas para validar el flujo de publicación.           | [Alpha](https://github.com/jchenio/flux/releases/tag/alpha)         |
-| AutoBuild   | Compilaciones continuas para pruebas y retroalimentación. Espera cambios beta. | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
+| Canal     | Descripción                                             | Enlace                                                              |
+| :-------- | :------------------------------------------------------ | :------------------------------------------------------------------ |
+| Stable    | Versiones estables recomendadas para el uso diario.     | [Release](https://github.com/jchenio/flux/releases)                 |
+| AutoBuild | Compilaciones continuas con las mejoras más recientes.  | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
-#### Guías de instalación y preguntas frecuentes
+## Características
 
-Consulta la [documentación del proyecto](https://github.com/jchenio/flux#faq) para encontrar los pasos de instalación, solución de problemas y preguntas frecuentes.
-
-
----
-
-## Promociones
-
-#### [Doggygo VPN — Acelerador global orientado al rendimiento](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
-- Servicio internacional de alto rendimiento con prueba gratuita, planes con descuento, desbloqueo de streaming y soporte de protocolo Hysteria de primera clase.
-- Regístrate mediante el enlace exclusivo de Flux y obtén una prueba de 3 días con 1 GB de tráfico diario: [Regístrate](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-- Cupón exclusivo de 20% de descuento para usuarios de Flux: `flux20` (limitado a 500 usos)
-- Plan promocional desde ¥15.8 al mes con 160 GB, más 20% de descuento adicional por pago anual
-- Equipo ubicado en el extranjero para un servicio confiable, con hasta 50% de comisión compartida
-- Clústeres balanceados con rutas dedicadas de alta velocidad (compatibles con clientes antiguos), latencia extremadamente baja, reproducción 4K sin interrupciones
-- Primer proveedor global con **protocolo QUIC**, ahora con protocolos de la familia QUIC más rápidos (ideal para el cliente Flux)
-- Desbloquea servicios de streaming y acceso a ChatGPT
-- Sitio oficial: [https://狗狗加速.com](https://cvr.dginv.click/#/register?code=oaxsAGo6)
-
-### 🤖 [GPTKefu — Plataforma de atención al cliente con IA integrada con Crisp](https://gptkefu.com)
-
-- 🧠 Comprensión profunda del contexto completo de la conversación + reconocimiento de imágenes, respuestas profesionales y precisas de forma automática, sin respuestas robóticas.
-- ♾️ **Respuestas ilimitadas**, sin preocupaciones por cuotas — a diferencia de otros productos de IA que cobran por mensaje.
-- 💬 Consultas preventa, soporte postventa, resolución de problemas complejos — cubre todos los escenarios con facilidad, con casos reales verificados.
-- ⚡ Configuración en 3 minutos, sin curva de aprendizaje — mejora al instante la eficiencia y la satisfacción del cliente.
-- 🎁 Prueba gratuita de 14 días del plan Premium — prueba antes de pagar: 👉 [Probar gratis](https://gptkefu.com)
-- 📢 Canal TG de atención al cliente IA: [@crisp_ai](https://t.me/crisp_ai)
-
----
-
-## Funciones
-
-- Basado en Rust de alto rendimiento y en el framework Tauri 2
-- Incluye el núcleo integrado [mihomo](https://github.com/MetaCubeX/mihomo) y permite cambiar al canal `Alpha`
-- Interfaz limpia y elegante con controles de color de tema, iconos de grupos proxy/bandeja y `CSS Injection`
-- Gestión avanzada de perfiles (herramientas Merge y Script) con sugerencias de sintaxis para configuraciones
-- Control del proxy del sistema, modo guardián y soporte para `TUN` (adaptador de red virtual)
-- Editores visuales para nodos y reglas
-- Copias de seguridad y sincronización mediante WebDAV
-
-### Preguntas frecuentes
-
-Visita la [página de FAQ](https://github.com/jchenio/flux#faq) para obtener instrucciones específicas por plataforma.
+- **Rendimiento nativo**: Construido con Rust y Tauri 2 para un consumo mínimo y respuesta inmediata.
+- **Interfaz cuidada**: Temas oscuro y claro, personalización de colores, `CSS Injection`, barra superior de control rápido, navegación agrupada y cápsula de estado.
+- **Flujo con teclado**: Paleta global `⌘K / Ctrl+K`, atajo `/` para filtrar nodos, fijado de nodos favoritos y ocultado de nodos no disponibles.
+- **Control total de red**: Cambio rápido entre `Rule / Global / Direct`, proxy del sistema con protección y modo `TUN`.
+- **Gestión de perfiles y copias de seguridad**: Importación de suscripciones, archivos YAML locales, editores visuales y sincronización mediante WebDAV.
 
 ## Desarrollo
 
-Consulta [CONTRIBUTING.md](../CONTRIBUTING.md) para conocer las pautas de contribución.
-
-Después de instalar todos los requisitos de **Tauri**, ejecuta el entorno de desarrollo con:
+Consulta [CONTRIBUTING.md](../CONTRIBUTING.md) para más detalles.
 
 ```shell
 pnpm i
@@ -98,21 +56,10 @@ pnpm run prebuild
 pnpm dev
 ```
 
-## Contribuciones
+## Privacidad
 
-Se agradecen los issues y pull requests.
-
-## Agradecimientos
-
-Flux se basa en, o se inspira en, los siguientes proyectos:
-
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): Interfaz gráfica para Flux basada en Tauri. Compatible con Windows, macOS y Linux.
-- [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Construye aplicaciones de escritorio más pequeñas, rápidas y seguras con un frontend web.
-- [Dreamacro/clash](https://github.com/Dreamacro/clash): Túnel basado en reglas escrito en Go.
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): Túnel basado en reglas escrito en Go.
-- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): Interfaz de Clash para Windows y macOS.
-- [vitejs/vite](https://github.com/vitejs/vite): Herramientas de frontend de nueva generación con una experiencia rapidísima.
+Flux no recopila ningún dato personal; toda la configuración y los registros permanecen localmente en tu dispositivo. Consulta la [Política de privacidad](../PRIVACY.md).
 
 ## Licencia
 
-Licencia GPL-3.0. Consulta el [archivo de licencia](../LICENSE) para más detalles.
+Licencia GPL-3.0. Consulta [LICENSE](../LICENSE).

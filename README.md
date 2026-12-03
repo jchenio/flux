@@ -6,7 +6,7 @@
 </h1>
 
 <h3 align="center">
-A desktop proxy GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri</a> (forked from <a href="https://github.com/clash-verge-rev/clash-verge-rev">Clash Verge Rev</a>, GPL-3.0).
+基于 <a href="https://github.com/tauri-apps/tauri">Tauri 2</a> 与 Rust 构建的现代化跨平台代理桌面客户端。
 </h3>
 
 <p align="center">
@@ -25,79 +25,43 @@ A desktop proxy GUI based on <a href="https://github.com/tauri-apps/tauri">Tauri
 
 | Dark                             | Light                             |
 | -------------------------------- | --------------------------------- |
-| ![预览](./docs/preview_dark.png) | ![预览](./docs/preview_light.png) |
+| ![深色主题预览](./docs/preview_dark.png) | ![浅色主题预览](./docs/preview_light.png) |
 
 ## Install
 
-请到发布页面下载对应的安装包：[Release page](https://github.com/jchenio/flux/releases)<br>
-Go to the [Release page](https://github.com/jchenio/flux/releases) to download the corresponding installation package<br>
-Supports Windows (x64/x86), Linux (x64/arm64) and macOS 11+ (intel/apple).
-支持 Windows (x64/x86)、Linux (x64/arm64) 和 macOS 11+ (intel/apple)。
+请前往 [Release 页面](https://github.com/jchenio/flux/releases) 下载对应平台的安装包。
 
-#### 我应当怎样选择发行版
+支持 Windows (`x64` / `arm64`)、Linux (`x64` / `arm64`) 和 macOS 11+ (`Apple Silicon` / `Intel`)。
 
-| 版本        | 特征                                     | 链接                                                                                   |
-| :---------- | :--------------------------------------- | :------------------------------------------------------------------------------------- |
-| Stable      | 正式版，高可靠性，适合日常使用。         | [Release](https://github.com/jchenio/flux/releases)                 |
-| Alpha(废弃) | 测试发布流程。                           | [Alpha](https://github.com/jchenio/flux/releases/tag/alpha)         |
-| AutoBuild   | 滚动更新版，适合测试反馈，可能存在缺陷。 | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
+| 发行通道  | 说明                                 | 链接                                                                 |
+| :-------- | :----------------------------------- | :------------------------------------------------------------------- |
+| Stable    | 正式稳定版，适合日常使用。           | [Release](https://github.com/jchenio/flux/releases)                  |
+| AutoBuild | 滚动构建版，包含最新体验与功能更新。 | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild)  |
 
-#### 安装说明与常见问题请见下方 [FAQ](#faq)
-
----
-
-## Promotion
-
-### ✈️ [AI云边 -- 全新架构机场 ClaudeBorder](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
-
-🔥热销中使用本链接注册即送 **3 天免费试用**，每日 **1GB 流量**：👉 [点此注册](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
-
-#### AI云边 -- 全新架构机场。
-
-- 💻 多次**技术迭代后**全新亮相。
-- 🗺 全**高速稳定**正价节点。
-- 🌏 **海外团队**，不跑路
-- 🚀 线路**冗余**设计，**自动化运维**对抗各类封锁
-- 👨‍🦲 团队架构师为**大厂**网络架构师
-- 💰 极致**稳定**，亲民价**价格**
-- 🌐 全面支持**流媒体及各AI访问**
-- 🙋 7*12小时真人客服。解决您的各类问题。
-
-🌐 官网：👉 [https://www.claudeborder.com](https://cruise.54678999.xyz/#/register?code=58q5UJZc)
-
-### 🤖 [GPTKefu —— 与 Crisp 深度整合的 AI 智能客服平台](https://gptkefu.com)
-
-- 🧠 深度理解完整对话上下文 + 图片识别，自动给出专业、精准的回复，告别机械式客服。
-- ♾️ **不限回答数量**，无额度焦虑，区别于其他按条计费的 AI 客服产品。
-- 💬 售前咨询、售后服务、复杂问题解答，全场景轻松覆盖，真实用户案例已验证效果。
-- ⚡ 3 分钟极速接入，零门槛上手，即刻提升客服效率与客户满意度。
-- 🎁 高级套餐免费试用 14 天，先体验后付费：👉 [立即试用](https://gptkefu.com)
-- 📢 智能客服TG 频道：[@crisp_ai](https://t.me/crisp_ai)
-
----
+安装说明与常见问题请参考下方 [FAQ](#faq)。
 
 ## Features
 
-- 基于性能强劲的 Rust 和 Tauri 2 框架
-- 内置[mihomo](https://github.com/MetaCubeX/mihomo)内核，并支持切换 `Alpha` 版本内核。
-- 简洁美观的用户界面，支持自定义主题颜色、代理组/托盘图标以及 `CSS Injection`。
-- 配置文件管理和增强（Merge 和 Script），配置文件语法提示。
-- 系统代理和守卫、`TUN(虚拟网卡)` 模式。
-- 可视化节点和规则编辑
-- WebDav 配置备份和同步
+- **高性能跨平台架构**：基于 Rust 与 Tauri 2 构建，轻量流畅、原生桌面体验。
+- **现代化工作台界面**：内置深色/浅色主题、自定义主题配色与 `CSS Injection`；支持顶部快捷控制栏、侧边栏分组导航与底部常驻状态胶囊。
+- **高效键盘操作**：全局 `⌘K / Ctrl+K` 命令面板快速跳转与切换模式，节点页支持 `/` 快捷键聚焦搜索、收藏置顶与一键隐藏不可用节点。
+- **完善的代理与网络接管**：支持 `Rule / Global / Direct` 模式切换、系统代理守卫、`TUN` 虚拟网卡模式与服务模式。
+- **配置管理与增强**：支持订阅导入、拖拽本地 YAML、可视化节点/规则编辑，以及全局与单配置的 Merge / Script 增强扩展。
+- **备份与同步**：支持本地配置快照与 WebDAV 云端备份恢复。
 
-### FAQ
+## FAQ
 
 - **配置与日志目录在哪里？** 在应用内打开「设置 → 应用目录 / 日志目录」（默认位于系统应用数据目录下的 `io.github.jchenio.flux`）。
-- **Windows 服务模式权限或核心校验回退怎么办？** 请以管理员权限重新安装 Flux（或通过「设置 → 服务模式」重新安装服务），并确保安装目录与核心文件仅对管理员可写、未被第三方安全软件拦截。
-- **如何从旧版备份迁移？** 在「设置 → 备份」中选择本地或 WebDAV 备份恢复即可，Flux 会自动迁移旧版 `verge.yaml` 中的端口与内核配置。
-- **遇到其他问题？** 请先查看 [GitHub Issues](https://github.com/jchenio/flux/issues)。
+- **macOS 首次打开本地或未签名构建提示“无法验证开发者”？** 右键点击 `Flux.app` 选择「打开」，或在「系统设置 → 隐私与安全性」中允许运行。
+- **Windows 服务模式权限或核心校验回退怎么办？** 请以管理员权限重新安装 Flux（或在「设置 → 系统设置」中重新安装系统服务），并确保安装目录未被第三方安全软件拦截。
+- **如何备份与恢复配置？** 在「设置 → 备份设置」中支持本地备份和 WebDAV 同步，可一键恢复配置。
+- **遇到其他问题？** 欢迎在 [GitHub Issues](https://github.com/jchenio/flux/issues) 反馈。
 
 ## Development
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for more details.
+更多贡献与构建说明请查看 [CONTRIBUTING.md](./CONTRIBUTING.md)。
 
-To run the development server, execute the following commands after all prerequisites for **Tauri** are installed:
+安装好 [Tauri 前置依赖](https://v2.tauri.app/start/prerequisites/) 后，可执行以下命令启动开发模式：
 
 ```shell
 pnpm i
@@ -105,33 +69,23 @@ pnpm run prebuild
 pnpm dev
 ```
 
-`pnpm dev` runs the desktop app in debug mode against the single Service
-channel: an installed service is reused, and an uninstalled one keeps the app
-in Sidecar mode. Debug sessions keep their profiles and settings in the
-isolated `.dev` application data directory.
+`pnpm dev` 会在独立的 `.dev` 数据目录中启动调试实例，不会影响日常使用的配置与数据。
 
 ## Contributions
 
-Issue and PR welcome!
+欢迎提交 Issue 与 Pull Request 一起完善 Flux！
 
-## Acknowledgement
+## Tech Stack
 
-Flux was based on or inspired by these projects and so on:
-
-- [zzzgydi/clash-verge](https://github.com/zzzgydi/clash-verge): A Clash Verge GUI based on tauri. Supports Windows, macOS and Linux.
-- [tauri-apps/tauri](https://github.com/tauri-apps/tauri): Build smaller, faster, and more secure desktop applications with a web frontend.
-- [Dreamacro/clash](https://github.com/Dreamacro/clash): A rule-based tunnel in Go.
-- [MetaCubeX/mihomo](https://github.com/MetaCubeX/mihomo): A rule-based tunnel in Go.
-- [Fndroid/clash_for_windows_pkg](https://github.com/Fndroid/clash_for_windows_pkg): A Windows/macOS GUI based on Clash.
-- [vitejs/vite](https://github.com/vitejs/vite): Next generation frontend tooling. It's fast!
+- [Tauri](https://github.com/tauri-apps/tauri) — 轻量级跨平台桌面应用框架
+- [Rust](https://www.rust-lang.org) — 高性能底层与系统服务运行时
+- [React](https://react.dev) & [Vite](https://github.com/vitejs/vite) — 现代化前端框架与构建工具
+- [Material UI](https://mui.com) — 组件系统与主题引擎
 
 ## Privacy
 
-Flux 不收集任何用户数据，配置与日志仅保存在本地。详见[隐私政策](./PRIVACY.md)。
-
-Flux does not collect any user data; configuration and logs stay on
-your own device. See the [Privacy Policy](./PRIVACY.md) for details.
+Flux 坚持本地优先原则，不收集、不上传任何用户数据，配置与日志均仅保存在您的本机设备上。详见 [隐私政策](./PRIVACY.md)。
 
 ## License
 
-GPL-3.0 License. See [License here](./LICENSE) for details.
+基于 GPL-3.0 协议开源，详见 [LICENSE](./LICENSE)。
