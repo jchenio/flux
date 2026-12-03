@@ -38,6 +38,8 @@ Windows (`x64` / `arm64`)、Linux (`x64` / `arm64`)、macOS 11+ (`Apple Silicon`
 | Stable     | 日常利用に適した安定版リリース。     | [Release](https://github.com/jchenio/flux/releases)                 |
 | AutoBuild  | 最新の改善を含むローリングビルド。   | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
+> **macOS**: `Flux.app` をアプリケーションフォルダへ移動後、「壊れているため開けません」または「開発元を確認できない」と表示された場合は、ターミナルで `xattr -cr /Applications/Flux.app` を実行してから起動してください。
+
 ## 主な機能
 
 - **軽量・高速なネイティブ体験**：Rust と Tauri 2 による高いパフォーマンス。

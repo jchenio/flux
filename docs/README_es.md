@@ -38,6 +38,8 @@ Compatible con Windows (`x64` / `arm64`), Linux (`x64` / `arm64`) y macOS 11+ (`
 | Stable    | Versiones estables recomendadas para el uso diario.     | [Release](https://github.com/jchenio/flux/releases)                 |
 | AutoBuild | Compilaciones continuas con las mejoras más recientes.  | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
+> **macOS**: Si aparece el aviso de aplicación dañada o desarrollador no verificado tras mover `Flux.app` a Aplicaciones, ejecuta `xattr -cr /Applications/Flux.app` en Terminal y vuelve a abrirla.
+
 ## Características
 
 - **Rendimiento nativo**: Construido con Rust y Tauri 2 para un consumo mínimo y respuesta inmediata.

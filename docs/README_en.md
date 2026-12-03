@@ -52,6 +52,7 @@ See the [FAQ](#faq) below for troubleshooting and common questions.
 ## FAQ
 
 - **Where are configuration files and logs stored?** Open **Settings → Open Conf Dir / Open Logs Dir** in the app (default directory: `io.github.jchenio.flux` under your system app-data folder).
+- **macOS says "Flux.app is damaged" or "unidentified developer"?** Release `.dmg` builds are currently not notarized with an Apple Developer certificate. After dragging `Flux.app` into `/Applications`, run `xattr -cr /Applications/Flux.app` in Terminal to clear the quarantine attribute and launch normally.
 - **How do I back up and restore settings?** Use **Settings → Backup Setting** for local snapshots or WebDAV sync.
 - **Need help?** Please open an issue on [GitHub Issues](https://github.com/jchenio/flux/issues).
 

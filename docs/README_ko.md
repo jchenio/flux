@@ -38,6 +38,8 @@ Windows (`x64` / `arm64`), Linux (`x64` / `arm64`), macOS 11+ (`Apple Silicon` /
 | Stable    | 일상 사용에 적합한 안정적인 정식 버전입니다. | [Release](https://github.com/jchenio/flux/releases)                 |
 | AutoBuild | 최신 기능과 개선 사항이 반영된 롤링 빌드입니다. | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
+> **macOS**: `Flux.app`을 응용 프로그램 폴더로 옮긴 뒤 "손상되어 열 수 없음" 또는 "확인되지 않은 개발자" 경고가 표시되면 터미널에서 `xattr -cr /Applications/Flux.app` 명령을 실행한 후 다시 여세요.
+
 ## 주요 기능
 
 - **가볍고 빠른 성능**: Rust와 Tauri 2 기반의 네이티브 데스크톱 경험.

@@ -38,6 +38,8 @@
 | Stable    | نسخه پایدار و رسمی، مناسب برای استفاده روزانه. | [Release](https://github.com/jchenio/flux/releases)                 |
 | AutoBuild | بیلدهای تازه با جدیدترین قابلیت‌ها و بهبودها.  | [AutoBuild](https://github.com/jchenio/flux/releases/tag/autobuild) |
 
+> **macOS**: اگر پس از انتقال `Flux.app` به پوشه Applications پیام خراب بودن فایل یا توسعه‌دهنده ناشناس نمایش داده شد، دستور `xattr -cr /Applications/Flux.app` را در Terminal اجرا کنید و برنامه را دوباره باز کنید.
+
 ## ویژگی‌ها
 
 - **سریع و سبک**: ساخته‌شده با Rust و Tauri 2 با مصرف پایین منابع سیستم.
