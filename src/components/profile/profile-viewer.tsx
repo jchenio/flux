@@ -339,7 +339,7 @@ export function ProfileViewer({ onChange, ref }: ProfileViewerProps) {
               <TextField
                 {...text}
                 {...field}
-                placeholder={`flux/v${version}`}
+                placeholder={`flux/v${version} clash.meta mihomo clash-verge`}
                 label={t('profiles.modals.profileForm.fields.userAgent')}
               />
             )}

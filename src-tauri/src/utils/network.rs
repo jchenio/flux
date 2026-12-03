@@ -59,6 +59,11 @@ pub(crate) fn build_webpki_rooted_tls_config() -> Result<rustls::ClientConfig> {
     Ok(config)
 }
 
+/// Include clash.meta, mihomo, and clash-verge tokens without attaching Flux's
+/// version to them so subscription servers return Mihomo-compatible YAML
+/// (including newer protocols) instead of falling back to Base64 or filtering by version.
+const DEFAULT_USER_AGENT: &str = concat!("flux/v", env!("CARGO_PKG_VERSION"), " clash.meta mihomo clash-verge");
+
 pub struct NetworkManager;
 
 impl NetworkManager {
@@ -270,14 +275,10 @@ impl NetworkManager {
 
         let mut headers = HeaderMap::new();
 
-        // 设置 User-Agent
         if let Some(ua) = user_agent {
             headers.insert(USER_AGENT, HeaderValue::from_str(ua.as_str())?);
         } else {
-            headers.insert(
-                USER_AGENT,
-                HeaderValue::from_str(&format!("flux/v{}", env!("CARGO_PKG_VERSION")))?,
-            );
+            headers.insert(USER_AGENT, HeaderValue::from_static(DEFAULT_USER_AGENT));
         }
 
         self.build_client(proxy_url, headers, accept_invalid_certs, timeout_secs, tls_root_mode)
