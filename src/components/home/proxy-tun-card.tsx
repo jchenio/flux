@@ -18,9 +18,9 @@ import { useState, useMemo, useCallback, memo, FC } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ProxyControlSwitches from '@/components/shared/proxy-control-switches'
+import { useFlux } from '@/hooks/use-flux'
 import { useSystemProxyState } from '@/hooks/use-system-proxy-state'
 import { useSystemState } from '@/hooks/use-system-state'
-import { useFlux } from '@/hooks/use-flux'
 import { showNotice } from '@/services/notice-service'
 
 const LOCAL_STORAGE_TAB_KEY = 'flux-proxy-active-tab'

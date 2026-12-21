@@ -1,4 +1,4 @@
-import { FluxCoreWebSocket, Traffic } from 'tauri-plugin-flux-core-api'
+import { FluxCoreWebSocket, type Traffic } from 'tauri-plugin-flux-core-api'
 
 import { useFluxCoreWsSubscription } from './use-flux_core-ws-subscription'
 import { useTrafficMonitorEnhanced } from './use-traffic-monitor'
@@ -31,26 +31,19 @@ export const useTrafficData = (options?: { enabled?: boolean }) => {
   const {
     graphData: { appendData },
   } = useTrafficMonitorEnhanced({ subscribe: false, enabled })
-  const { response, refresh } = useFluxCoreWsSubscription<ITrafficItem>({
+  const { response, refresh } = useFluxCoreWsSubscription<
+    ITrafficItem,
+    Traffic
+  >({
     subscriptionKey: enabled ? 'getFluxTraffic' : null,
     fallbackData: FALLBACK_TRAFFIC,
     connect: () => FluxCoreWebSocket.connect_traffic(),
     throttleMs: 200,
-    setupHandlers: ({ next, scheduleReconnect }) => ({
+    setupHandlers: ({ next }) => ({
       handleMessage: (data) => {
-        if (data.startsWith('Websocket error')) {
-          void scheduleReconnect()
-          return
-        }
-
-        try {
-          const parsed = JSON.parse(data) as Traffic
-          if (shouldSkipDuplicateTraffic(parsed)) {
-            return
-          }
-          appendData(parsed)
-          next(parsed)
-        } catch {}
+        if (shouldSkipDuplicateTraffic(data)) return
+        appendData(data)
+        next(data)
       },
     }),
   })

@@ -1,9 +1,9 @@
 import { getFluxConfig } from './cmds'
 import {
-  cacheLanguage,
   getCachedLanguage,
   initializeLanguage,
   resolveLanguage,
+  resolveSupportedLanguage,
 } from './i18n'
 
 let fluxConfigCache: IFluxConfig | null | undefined
@@ -57,50 +57,15 @@ const preloadConfig = async () => {
   }
 }
 
-const preloadLanguage = async (
-  fluxConfig?: IFluxConfig | null,
-  loadConfig: () => Promise<IFluxConfig | null> = preloadConfig,
-) => {
-  const cachedLanguage = getCachedLanguage()
-  if (cachedLanguage) {
-    return cachedLanguage
-  }
-
-  let resolvedConfig = fluxConfig
-
-  if (resolvedConfig === undefined) {
-    try {
-      resolvedConfig = await loadConfig()
-    } catch (error) {
-      console.warn(
-        '[preload.ts] Failed to read language from Flux config:',
-        error,
-      )
-      resolvedConfig = null
-    }
-  }
-
-  const languageFromConfig = resolvedConfig?.language
-  if (languageFromConfig) {
-    const resolved = resolveLanguage(languageFromConfig)
-    cacheLanguage(resolved)
-    return resolved
-  }
-
-  const browserLanguage = resolveLanguage(
-    typeof navigator !== 'undefined' ? navigator.language : undefined,
-  )
-  cacheLanguage(browserLanguage)
-  return browserLanguage
-}
-
 export const preloadAppData = async () => {
-  const configPromise = preloadConfig()
-  const initialLanguage = await preloadLanguage(undefined, () => configPromise)
-  const [config] = await Promise.all([
-    configPromise,
-    initializeLanguage(initialLanguage),
-  ])
+  const config = await preloadConfig()
+  const initialLanguage =
+    resolveSupportedLanguage(config?.language ?? undefined) ??
+    getCachedLanguage() ??
+    resolveLanguage(
+      typeof navigator !== 'undefined' ? navigator.language : undefined,
+    )
+  await initializeLanguage(initialLanguage)
   const initialThemeMode = resolveThemeMode(config)
   return { initialThemeMode }
 }

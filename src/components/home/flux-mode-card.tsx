@@ -4,36 +4,15 @@ import {
   MultipleStopRounded,
 } from '@mui/icons-material'
 import { Box, Paper, Stack, Typography } from '@mui/material'
-import { useLockFn } from 'ahooks'
-import { type ReactNode, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BaseConfig } from 'tauri-plugin-flux-core-api'
 
-import { useFluxMode, useRuntimeConfig } from '@/hooks/use-flux-core'
-import {
-  useAppRefreshers,
-  useFluxConfigData,
-  useCoreDataStatus,
-} from '@/providers/app-data-context'
-import { patchFluxMode } from '@/services/cmds'
-import { mutate } from '@/services/mutate'
-import { showNotice } from '@/services/notice-service'
-import { setCacheData } from '@/services/query-client'
+import { CLASH_MODES, type ClashMode } from '@/hooks/clash-mode'
+import { useClashModeController } from '@/hooks/use-clash-mode-controller'
 import type { TranslationKey } from '@/types/generated/i18n-keys'
 
-const FLUX_MODES = ['rule', 'global', 'direct'] as const
-type FluxMode = (typeof FLUX_MODES)[number]
-
-const isFluxMode = (mode: string): mode is FluxMode =>
-  (FLUX_MODES as readonly string[]).includes(mode)
-
-const toFluxMode = (mode?: string | null) => {
-  const normalized = mode?.toLowerCase()
-  return normalized && isFluxMode(normalized) ? normalized : undefined
-}
-
 const MODE_META: Record<
-  FluxMode,
+  ClashMode,
   { label: TranslationKey; description: TranslationKey }
 > = {
   rule: {
@@ -50,7 +29,7 @@ const MODE_META: Record<
   },
 }
 
-const MODE_ICONS: Record<FluxMode, ReactNode> = {
+const MODE_ICONS: Record<ClashMode, ReactNode> = {
   rule: <MultipleStopRounded fontSize="small" />,
   global: <LanguageRounded fontSize="small" />,
   direct: <DirectionsRounded fontSize="small" />,
@@ -58,58 +37,15 @@ const MODE_ICONS: Record<FluxMode, ReactNode> = {
 
 export const FluxModeCard = () => {
   const { t } = useTranslation()
-  const { fluxConfig } = useFluxConfigData()
-  const { isCoreDataPending } = useCoreDataStatus()
-  const { refreshFluxConfig } = useAppRefreshers()
-
-  const [optimisticMode, setOptimisticMode] = useState<FluxMode | null>(null)
-
-  const controllerMode = toFluxMode(fluxConfig?.mode)
-  const needFallback = !controllerMode
-  const { data: runtimeConfig, isPending: isRuntimeConfigPending } =
-    useRuntimeConfig(needFallback)
-  const runtimeMode = toFluxMode(runtimeConfig?.mode)
-  const {
-    data: backendMode,
-    isPending: isBackendModePending,
-    refetch: refetchBackendMode,
-  } = useFluxMode(needFallback)
-  // Saved config is refreshed on mode changes; runtime config may be stale.
-  const fallbackMode = toFluxMode(backendMode) ?? runtimeMode
-
-  const resolvedMode = controllerMode ?? fallbackMode
-  const currentMode = optimisticMode ?? resolvedMode
+  const { currentMode, isPending, onChangeMode } = useClashModeController()
 
   const modeDescription = currentMode
     ? t(MODE_META[currentMode].description)
-    : isCoreDataPending || isRuntimeConfigPending || isBackendModePending
+    : isPending
       ? '\u00A0'
       : t('home.components.fluxMode.errors.communication')
 
-  const onChangeMode = useLockFn(async (mode: FluxMode) => {
-    if (mode === currentMode) return
-
-    setOptimisticMode(mode)
-    try {
-      await mutate(() => patchFluxMode(mode), {
-        id: 'patch-flux-mode',
-        errorNotice: false,
-      })
-    } catch (error) {
-      setOptimisticMode(null)
-      showNotice.error(error)
-      return
-    }
-
-    // Write through the live cache to avoid flashing the old mode during refetch.
-    setCacheData<BaseConfig>(['getFluxCoreConfig'], (old) =>
-      old ? { ...old, mode } : old,
-    )
-    await Promise.allSettled([refreshFluxConfig(), refetchBackendMode()])
-    setOptimisticMode(null)
-  })
-
-  const buttonStyles = (mode: FluxMode) => ({
+  const buttonStyles = (mode: ClashMode) => ({
     cursor: 'pointer',
     px: 2,
     py: 1.2,
@@ -172,7 +108,7 @@ export const FluxModeCard = () => {
           zIndex: 2,
         }}
       >
-        {FLUX_MODES.map((mode) => (
+        {CLASH_MODES.map((mode) => (
           <Paper
             key={mode}
             elevation={mode === currentMode ? 2 : 0}

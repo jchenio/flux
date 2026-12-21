@@ -4,6 +4,7 @@ pub(crate) mod dns;
 mod encrypt;
 mod flux;
 mod flux_core;
+pub(crate) mod mihomo_yaml;
 mod mixed_port;
 mod port;
 mod prfitem;
@@ -12,7 +13,11 @@ pub mod runtime;
 pub(crate) mod snapshot;
 
 pub(crate) use self::config::Config;
-pub use self::{encrypt::*, flux::*, flux_core::*, mixed_port::*, prfitem::*, profiles::*};
+pub(crate) use self::prfitem::{
+    build_remote_profile, download_subscription, prepare_remote_refresh, read_profile_item_file, subscription_proxy,
+};
+pub use self::{encrypt::*, flux::*, flux_core::*, mixed_port::*, profiles::*};
+pub use flux_profile::{PrfExtra, PrfItem, PrfOption, PrfSelected};
 
 macro_rules! patch_opt_field {
     ($lv:expr, $rv:expr, $key:tt) => {

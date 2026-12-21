@@ -4,8 +4,8 @@ import { useLockFn } from 'ahooks'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useFluxCore } from '@/hooks/use-flux-core'
 import { useDisplayedMixedPort } from '@/hooks/use-displayed-mixed-port'
+import { useFluxCore } from '@/hooks/use-flux-core'
 import { useAppUptime } from '@/hooks/use-system-state'
 import {
   useFluxConfigData,

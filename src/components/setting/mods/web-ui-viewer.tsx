@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, BaseEmpty, DialogRef } from '@/components/base'
-import { useFluxInfo } from '@/hooks/use-flux-core'
 import { useFlux } from '@/hooks/use-flux'
+import { useFluxInfo } from '@/hooks/use-flux-core'
 import { showNotice } from '@/services/notice-service'
 import { openExternalUrl } from '@/utils/open-external-url'
 

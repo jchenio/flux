@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 
+import { useFlux } from '@/hooks/use-flux'
 import { useServiceInstaller } from '@/hooks/use-service-installer'
 import { useSystemState } from '@/hooks/use-system-state'
 import {
@@ -19,7 +20,6 @@ import {
   updateLastCheckTime,
   readLastCheckTime,
 } from '@/hooks/use-update'
-import { useFlux } from '@/hooks/use-flux'
 import { getSystemInfo } from '@/services/cmds'
 import { showNotice } from '@/services/notice-service'
 import { useQuery } from '@/services/query-client'

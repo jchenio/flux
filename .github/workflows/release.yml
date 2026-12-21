@@ -46,7 +46,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
       - name: Validate source and publish the approved snapshot
         id: source
         env:
@@ -229,7 +229,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           cache: 'pnpm'
 
       - name: Configure optional Apple signing env
@@ -345,7 +345,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           cache: 'pnpm'
 
       - name: 'Setup for linux'
@@ -488,7 +488,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
           cache: 'pnpm'
 
       - name: Pnpm install and check
@@ -569,7 +569,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
       - uses: pnpm/action-setup@v6
         with:
           run_install: false
@@ -592,7 +592,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -620,7 +620,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm
@@ -688,7 +688,7 @@ jobs:
       - name: Install Node
         uses: actions/setup-node@v7
         with:
-          node-version: '26.14.0'
+          node-version: '26.15.0'
 
       - uses: pnpm/action-setup@v6
         name: Install pnpm

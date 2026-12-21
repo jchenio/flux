@@ -1,12 +1,13 @@
-import React, { useCallback, useMemo, useRef } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   getBaseConfig,
   getRuleProviders,
   getRules,
 } from 'tauri-plugin-flux-core-api'
 
-import { useFluxInfo, useRuntimeConfig } from '@/hooks/use-flux-core'
+import { resolveClashMode } from '@/hooks/clash-mode'
 import { useFlux } from '@/hooks/use-flux'
+import { useFluxInfo, useRuntimeConfig } from '@/hooks/use-flux-core'
 import { getProxyView, getSystemProxy } from '@/services/cmds'
 import { useQuery } from '@/services/query-client'
 import { useRunState } from '@/store/app-store-context'
@@ -53,6 +54,11 @@ export const AppDataProvider = ({
   const { flux } = useFlux()
   const { data: runtimeConfig } = useRuntimeConfig()
   const { fluxInfo } = useFluxInfo()
+  const [proxyViewConsumers, setProxyViewConsumers] = useState(0)
+  const registerProxyViewConsumer = useCallback(() => {
+    setProxyViewConsumers((count) => count + 1)
+    return () => setProxyViewConsumers((count) => count - 1)
+  }, [])
 
   const {
     data: proxyView,
@@ -62,7 +68,7 @@ export const AppDataProvider = ({
   } = useQuery({
     queryKey: ['getProxyView'],
     queryFn: getProxyView,
-    refetchInterval: 15000,
+    refetchInterval: proxyViewConsumers > 0 ? 15000 : false,
     refetchIntervalInBackground: false,
     ...TQ_FLUX_CORE,
   })
@@ -107,6 +113,20 @@ export const AppDataProvider = ({
   const refreshSysproxy = useStableFn(_refetchSysproxy)
   const refreshRuleProviders = useStableFn(_refetchRuleProviders)
 
+  const retriedConfigRef = useRef(false)
+  useEffect(() => {
+    if (runningMode === 'NotRunning') {
+      retriedConfigRef.current = false
+      return
+    }
+    if (!runningMode || isFluxConfigPending || retriedConfigRef.current) return
+    if (resolveClashMode(fluxConfig?.mode)) return
+
+    // SWR may exhaust its retries before the core starts accepting requests.
+    retriedConfigRef.current = true
+    void refreshFluxConfig()
+  }, [runningMode, isFluxConfigPending, fluxConfig?.mode, refreshFluxConfig])
+
   const refreshAll = useCallback(async () => {
     await Promise.all([
       refreshProxy(),
@@ -128,8 +148,9 @@ export const AppDataProvider = ({
       proxyView,
       isProxyViewPending,
       isProxyViewError: Boolean(proxyViewError),
+      registerConsumer: registerProxyViewConsumer,
     }),
-    [proxyView, isProxyViewPending, proxyViewError],
+    [proxyView, isProxyViewPending, proxyViewError, registerProxyViewConsumer],
   )
 
   const rulesValue = useMemo(

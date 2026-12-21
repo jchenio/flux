@@ -9,6 +9,13 @@ members = [
   "crates/tauri-plugin-flux-sysinfo",
   "crates/flux-i18n",
   "crates/flux-limiter",
+  "crates/flux-subscription",
+  "crates/flux-runtime-bundle",
+  "crates/flux-config-render",
+  "crates/flux-profile-script",
+  "crates/flux-proxy-view",
+  "crates/flux-profile",
+  "crates/flux-backup-archive",
 ]
 resolver = "2"
 
@@ -48,10 +55,11 @@ codegen-units = 1
 split-debuginfo = "unpacked"
 
 [patch.crates-io]
-# Backport Windows menu command ID recycling on the muda 0.20 compatibility branch.
-muda = { git = "https://github.com/wonfen/muda.git", rev = "547de49352791653fbdfa785f20f3c7ece8468e2" }
+tauri-plugin-wdio-webdriver = { git = "https://github.com/Tunglies/desktop-mobile.git", rev = "2745082c7f487c5e0c9568000b5a7ac24234d6e4" }
 
 [workspace.dependencies]
+flux-config-render = { path = "crates/flux-config-render" }
+flux-profile-script = { path = "crates/flux-profile-script" }
 flux-draft = { path = "crates/flux-draft" }
 flux-task = { path = "crates/flux-task" }
 flux-media-unlock = { path = "crates/flux-media-unlock" }
@@ -59,24 +67,34 @@ flux-logging = { path = "crates/flux-logging" }
 flux-signal = { path = "crates/flux-signal" }
 flux-i18n = { path = "crates/flux-i18n" }
 flux-limiter = { path = "crates/flux-limiter" }
+flux-subscription = { path = "crates/flux-subscription" }
+flux-runtime-bundle = { path = "crates/flux-runtime-bundle" }
+flux-proxy-view = { path = "crates/flux-proxy-view" }
+flux-profile = { path = "crates/flux-profile" }
+flux-backup-archive = { path = "crates/flux-backup-archive" }
 tracing-estuary = { git = "https://github.com/Tunglies/tracing-estuary.git", branch = "main" }
 tauri-plugin-flux-sysinfo = { path = "crates/tauri-plugin-flux-sysinfo" }
-tracing = "0.1.44"
+tracing = "0.1.45"
 
-tauri = { version = "2.12.7" }
+tauri = { version = "2.13.1" }
 tauri-plugin-clipboard-manager = "2.5.0"
 parking_lot = "0.13.0"
 anyhow = "1.0.105"
+thiserror = "2.0.21"
+zip = "9.9.0"
+boa_engine = "0.22.0"
 futures = "0.3.34"
-chrono = "0.4.45"
+loom = "0.7.3"
+proptest = "1.12.0"
+chrono = "0.4.46"
 criterion = { version = "0.8.2", features = ["async_tokio"] }
-tokio = { version = "1.54.1", features = [
+tokio = { version = "1.54.2", features = [
   "rt-multi-thread",
   "macros",
   "time",
   "sync",
 ] }
-flexi_logger = "0.32.0"
+flexi_logger = "0.32.1"
 log = "0.4.35"
 reqwest = { version = "0.13.5", features = [
   "json",
@@ -89,13 +107,15 @@ rust_iso3166 = "0.2.0"
 
 serde = { version = "1.0.229" }
 tristr = { git = "https://github.com/Tunglies/tristr", rev = "d849e5cff47a570849c2e1bada0a2b6481cf3378", default-features = false, features = ["serde", "specta"] }
-serde_json = { version = "1.0.154" }
+serde_json = { version = "1.0.157" }
 serde_yaml_ng = { version = "0.10.0" }
-socket2 = "0.6.5"
+sha2 = "0.11.2"
+specta = "=2.0.0-rc.26"
+socket2 = "0.6.7"
 
 # *** For Windows platform only ***
 deelevate = "0.2.0"
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
   "Win32_Foundation",
   "Win32_NetworkManagement_IpHelper",
   "Win32_Networking_WinSock",
@@ -107,6 +127,10 @@ windows-sys = { version = "0.61.2", features = [
   "Win32_System_JobObjects",
 ] }
 # *********************************
+
+[workspace.lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+unreachable_pub = "deny"
 
 [workspace.lints.clippy]
 # fallible_impl_from = "deny" // 过于激进，暂时不开启
@@ -124,7 +148,6 @@ copy_iterator = "deny"
 correctness = { level = "deny", priority = -1 }
 dbg_macro = "warn"
 equatable_if_let = "deny"
-expect_used = "warn"
 expl_impl_clone_on_copy = "deny"
 future_not_send = "deny"
 iter_on_empty_collections = "deny"
@@ -163,7 +186,6 @@ unnecessary_self_imports = "deny"
 unnecessary_wraps = "deny"
 unused_async = "deny"
 unused_trait_names = "deny"
-unwrap_used = "warn"
 use_self = "deny"
 useless_let_if_seq = "deny"
 wildcard_imports = "deny"

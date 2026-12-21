@@ -1,4 +1,4 @@
-import { FluxCoreWebSocket } from 'tauri-plugin-flux-core-api'
+import { FluxCoreWebSocket, type Memory } from 'tauri-plugin-flux-core-api'
 
 import { useFluxCoreWsSubscription } from './use-flux_core-ws-subscription'
 
@@ -32,25 +32,17 @@ const shouldSkipDuplicateMemory = (memory: IMemoryUsageItem) => {
 export const useMemoryData = (options?: { enabled?: boolean }) => {
   const enabled = options?.enabled ?? true
 
-  const { response, refresh } = useFluxCoreWsSubscription<IMemoryUsageItem>({
+  const { response, refresh } = useFluxCoreWsSubscription<
+    IMemoryUsageItem,
+    Memory
+  >({
     subscriptionKey: enabled ? 'getFluxMemory' : null,
     fallbackData: FALLBACK_MEMORY_USAGE,
     connect: () => FluxCoreWebSocket.connect_memory(),
     throttleMs: 500,
-    setupHandlers: ({ next, scheduleReconnect }) => ({
+    setupHandlers: ({ next }) => ({
       handleMessage: (data) => {
-        if (data.startsWith('Websocket error')) {
-          void scheduleReconnect()
-          return
-        }
-
-        try {
-          const parsed = JSON.parse(data) as IMemoryUsageItem
-          if (shouldSkipDuplicateMemory(parsed)) {
-            return
-          }
-          next(parsed)
-        } catch {}
+        if (!shouldSkipDuplicateMemory(data)) next(data)
       },
     }),
   })

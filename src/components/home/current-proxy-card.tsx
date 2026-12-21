@@ -45,10 +45,10 @@ import { useNavigate } from 'react-router'
 
 import { EnhancedCard } from '@/components/home/enhanced-card'
 import type { ProxySortType } from '@/components/proxy/use-filter-sort'
+import { useFlux } from '@/hooks/use-flux'
 import { useGroupDelays } from '@/hooks/use-group-delays'
 import { useProfiles } from '@/hooks/use-profiles'
 import { useProxySelection } from '@/hooks/use-proxy-selection'
-import { useFlux } from '@/hooks/use-flux'
 import {
   useAppRefreshers,
   useFluxConfigData,

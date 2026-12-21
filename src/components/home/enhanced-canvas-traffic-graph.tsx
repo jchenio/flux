@@ -12,8 +12,8 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { useTrafficGraphDataEnhanced } from '@/hooks/use-traffic-monitor'
 import { useFlux } from '@/hooks/use-flux'
+import { useTrafficGraphDataEnhanced } from '@/hooks/use-traffic-monitor'
 import parseTraffic from '@/utils/parse-traffic'
 import {
   formatTrafficHourMinute,

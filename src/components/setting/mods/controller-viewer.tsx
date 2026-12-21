@@ -16,8 +16,8 @@ import { useRef, useState, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { BaseDialog, DialogRef, Switch } from '@/components/base'
-import { useFluxInfo } from '@/hooks/use-flux-core'
 import { useFlux } from '@/hooks/use-flux'
+import { useFluxInfo } from '@/hooks/use-flux-core'
 import { showNotice } from '@/services/notice-service'
 
 import { useSettingDialog } from '../settings-search-context'
